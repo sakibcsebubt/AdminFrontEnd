@@ -1,0 +1,110 @@
+<div class="d-flex flex-row-reverse bd-highlight mb-2">
+    <button class="btn btn-success me-1" (click)="openPDF()">Download</button>
+    <button (click)="print()" class="btn btn-outline-info btn-sm mr-1">Print</button>
+</div>
+<div id="ui-view">
+    <div class="card">
+    
+        <div class="card-body">
+            <h4>Confirmation Details</h4>
+            <hr/>
+            <table>
+                <tr>
+                    <td>Lead Pax :</td>
+                    <td>{{ticketInfo?.leadPaxName}}</td>
+                </tr>
+                <tr>
+                    <td>GDS PNR :</td>
+                    <td>{{ticketInfo?.pnr}}</td>
+                </tr>
+                <tr>
+                    <td>Booking Id :</td>
+                    <td>{{ticketInfo?.uniqueTransID}}</td>
+                </tr>
+                <tr>
+                    <td>Status :</td>
+                    <td>{{ticketInfo?.status}}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div class="card">
+       
+        <div class="card-body">
+            <h4>Travel Details</h4>
+            <table class="table table-cart table-bordered">
+                <thead>
+                    <tr>
+                        <th>Departure:</th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr  *ngFor="let data of segmentInfo; let i = index">
+                        <td>
+                            Airline Name: {{data.operationCarrierName}} 
+                            <br/>Airline PNR: {{data.airlinePNRs}} 
+                            <br/>Duration: {{data.travelTime }}
+                            <br/> Flight No: {{data.operationCarrier}}-{{data.flightNumber}}
+                        </td>
+                        <td><table class="table table-cart table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>{{data?.origin}}</th>
+                                    <th>{{data?.destination}}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Departing at:  {{moment(data.departure).format('DD-MM-yyyy hh:mm A')}}</td>
+                                    <td>Arriving at: {{data.arrival | date:'dd-MM-yyyy hh:mm a'}}</td>
+                                </tr>
+                            </tbody>
+                        </table></td>
+                        <td>{{data.airlineName}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card">
+       
+        <div class="card-body">
+            <h4>Passenger Details</h4>
+            <table class="table table-cart table-bordered">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Name</th>
+                        <th>Ticket Number</th>
+                        <th>DOB</th>
+                        <th>Gender</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let data of passengerList; let i = index">
+                        <td>{{i+1}}</td>
+                        <td>{{data.first+" "+data.middle+" "+data.last}}</td>
+                        <td>{{data.ticketNumbers}}</td>
+                        <td>{{data.dateOfBirth | date:'dd-MM-yyyy'}}</td>
+                        <td>{{data.gender}}</td>
+                    </tr>
+                   
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h4>Cancellation Details</h4>
+        <div class="card-body">
+            <h4 style="color: red;">Terms & Conditions</h4>
+           <p>
+            Stay relevant in the ever-changing advertising world with our free certification program. Leverage our wealth of experience to make you an advertising industry expert. First-party data. Sign Up For Free. In Business Since 2006. Direct Measurement. Services: For Brands, For Publishers, For Agencies, Advertising Platform, Solutions, Customers, Resources.
+           </p>
+        </div>
+    </div>
+</div>
+
+

@@ -1,0 +1,29 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ title }}</h4>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+    <div class="">
+      <form [formGroup]="mailVoucherForm">
+        <div class="form-group">
+          <label>Mail To</label>
+          <input type="text" class="form-control" formControlName="mailTo" placeholder="Mail to">
+        </div>
+        <div class="form-group">
+          <label>Cc</label>
+          <input type="text" class="form-control" formControlName="ccTo" placeholder="Cc">
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" class="form-control" formControlName="subject" placeholder="Subject">
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+  <button [disabled]="mailVoucherForm.invalid" type="button" class="btn btn-success"
+          (click)="onClickVoucharMailSend()">{{ btnOkText }}</button>
+</div>

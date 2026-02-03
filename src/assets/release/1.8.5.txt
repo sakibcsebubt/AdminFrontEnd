@@ -1,0 +1,16 @@
+Release Date: 30-11-2023
+
+Version: 1.8.5
+
+Improvement:
+	1. Ticketing Module Faster Response B2B Ticket Management(Ticketing, Void Ticket, Ticket Ordered).
+	2. Reporting Module Air ticketing Report Update. 
+
+
+B2B Portal Release:
+	1. Booking Module Faster Response(Back-End).  
+
+Bug Fix:
+	1. Reissue Flight time change issue fixed
+	2. Partial Payment Issue Fix
+	3. US Bangla Ticketing Time Limit Fix - Only For Dubai

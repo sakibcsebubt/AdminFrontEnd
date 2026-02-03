@@ -1,0 +1,461 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-header">
+          <h5> {{isEdit === false ? "Add" : makeCopy === false ? "Edit" : "Make A New Copy Of"}} Dynamic Markup</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="dynamicmarkupForm" class="needs-validation user-add">
+            <h5>Required Configuration</h5>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Rule Name</label>
+                    <input type="text" class="form-control col-xl-8 col-md-8" formControlName="ruleName"
+                      placeholder="Rule Name">
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Supplier<span>*</span></label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="apiId" placeholder="Select Supplier"
+                      (change)="getSeconderyApiList($event, true)">
+                      <ng-option *ngFor="let a of apiList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Secondary Supplier</label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="seconderyApiId"
+                      placeholder="Select Secondary Supplier" [readonly]="seconderyApiList?.length<=0">
+                      <ng-option *ngFor="let a of seconderyApiList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+
+                  <div class="form-group row" style="margin-bottom: 0px;">
+                    <label class="col-xl-3 col-md-3"></label>
+                    <div class="col-xl-8 col-md-8">
+                      <input type="radio" formControlName="isExcludeOCountry" [value]="false">
+                      Include &nbsp;
+                      <input type="radio" formControlName="isExcludeOCountry" [value]="true"> Exclude
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Origin Country</label>
+                    <ng-select class="col-xl-8 col-md-8" multiple="true" (change)="loadOriginAirports()"
+                      formControlName="originCountryIds" placeholder="All Origin Country">
+                      <ng-option *ngFor="let a of countryList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-md-3">Origin Airport</label>
+                    <ng-select class="col-md-8" multiple="true" formControlName="originAirportCodes"
+                      placeholder="Select Origin Airport">
+                      <ng-option *ngFor="let a of originAirportList" [value]="a.code">{{a.name}}
+                      </ng-option>
+                    </ng-select>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Valid From (Booking)</label>
+                    <div class="input-group input-grp-p col-xl-8 col-md-8">
+                      <input class="datepicker-here form-control digits" formControlName="validFrom"
+                        (click)="f.toggle()" ngbDatepicker #f="ngbDatepicker">
+                      <div class="input-group-append">
+                        <button class="btn calendar" (click)="f.toggle()" type="button"><i
+                            class="fa fa-calendar"></i></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Valid From (Flight Date)</label>
+                    <div class="input-group input-grp-p col-xl-8 col-md-8">
+                      <input class="datepicker-here form-control digits" formControlName="validFromTicket"
+                        (click)="f1.toggle()" ngbDatepicker #f1="ngbDatepicker">
+                      <div class="input-group-append">
+                        <button class="btn calendar" (click)="f1.toggle()" type="button"><i
+                            class="fa fa-calendar"></i></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Cabin Class<span>*</span></label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="cabinClass" placeholder=" Select Cabin Class">
+                      <ng-option *ngFor="let a of cabinclassList" [value]="a.id">{{a.name}}
+                      </ng-option>
+                    </ng-select>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Zone</label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="zoneIds" multiple="true"
+                      placeholder="Select Zone">
+                      <ng-option *ngFor="let a of zoneList" [value]="a.id">{{a.name}}
+                      </ng-option>
+                    </ng-select>
+
+                  </div>
+
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Channel <span>*</span></label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="roleName" placeholder="Select Channel">
+                      <ng-option *ngFor="let a of role_List" [value]="a.name">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Airlines</label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="airlineIds" multiple="true"
+                      placeholder="Select Airlines">
+                      <ng-option *ngFor="let a of airlineList" [value]="a.id">{{a.name}}
+                      </ng-option>
+                    </ng-select>
+
+                  </div>
+                  <div class="form-group row" style="margin-bottom: 0px;">
+                    <label class="col-xl-3 col-md-3"></label>
+                    <div class="col-xl-8 col-md-8">
+                      <input type="radio" formControlName="isExcludeDCountry" [value]="false">
+                      Include &nbsp;
+                      <input type="radio" formControlName="isExcludeDCountry" [value]="true"> Exclude
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Destination Country</label>
+                    <ng-select class="col-xl-8 col-md-8" multiple="true" (change)="loadDestinationAirports()"
+                      formControlName="destinationCountryIds" placeholder="All Destination Country">
+                      <ng-option *ngFor="let a of countryList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-md-3">Destination Airport</label>
+                    <ng-select class="col-md-8" multiple="true" formControlName="destinationAirportCodes"
+                      placeholder="Select Destination Airport">
+                      <ng-option *ngFor="let a of destinationAirportList" [value]="a.code">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Valid To (Booking)</label>
+                    <div class="input-group input-grp-p col-xl-8 col-md-8">
+                      <input class="datepicker-here form-control digits" formControlName="validTo" (click)="t.toggle()"
+                        placeholder="yyyy-mm-dd" ngbDatepicker #t="ngbDatepicker">
+                      <div class="input-group-append">
+                        <button class="btn calendar" (click)="t.toggle()" type="button"><i
+                            class="fa fa-calendar"></i></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Valid To (Flight Date)</label>
+                    <div class="input-group input-grp-p col-xl-8 col-md-8">
+                      <input class="datepicker-here form-control digits" formControlName="validToTicket"
+                        (click)="t1.toggle()" ngbDatepicker #t1="ngbDatepicker">
+                      <div class="input-group-append">
+                        <button class="btn calendar" (click)="t1.toggle()" type="button"><i
+                            class="fa fa-calendar"></i></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">RBD</label>
+                    <input type="text" class="form-control col-xl-8 col-md-8" formControlName="rbDs" placeholder="RBD">
+
+                  </div>
+                  <div class="form-group row" style="margin-bottom: 25px;">
+                    <label class="col-xl-3 col-md-3">Is Active?</label>
+                    <input type="radio" formControlName="isActive" [value]="true"> Active
+                    &nbsp;<input type="radio" formControlName="isActive" [value]="false"> Inactive
+                  </div>
+                </div>
+              </div>
+            </div>
+            <hr />
+
+            <!-- <h5>Set For Specific Agent</h5>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="form-group row">
+                    <label class="col-md-3">Agent</label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="agentId" placeholder="Select Agent">
+                      <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <hr /> -->
+
+            <h5>Trip Type</h5>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="form-group row">
+                    <label class="col-md-3">Trip Type</label>
+                    <ng-select class="col-md-8" formControlName="tripType" placeholder="Select Trip Type">
+                      <ng-option *ngFor="let a of triptypeList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <hr />
+
+            <h5>Markup Discount Value (Search)</h5>
+            <div class="row">
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Markup Type</label>
+                  <ng-select class="col-md-6" formControlName="markupTypeId" placeholder="Select Markup Type - Search">
+                    <ng-option *ngFor="let a of markuptypeList" [value]="a.id">{{a.name}}
+                    </ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Markup Value</label>
+                  <input class="col-md-6 form-control" formControlName="markupValue" type="number"
+                    placeholder="Markup Value - Search">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Markup Apply</label>
+                  <ng-select class="col-md-6" formControlName="markupApplyOn"
+                    placeholder="Select Markup Apply - Search">
+                    <ng-option *ngFor="let a of applyonList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <!-- <div class="col-md-3"></div> -->
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Discount Type</label>
+                  <ng-select class="col-md-6" formControlName="commissionTypeId" placeholder="Discount Type - Search">
+                    <ng-option *ngFor="let a of commissiontypeList" [value]="a.id">{{a.name}}
+                    </ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Discount Value</label>
+                  <input class="col-md-6 form-control" formControlName="commissionValue" type="number"
+                    placeholder="Discount Value - Search">
+                </div>
+              </div>
+              <!-- <div class="col-md-3" style="display:none ;">
+                <div class="form-group row">
+                  <label class="col-md-5">Discount Apply</label>
+                  <ng-select class="col-md-6" formControlName="commissionApplyOn" placeholder="Discount Apply">
+                    <ng-option *ngFor="let a of applyonList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div> -->
+
+              <!-- <div class="col-md-3" style="display:none ;">
+                <div class="form-group row">
+                  <label class="col-md-5">Apply For<span>*</span></label>
+                  <ng-select class="col-md-6" formControlName="applyFor" placeholder="Apply For">
+                    <ng-option *ngFor="let a of applyforList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div> -->
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Fare Type</label>
+                  <ng-select class="col-md-6" formControlName="fareType" placeholder="Select Fare Type - Search">
+                    <ng-option *ngFor="let a of faretypeList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <!-- <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-md-2" style="margin-left: 4%;">Trip Type</label>
+                  <ng-select class="col-md-3" formControlName="tripType" placeholder="Trip Type">
+                    <ng-option *ngFor="let a of triptypeList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div> -->
+            </div>
+            <hr />
+
+
+            <h5>Markup Discount Value (B2B PNR Share)</h5>
+            <div class="row">
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Markup Type</label>
+                  <ng-select class="col-md-6" formControlName="markupTypeIdImport"
+                    placeholder="Select Markup Type - B2B PNR Share">
+                    <ng-option *ngFor="let a of markuptypeList" [value]="a.id">{{a.name}}
+                    </ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Markup Value</label>
+                  <input class="col-md-6 form-control" formControlName="markupValueImport" type="number"
+                    placeholder="Markup Value - B2B PNR Share">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Markup Apply</label>
+                  <ng-select class="col-md-6" formControlName="markupApplyOnImport"
+                    placeholder="Select Markup Apply - B2B PNR Share">
+                    <ng-option *ngFor="let a of applyonList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <!-- <div class="col-md-3"></div> -->
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Discount Type</label>
+                  <ng-select class="col-md-6" formControlName="commissionTypeIdImport"
+                    placeholder="Select Discount Type - B2B PNR Share">
+                    <ng-option *ngFor="let a of commissiontypeList" [value]="a.id">{{a.name}}
+                    </ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Discount Value</label>
+                  <input class="col-md-6 form-control" formControlName="commissionValueImport" type="number"
+                    placeholder="Discount Value - B2B PNR Share">
+                </div>
+              </div>
+              <!-- <div class="col-md-3" style="display:none ;">
+                <div class="form-group row">
+                  <label class="col-md-5">Discount Apply</label>
+                  <ng-select class="col-md-6" formControlName="commissionApplyOn" placeholder="Discount Apply">
+                    <ng-option *ngFor="let a of applyonList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div> -->
+
+              <!-- <div class="col-md-3" style="display:none ;">
+                <div class="form-group row">
+                  <label class="col-md-5">Apply For<span>*</span></label>
+                  <ng-select class="col-md-6" formControlName="applyFor" placeholder="Apply For">
+                    <ng-option *ngFor="let a of applyforList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div> -->
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-md-5">Fare Type</label>
+                  <ng-select class="col-md-6" formControlName="fareTypeImport"
+                    placeholder="Select Fare Type - B2B PNR Share">
+                    <ng-option *ngFor="let a of faretypeList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <!-- <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-md-2" style="margin-left: 4%;">Trip Type</label>
+                  <ng-select class="col-md-3" formControlName="tripType" placeholder="Trip Type">
+                    <ng-option *ngFor="let a of triptypeList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div> -->
+            </div>
+            <hr />
+
+            <div *ngIf="taxes.length > 0">
+              <h5>Tax Commission</h5>
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="form-group row">
+                    <label class="col-md-5"> Commissionable Taxes</label>
+                    <ng-select class="col-md-6" multiple="true" (change)="selectCommissionableTaxes()"
+                      formControlName="commissionableTaxes" placeholder="All Commissionable Taxes">
+                      <ng-option *ngFor="let a of taxes" [value]="a.code">{{a.code}}</ng-option>
+                    </ng-select>
+                  </div>
+                </div>
+                <div *ngIf="!isNullOrEmpty(this.dynamicmarkupForm.controls.commissionableTaxes.value?.toString())"
+                  class="col-md-4">
+                  <div class="form-group row">
+                    <label class="col-md-5"> Tax Commission Type</label>
+                    <ng-select class="col-md-6" formControlName="taxCommissionType" placeholder="Tax Commission Type">
+                      <ng-option *ngFor="let a of taxCommissionType" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+                </div>
+                <div *ngIf="!isNullOrEmpty(this.dynamicmarkupForm.controls.commissionableTaxes.value?.toString())"
+                  class="col-md-4">
+                  <div class="form-group row">
+                    <label class="col-md-5"> Tax Commission Value</label>
+                    <input class="col-md-6 form-control" formControlName="taxCommissionValue" type="number"
+                      placeholder="Tax Commission Value">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+
+            <div *ngIf="taxesImport.length > 0">
+              <h5>Tax Commission (Import)</h5>
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="form-group row">
+                    <label class="col-md-5"> Commissionable Taxes</label>
+                    <ng-select class="col-md-6" multiple="true" (change)="selectCommissionableTaxes()"
+                      formControlName="commissionableTaxesImport" placeholder="All Commissionable Taxes">
+                      <ng-option *ngFor="let a of taxesImport" [value]="a.code">{{a.code}}</ng-option>
+                    </ng-select>
+                  </div>
+                </div>
+                <div *ngIf="!isNullOrEmpty(this.dynamicmarkupForm.controls.commissionableTaxesImport.value?.toString())"
+                  class="col-md-4">
+                  <div class="form-group row">
+                    <label class="col-md-5"> Tax Commission Type</label>
+                    <ng-select class="col-md-6" formControlName="taxCommissionTypeImport"
+                      placeholder="Tax Commission Type">
+                      <ng-option *ngFor="let a of taxCommissionType" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+                </div>
+                <div *ngIf="!isNullOrEmpty(this.dynamicmarkupForm.controls.commissionableTaxesImport.value?.toString())"
+                  class="col-md-4">
+                  <div class="form-group row">
+                    <label class="col-md-5"> Tax Commission Value</label>
+                    <input class="col-md-6 form-control" formControlName="taxCommissionValueImport" type="number"
+                      placeholder="Tax Commission Value">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+          </form>
+        </div>
+
+        <div class="card-footer">
+          <div class="pull-right">
+            <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+            <button type="button" (click)="onSubmit()" class="btn btn-primary">Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

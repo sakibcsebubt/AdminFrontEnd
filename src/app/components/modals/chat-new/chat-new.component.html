@@ -1,0 +1,164 @@
+<div class="modal-header" style="vertical-align: middle; padding-bottom: .1rem">
+  <table style="color: black; font-size: .8rem;">
+    <tr>
+      <td style="padding-right: 5px">
+        <img src="assets/images/user.png" style="height: 40px; width: 40px; border-radius: 50%; object-fit: fill"
+             alt="User Avatar"/>
+      </td>
+      <td style="white-space: nowrap; padding: 0; vertical-align: middle; color: seagreen">
+        <b>{{data.agentName}}</b>
+        <br>
+        <span style="white-space: nowrap; font-size: .7rem; color: mediumseagreen">
+          {{data.agentCode}}
+        </span>
+      </td>
+    </tr>
+  </table>
+  <div style="width: 100%;">
+    <p class="modal-title" style="width: 100%; font-size: .6rem; text-align: center; color: green">
+      Subject: <b>{{data.subjectName}}</b>&nbsp;
+      <span *ngIf="data?.agentId>0">Agent: <b>{{data.agentName}} ({{data.agentCode}})</b></span>&nbsp;
+      Type: <b>{{data.supportTypeName}}</b>&nbsp;
+      <span *ngIf="data?.pnr !== null">PNR: <b>{{data.pnr}}</b></span>&nbsp;
+      <span *ngIf="data?.uniqueTransID !== null">UniTransId: <b>{{data.uniqueTransID}}</b></span>&nbsp;
+      <span *ngIf="data?.ticketNumber !== null">Ticket No: <b>{{data.ticketNumber}}</b></span>&nbsp;
+    </p>
+    <div style="border: 1px solid mediumseagreen; padding: .2rem; margin: 0 1rem;border-radius: 5px">
+      <table style="width: 100%">
+        <tr>
+          <td>
+            <input type="text" style="width: 100%;" placeholder="Search in chat"
+                   [(ngModel)]="inChatSearch" (keyup)="SearchInChat(1)">
+          </td>
+          <td style="width: 30px">
+            <i class="fa fa-times-circle-o fa-2x" aria-hidden="true"
+               style="cursor: pointer; padding: .1rem; height: 20px; width: 20px;
+               margin-left: 5px; color: red"
+               title="Clear Search" (click)="clearSearch()"></i>
+          </td>
+          <td style="width: 40px; white-space: nowrap" *ngIf="MatchedValues.length>0">
+            {{MatchedValues.length - MarkIndex}} of {{MatchedValues.length}}
+          </td>
+          <td style="width: 20px" *ngIf="MatchedValues.length>0">
+            <i class="fa fa-angle-down btn btn-outline-primary"
+               style="cursor: pointer; padding: .1rem; height: 14px; width: 14px;
+               border-radius: 50%; margin-left: 5px"
+               title="Next" (click)="Next(1)"></i>
+          </td>
+          <td style="width: 20px" *ngIf="MatchedValues.length>0">
+            <i class="fa fa-angle-up btn btn-outline-primary"
+               style="cursor: pointer; padding: .1rem; height: 14px; width: 14px;
+               border-radius: 50%; margin-left: 5px"
+               title="Previous" (click)="Next(-1)"></i>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <div>
+    <button class="btn btn-outline-primary btn-sm" title="Dismiss"
+            style="border-radius: 50%; padding: .2rem!important; height: 30px; width: 30px;"
+            (click)="close()">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+</div>
+<div #chatContainer (scroll)="onScroll($event)" class="modal-body" style="overflow-x: hidden">
+  <div class="container bootstrap snippets bootdey">
+    <div style="position: relative;">
+      <div class="start">
+        Start
+      </div>
+      <ng-container *ngFor="let item of historyList;let i=index">
+        <div style="display: grid;">
+          <div [ngClass]="item.isAgent === true ? 'message-you':'message-me'">
+            <div class="pic">
+              {{getFirstLetters(item.createdByName)}}
+            </div>
+            <div class="text">
+              <span>
+                <b>{{item.createdByName}}</b>
+              </span>
+              &nbsp;&nbsp;
+              <span style="font-size: .6rem;" class="message-date">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                 &nbsp;{{item.createdDate | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat}}
+              </span>
+              <p id="{{item.id}}" class="message-text long-text">
+                {{item.message}}
+              </p>
+              <ng-container *ngIf="!(item.fileName==null || item.fileName=='')">
+                <a *ngIf="!checkURL(item.fileName)"
+                   href='{{item.isAttachmentS3 == true?  clientInfo?.s3URL: localURL}}{{item.fileName}}'
+                   style="width: 60px;" download
+                   target="_blank">{{item.fileName.length > 50 ? item.fileName.substring(0, 50) + '...' : item.fileName}}
+                </a>
+                <br *ngIf="!checkURL(item.fileName)">
+                <p *ngIf="checkURL(item.fileName)">
+                  <a href='{{item.isAttachmentS3 == true?  clientInfo?.s3URL: localURL}}{{item.fileName}}' download
+                     target="_blank">
+                    <img src="{{item.isAttachmentS3 == true?  clientInfo?.s3URL: localURL}}{{item.fileName}}"
+                         alt="{{item.fileName}}">
+                  </a>
+                </p>
+              </ng-container>
+              <div class="notch"></div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+      <div class="start" style="background: mediumvioletred" *ngIf="isClosed">
+        End
+      </div>
+      <div class="vertical-row"></div>
+    </div>
+  </div>
+</div>
+<div class="modal-footer" (drop)="onDrop($event)">
+  <div class="chat-box bg-white" style="padding:.1rem; width: 100%; border: none">
+    <form [formGroup]="supportForm">
+      <div class="input-group" *ngIf="supportForm?.controls?.fileNames?.value && supportForm?.controls?.fileNames?.value?.length > 0">
+          <span style="width: 100%; padding: .5rem;">
+              Selected File Names:
+              <ng-container *ngFor="let fileName of supportForm.controls.fileNames.value">
+                  <b>{{ fileName }}</b>
+                  <i class="fa fa-times-circle-o fa-2x"
+                      style="color: red; cursor: pointer; padding: .5rem; height: 20px; width: 20px;"
+                      title="Remove {{ fileName }}" (click)="RemoveFile(fileName)"></i>
+                  <br>
+              </ng-container>
+          </span>
+      </div>
+      <div *ngIf="isClosed===false" class="input-group">
+          <table style="width: 100%">
+              <tr>
+                  <td style="width: auto">
+                      <div style="width: 100%; border: 1px solid deeppink; padding: .5rem; border-radius: 5px">
+                          <textarea placeholder="Write Something" formControlName="message"
+                              style="width: 100%; resize:vertical; min-height: 3rem"></textarea>
+                      </div>
+                  </td>
+                  <td style="width: 35px">
+                      <span class="btn btn-outline-primary btn-file"
+                          style="border-radius: 50%; padding: .2rem!important;
+                                  height: 30px; width: 30px; border: none!important;
+                                  rotate: 90deg">
+                          <i class='fa fa-paperclip fa-2x'></i>
+                          <input type="file" multiple
+                              accept="application/pdf,image/*"
+                              (change)="onFileSelected($event)"/>
+                      </span>
+                  </td>
+                  <td style="width: 35px">
+                      <button class="btn btn-outline-primary" title="Send"
+                          style="border-radius: 50%; padding: .2rem!important; height: 30px; width: 30px; border: none!important;"
+                          (click)="onSubmit()">
+                          <i class="fa fa-paper-plane-o fa-2x"></i>
+                      </button>
+                  </td>
+              </tr>
+          </table>
+      </div>
+  </form>
+  </div>
+</div>

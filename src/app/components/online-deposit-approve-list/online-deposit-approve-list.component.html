@@ -1,0 +1,374 @@
+<div class="container-fluid" id="search">
+    <div class="toggle-search">
+        <h5>{{receiptType == 0 ? "Top-up Request List" : receiptType == 1 ? "Top-up Approved List" :
+            receiptType == 2 ? "View Receipt" : receiptType == 3 ? "Top-up Reject List" : ""}}</h5>
+        <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+            (click)="searchCollapse()">
+            <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+        </button>
+    </div>
+    <div class="card search" id="collapseExample" [ngbCollapse]="isCollapsed" style="min-height:80px">
+        <div class="card-body">
+            <form [formGroup]="searchForm" class="needs-validation user-add">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label>Agent</label>
+                        <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Agent">
+                            <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Account manager</label>
+                        <ng-select class="col-xl-10 col-md-10" formControlName="accountManagerId"
+                            placeholder="Account Manager">
+                            <ng-option *ngFor="let a of accountManagerList" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Zone</label>
+                        <ng-select class="col-xl-10 col-md-10" formControlName="zoneId" placeholder="Zone">
+                            <ng-option *ngFor="let a of zoneList" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Form Of Payment</label>
+                        <ng-select class="col-xl-10 col-md-10" formControlName="fopId" placeholder="Form Of Payment">
+                            <!-- <ng-option *ngFor="let a of fopList" [value]="a.id">{{a.name}}</ng-option> -->
+                            <ng-option *ngFor="let a of fopList" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-md-3">
+                        <label style="padding-top: 5px;">Date From</label>
+                        <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                    </div>
+                    <div class="col-md-3">
+                        <label style="padding-top: 5px;">Date To</label>
+                        <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                    </div>
+                    <div class="col-md-3" *ngIf="receiptType !== 0 && receiptType !== 1 && receiptType !== 3">
+                        <label>Purpose Type</label>
+                        <ng-select class="col-xl-10 col-md-10"
+                            [readonly]="receiptType === 0 || receiptType === 1 || receiptType === 3 "
+                            formControlName="purposeTypeId" placeholder="Purpose type">
+                            <ng-option *ngFor="let a of purposeTypeList" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Item Per page</label>
+                        <ng-select class="col-xl-10 col-md-10" formControlName="pageSize" placeholder="Item Per Page">
+                            <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-12" style="padding-top: 1rem">
+                        <div class="pull-left">
+                            <button type="button" class="btn btn-primary" (click)="SetDate(0)">Today</button>&nbsp;
+                            <button type="button" class="btn btn-primary" (click)="SetDate(6)">7
+                                Days
+                            </button>&nbsp;
+                            <button type="button" class="btn btn-primary" (click)="SetDate(29)">30
+                                Days
+                            </button>&nbsp;
+                            <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                            <button type="button" (click)="search()" class="btn btn-primary">Search</button>
+                        </div>
+                        <div class="float-right col-md-2">
+                            <ng-select class="col-xl-10 col-md-10 mb-3 btn btn-primary" (change)="exportSearch($event)"
+                                placeholder="Select Type">
+                                <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <div id="batchDelete">
+                <div class="table-responsive" style="overflow-x: auto; max-height: 48vh;overflow-y: auto;"
+                    id="auto-height">
+                    <table class="table cart-table" style="min-width: 3500px; width: 100%;">
+                        <thead class="headingFixedTop">
+                            <tr>
+                                <th>Sl</th>
+                                <th>Agent</th>
+                                <th>Approved Date</th>
+                                <th>Receipt No</th>
+                                <th>Remarks</th>
+                                <th>Purpose</th>
+                                <th>Cheque No</th>
+                                <th>Cheque Bank</th>
+                                <th>Requested Date</th>
+                                <th>Reference</th>
+                                <th>Deposited In Account</th>
+                                <th>Deposited From Account</th>
+                                <th>Running Balance</th>
+                                <th>Requested Amount</th>
+                                <th>Top-up Amount</th>
+                                <th>Gateway Fee (%)</th>
+                                <th>Remarks Admin</th>
+                                <th>Reference Admin</th>
+                                <th>Transaction ID</th>
+                                <th>Payment ID</th>
+                                <th>Form of Payment</th>
+                                <th>Status</th>
+                                <th>Account Manager</th>
+                                <th>Zone</th>
+                                <th *ngIf="receiptType !== 0">Updated By</th>
+                                <th>Attachment</th>
+                                <th style="text-align: center; min-width: 7%;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                *ngFor="let data of agentBalanceList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                                <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                                <td title="{{data.agentName}}">{{'(' + data.agentName + ')'}}{{data.agentCode}}</td>
+                                <td>{{data.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                                <td>{{data.tnxNumber}}</td>
+                                <td>{{data.remarks}}</td>
+                                <td>{{data.purpose}}</td>
+                                <td>{{data.checkNo}}</td>
+                                <td>{{data.checkBank}}</td>
+                                <td>{{data.checkIssueDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}
+                                </td>
+                                <td>{{data.reference}}</td>
+                                <td>{{data.depositInAccount}}</td>
+                                <td>{{data.depositFromAccount}}</td>
+                                <td style="text-align: right;" title="{{'Current Balance :'+ data.currentBalance}}">
+                                    {{data.runningBalance | number:'1.2-2'}}</td>
+                                <td style="text-align: right;">{{data.amount |number:'1.2-2'}}</td>
+                                <td style="text-align: right;">
+                                    {{(data.bankChargeAdmin > 0 ? (data.topupAmountAdmin) : data.topupAmountAdmin)
+                                    |number:'1.2-2'}}
+                                </td>
+                                <td style="text-align: right;">{{data.gatewayFee |number:'1.2-2'}}</td>
+                                <td>{{data.remarksAdmin}}</td>
+                                <td>{{data.referenceAdmin}}</td>
+                                <td>{{data.transactionId}}</td>
+                                <td>{{data.paymentId}}</td>
+                                <td>{{data.fromOfPaymentTypeName}}
+                                    <!-- {{data.fromOfPaymentType == 1 ? "Cheque" : data.fromOfPaymentType == 2 ? "Bank Deposit" :
+                    data.fromOfPaymentType == 3 ? "Bank Transfer"
+                    : data.fromOfPaymentType == 4 ? "Cash" : data.fromOfPaymentType == 5 ? "BKash" :
+                    data.fromOfPaymentType == 6 ? "Nagad" : data.fromOfPaymentType == 7 ? "Pos Machine" :
+                    data.fromOfPaymentType == 8 ? "Online Deposit" : " "}} -->
+                                </td>
+                                <td>
+                                    <span>
+                                        {{data.status == 1 ? "Processing" : data.status == 2 ? "Cancelled" : data.status
+                                        == 3 ? "Rejected"
+                                        : data.status == 4 ? "Approved" : "Requested"}}
+                                    </span>
+                                </td>
+                                <td>{{data.accountManager}}</td>
+                                <td>{{data.zone}}</td>
+                                <td *ngIf="receiptType !== 0">{{data.statusByName}}</td>
+                                <td *ngIf="data.isAttachmentS3 == true">
+                                    <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                        href='{{clientInfo?.s3URL}}{{data.attachment}}'>Download</a>
+                                </td>
+                                <td *ngIf="data.isAttachmentS3 == false">
+                                    <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                        href='{{localURL}}{{data.attachment}}'>Download</a>
+                                </td>
+                                <td style="text-align: left;">
+                                    <a title="View Receipt" (click)="viewRecept(data)"
+                                        [ngClass]="data.status !== 4? 'disabled':''">
+                                        <i class="fa fa-eye-slash"></i>
+                                    </a> &nbsp;
+                                    <span *ngIf="(receiptType==0 || receiptType==6) && data.status==1">
+                                        <a *ngIf=" commonService.CheckPermission( commonService.Update,actionPermission_list)"
+                                            class="btn btn-outline-success" title="Top-up Approve"
+                                            (click)="openApprove('Approve',approveModal,data)">A
+                                        </a> &nbsp;</span>
+                                    <span *ngIf="(receiptType==0 || receiptType==6) && data.status==1">
+                                        <a *ngIf=" commonService.CheckPermission( commonService.Delete,actionPermission_list)"
+                                            class="btn btn-outline-warning" title="Top-up Reject"
+                                            (click)="openApprove('Reject',approveModal,data)">R
+                                        </a>&nbsp;</span>
+                                    <span *ngIf="data.status !== 1 && data.status !== 3">
+                                        <a class="btn btn-outline-warning" title="Top-up log history"
+                                            (click)="onClickTopupHistoryLog(data)">H
+                                        </a>&nbsp;</span>
+                                    <a *ngIf=" commonService.CheckPermission( commonService.Delete,actionPermission_list)"
+                                        title="Top-up Delete" (click)="deleteConfirm(data)"
+                                        [ngClass]="data.status !== 4? 'disabled':''">
+                                        <i class="fa fa-trash-o"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="totalFixedSH">
+                            <tr *ngIf="agentBalanceList.length > 0">
+                                <td style="text-align: right;font-weight: bold;"></td>
+                                <td colspan="11" style="text-align: right;font-weight: bold;">Sub total:</td>
+                                <td style="text-align: right;font-weight: bold;">
+                                    {{totalRunningBalance |number:'1.2-2'}}
+                                </td>
+                                <td style="text-align: right;font-weight: bold;">
+                                    {{totalRequestedAmount |number:'1.2-2'}}</td>
+                                <td style="text-align: right;font-weight: bold;">{{totalTopupAmount|number:'1.2-2'}}
+                                </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td colspan="9"></td>
+                            </tr>
+                            <tr *ngIf="agentBalanceList.length !== 0">
+                                <td style="text-align: right;font-weight: bold;"></td>
+                                <td colspan="11" style="text-align: right;font-weight: bold;">Grand Total:</td>
+                                <td style="text-align: right;font-weight: bold;">
+                                    {{agentBalanceListTotal?.totalRunningBalance | number:'0.2-2'}}
+                                    <!-- title="{{'Current Balance :'+ agentBalanceListTotal?.totalCurrentBalance}}"> -->
+                                    <!-- {{(agentBalanceListTotal?.totalBankChargeAdmin > 0 ? agentBalanceListTotal?.totalRunningBalance -
+                    agentBalanceListTotal?.totalBankChargeAdmin : agentBalanceListTotal?.totalRunningBalance)
+                    |number:'0.2-2'}} -->
+                                </td>
+                                <td class="text-right"><strong>{{agentBalanceListTotal?.totalAmount |
+                                        number:'0.2-2'}}</strong></td>
+                                <td class="text-right"><strong>{{agentBalanceListTotal?.totalTopupAmountAdmin |
+                                        number:'0.2-2'}}</strong>
+                                </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td colspan="9"></td>
+                            </tr>
+                            <tr *ngIf="agentBalanceList.length === 0">
+                                <td colspan="29" class="text-danger text-center">No Content Found!!</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="text-center">
+                    <pagination-controls *ngIf="agentBalanceList.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #approveModal let-modal>
+    <div [ngStyle]="{'border': modalTitle==='Approve'? '5px solid green': '5px solid red'}">
+        <div class="modal-header"
+            [ngStyle]="{'background': modalTitle==='Approve'? 'rgb(240,255,240)': 'rgb(255,240,240)'}">
+            <h5 class="modal-title">
+                <span class="f-w-600">{{modalTitle}}</span>
+                <span class="f-w-300"> | Agent: {{'(' + currentItem.agentName + ')'}} {{currentItem.agentCode}}</span>
+                <span class="f-w-300"> | Form Of Payment: {{currentItem.fromOfPaymentType == 1 ? "Check" :
+                    currentItem.fromOfPaymentType == 2 ? "Bank Deposit" :
+                    currentItem.fromOfPaymentType == 3 ? "Bank Transfer"
+                    : currentItem.fromOfPaymentType == 4 ? "Cash" : currentItem.fromOfPaymentType == 5 ? "BKash" :
+                    currentItem.fromOfPaymentType == 6 ? "Nagad" : currentItem.fromOfPaymentType == 7 ? "Pos Machine" :
+                    currentItem.fromOfPaymentType == 8 ? "Online Deposit" : " "}}</span>
+                <span class="f-w-300"> | Reference: {{currentItem.reference}}</span>
+                <span class="f-w-300"> | Remarks: {{currentItem.remarks}}</span>
+            </h5>
+            <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <form [formGroup]="approvalForm">
+            <div class="modal-body"
+                [ngStyle]="{'background': modalTitle==='Approve'? 'rgb(240,255,240)': 'rgb(255,240,240)'}"
+                style="min-height: 350px">
+                <div class="container ">
+                    <div class="row ">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <strong>Requested Amount</strong>
+                                <input type="number" disabled value="{{currentItem.amount}}" placeholder="Bank Charge"
+                                    class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <strong>Bank Charge</strong>
+                                <input type="number" id="bank-charge" *ngIf="modalTitle=='Approve'"
+                                    formControlName="bankCharge" placeholder="Bank Charge"
+                                    (keyup)="calculateTopupAmount($event.target.value)" (change)="speak()"
+                                    class="form-control">
+                                <input type="number" *ngIf="modalTitle!='Approve'" formControlName="bankCharge"
+                                    placeholder="Bank Charge" disabled="true" class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <strong>Top-up Amount<span style="color: red;">*</span></strong>
+                                <input type="number" disabled formControlName="topupAmount" placeholder="Top-up Amount"
+                                    class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="modalTitle=='Approve'">
+                            <div class="form-group">
+                                <strong>Reference<span style="color: red;">*</span></strong>
+                                <input type="text" formControlName="referenceNo" placeholder="Reference"
+                                    class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-group">
+                                <strong>Remarks</strong>
+                                <input type="text" formControlName="remarks" placeholder="Remarks" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="modalTitle=='Approve'">
+                            <strong style="padding-top: 5px;">Deposit Type<span style="color: red;">*</span></strong>
+                            <ng-select class="col-xl-10 col-md-10" formControlName="fromOfPaymentType"
+                                [clearable]="false" placeholder="Deposit Type"
+                                (change)="depositTypeChangeEvent($event)">
+                                <ng-option *ngFor="let a of depositTypes" [value]="a.id">{{a.name}}</ng-option>
+                            </ng-select>
+                        </div>
+
+                        <div *ngIf="(depositType === '1' || depositType === '2' || depositType === '3') && modalTitle=='Approve'"
+                            class="col-md-9">
+                            <strong style="padding-top: 5px;">Bank A/C</strong>
+                            <ng-select formControlName="depositedInAccountId" placeholder="Deposited Bank Account"
+                                [clearable]="false">
+                                <ng-option *ngFor="let a of bankAccounts" [value]="a.id"> {{a.name}}</ng-option>
+                            </ng-select>
+                        </div>
+
+                        <div class="col-12" style="margin-top: 1rem; font-size: 1rem;">
+                            In Words: {{inWords}} Taka Only
+                            <button class="btn btn-outline-primary btn-sm" style="margin-left: 1rem" (click)="speak()"
+                                *ngIf="clientInfo.topUpVoiceNotification">
+                                <i class="fa fa-volume-up" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                        <div *ngIf="modalTitle=='Approve'" class="col-12" style="margin-top: 1rem; font-size: 1rem;">
+                            Cashback Amount: {{cashBackToShow|number:'1.2-2'}} Taka Only
+                            Cashback Percentage: {{cashbackPercentageToShow|number:'1.2-2'}} %
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer"
+                [ngStyle]="{'background': modalTitle==='Approve'? 'rgb(240,255,240)': 'rgb(255,240,240)'}">
+                <div class="d-flex align-items-center" *ngIf="modalTitle=='Approve'">
+                    <input type="checkbox" formControlName="autoCashback" class="checkbox mr-1" id="cashback">
+                    <label class="mb-0 mr-3" for="cashback">Auto CashBack</label>
+                </div>
+                <div class="pull-right">
+                    <button class="btn btn-sm btn-success" [disabled]="approvalForm.invalid"
+                        (click)="checkReferenceAdmin()">Submit
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</ng-template>

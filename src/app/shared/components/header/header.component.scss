@@ -1,0 +1,11 @@
+.lowBalance{
+  background: darkred !important;
+  color: white !important;
+  border: 1px solid darkred;
+}
+
+.input-search {
+  @media (min-width: 1260px) {
+    min-width: 160px;
+  }
+}

@@ -1,0 +1,5 @@
+Release Date 30-01-2025
+Version: 1.29.0
+
+New Requirement Implementation: 
+	1. Manual Reissue

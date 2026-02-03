@@ -1,0 +1,184 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>Payment Gateway V2 List</h5>
+        </div>
+        <div class="card-body">
+            <!-- <div class="btn-popup pull-right">
+                <a *ngIf=" commonService.CheckPermission(commonService.Create,actionPermission_list)"
+                    class="btn btn-secondary btn-sm mb-2" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+            </div> -->
+            <!-- margin-top: 6vh; -->
+            <div style="overflow-x: auto; max-height: 75vh;overflow-y: auto;" id="auto-height">
+            <table class="table table-hover"  style="min-width: 1000px; width: 100%">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Gateway Type</th>
+                        <th>Service Type</th>
+                        <th>Channel Name</th>
+                        <th>Gateway Name</th>
+                        <th>Card Name</th>
+                        <th>Image</th>
+                        <th>Charge</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- | paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords } -->
+                    <tr
+                        *ngFor="let paymentGateaway of paymentgateway_list;let i=index">
+                        <!-- <td>{{((pageNo-1)*pageSize)+i+1}}</td> -->
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ paymentGateaway.gateWayTypeName }}</td>
+                        <td>{{ paymentGateaway.serviceType }}</td>
+                        <td>{{ paymentGateaway.channelName }}</td>
+                        <td>{{ paymentGateaway.name }}</td>
+                        <td>{{ paymentGateaway.cardName }}</td>
+                        <td>
+                            <a *ngIf="paymentGateaway.gatewayImageName !='' && paymentGateaway.gatewayImageName != null" href="{{paymentGateaway.gatewayImageName}}" download
+                            target="_blank">
+                                <img src="{{paymentGateaway.gatewayImageName}}" alt="Gateway Image" width="50" height="40" style="object-fit:contain">
+                            </a>
+                        </td>
+                        <td>{{ paymentGateaway.chargePercentage }}</td>
+                        <td>{{ paymentGateaway.isActive == true ? "Active" : "Inactive" }}</td>
+                        <td>
+                            <a *ngIf=" commonService.CheckPermission(commonService.Update,actionPermission_list)"
+                                title="Edit"
+                                href="javascript:void(0)" (click)="openPaymentGatewayForm(contentPaymentGatewayForm, paymentGateaway)"><i
+                                    class="fa fa-pencil-square-o"></i></a>
+                            <!-- <a href="javascript:void(0)" (click)="customEvent('deleteEvent',user)"><i class="fa fa-trash-o"></i></a> -->
+                            <a href="javascript:void(0)" title="Deactivate"
+                                *ngIf="paymentGateaway.isActive && commonService.CheckPermission(commonService.Active,actionPermission_list)"
+                                (click)="customEvent('statusEvent', paymentGateaway)"><i class="fa fa-lock"></i></a>
+                            <a href="javascript:void(0)" title="Activate"
+                                *ngIf="!paymentGateaway.isActive && commonService.CheckPermission(commonService.Active,actionPermission_list)"
+                                (click)="customEvent('statusEvent', paymentGateaway)"><i class="fa fa-check-square-o"></i></a>
+                            <button *ngIf="paymentGateaway.modifiedBy != null" class="btn btn-outline-info btn-sm mb-2 mx-1"
+                                (click)="openPgwStatusLogHistory(contentPgwStatusLog, paymentGateaway)">H</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <!-- <div class="text-center">
+                <pagination-controls *ngIf="paymentgateway_list.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div> -->
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+
+
+<ng-template #contentPgwStatusLog let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Payment gateway status log History</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <!-- <h4>Api info status log history</h4> -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- <div class="card-title">
+                    </div> -->
+                    <div style="overflow-y: hidden;">
+                        <table class="table cart-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>SL</th>
+                                    <th>Modified By</th>
+                                    <th>Modified Date</th>
+                                    <th>Service Type</th>
+                                    <th>Channel Name</th>
+                                    <th>Card Name</th>
+                                    <th>Gateway Name</th>
+                                    <th>Gateway Type</th>
+                                    <th>Charge Percentage</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let item of Log_History| paginate: {id: 'pagination1',  itemsPerPage: pageSizeLog, currentPage: pageNoLog, totalItems: totalRecorLog };let i=index">
+                                    <td>{{i+1}}</td>
+                                    <td>{{item.modifiedBy}}</td>
+                                    <td>{{item.modifiedDate | date:clientInfo.dateFormat}}</td>
+                                    <td>{{item.serviceType}}</td>
+                                    <td>{{item.channelName}}</td>
+                                    <td>{{item.cardName}}</td>
+                                    <td>{{item.paymentGatewayName}}</td>
+                                    <td>{{item.paymentGateWayTypeId == 1 ? 'Mobile Banking' : 'Bank Card' }}</td>
+                                    <td>{{item.chargePercentage}}</td>
+                                    <td>{{item.actionName}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-center">
+                            <pagination-controls id="pagination1" *ngIf="Log_History.length>0"
+                                (pageChange)="pageChangeEventLogHistory($event)">
+                            </pagination-controls>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+
+<ng-template #contentPaymentGatewayForm let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">{{ isEdit ? "Update Payment Gateway" : "Create Payment Gateway"}}</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <div class="">
+                <form [formGroup]="paymentGatewayForm" class="needs-validation user-add">
+                    <div class="form-group row">
+                        <label for="input-service-type" class="col-xl-3 col-md-4">Service Type</label>
+                        <input id="input-service-type" class="form-control col-xl-8 col-md-7" formControlName="serviceType"
+                            type="text" disabled>
+                    </div>
+
+                    <div class="form-group row">
+                        <label for="input-channel-name" class="col-xl-3 col-md-4">Channel Name</label>
+                        <input id="input-channel-name" class="form-control col-xl-8 col-md-7" formControlName="channelName"
+                            type="text" disabled>
+                    </div>
+
+                    <div class="form-group row">
+                        <label for="input-gateway-name" class="col-xl-3 col-md-4" >Gateway Name</label>
+                        <input id="input-gateway-name" class="form-control col-xl-8 col-md-7" formControlName="gatewayName"
+                            type="text" disabled>
+                    </div>
+                    <div class="form-group row">
+                        <label for="input-card-name" class="col-xl-3 col-md-4">Card Name</label>
+                        <input id="input-card-name" class="form-control col-xl-8 col-md-7" formControlName="cardName"
+                            type="text" disabled>
+                    </div>
+
+                    <div class="form-group row">
+                        <label for="input-charge" class="col-xl-3 col-md-4">Charge (%)</label>
+                        <input id="input-charge" class="form-control col-xl-8 col-md-7" formControlName="chargePercentage"
+                            type="number">
+                    </div>
+
+                    <div class="text-right">
+                        <button class="btn btn-success" type="button" (click)="onPaymentGatewayFormSubmit()"
+                            [disabled]="paymentGatewayForm.invalid">Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</ng-template>

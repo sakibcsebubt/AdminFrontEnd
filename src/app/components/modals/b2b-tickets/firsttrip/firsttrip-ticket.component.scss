@@ -1,0 +1,117 @@
+table, td, th, tr {
+  border-collapse: collapse;
+  border-spacing: 1px 1px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: white;
+  padding-left: .25rem;
+}
+
+.table1 {
+  width: 100%;
+}
+
+.table1 td, th, tr {
+  border-collapse: collapse;
+  border-spacing: 1px 1px;
+  font-family: 'Ubuntu', sans-serif;
+  background: white;
+}
+
+.notice-table {
+  width: 100%;
+  margin-top: 3px;
+}
+
+.notice-table td, th {
+  border-collapse: collapse;
+  border-spacing: 1px 1px;
+  font-family: 'Ubuntu', sans-serif;
+  background: white;
+  font-size: 13px;
+  padding: .25rem;
+  border: 1px solid #dee2e6 !important;
+}
+
+.table2 {
+  width: 100%;
+  background: transparent;
+}
+
+.table2 td, th, tr {
+  border-collapse: collapse;
+  border-spacing: 1px 1px;
+  font-family: 'Ubuntu', sans-serif;
+  background: transparent;
+}
+
+.table2 th {
+  background: rgba(237, 237, 237, .4);
+  padding: .25rem !important;
+}
+
+.table-head {
+  width: 100%;
+  font-size: 14px;
+  background-color: rgb(195, 194, 194);
+  font-weight: 700 !important;
+  padding-left: .25rem !important;
+  text-align: left !important;
+  padding-bottom: .5rem !important;
+  padding-top: .5rem !important;
+  margin-top: 1rem;
+}
+
+.notice-head {
+  width: 100%;
+  font-size: 13px;
+  background-color: rgb(195, 194, 194);
+  font-weight: 700 !important;
+  padding-left: .25rem !important;
+  text-align: left !important;
+  padding-bottom: .5rem !important;
+  padding-top: .5rem !important;
+  margin-top: 1rem;
+}
+
+.bordered-div {
+  padding: .25rem !important;
+  border: 1px solid #dee2e6 !important;
+  box-sizing: border-box;
+  font-family: 'Ubuntu', sans-serif;
+  margin-top: .15rem !important;
+}
+
+.ser-des {
+  font-size: 18px;
+  margin: 0;
+  padding: 0;
+  font-family: 'Ubuntu', sans-serif;
+  font-weight: 700 !important;
+}
+
+.lineThrow {
+  text-decoration-thickness: 2px;
+  background: rgba(255, 0, 0, .1);
+  background-size: 200px 200px;
+}
+
+.airlineName {
+  font-weight: 700 !important;
+  font-size: 14px;
+  font-family: 'Ubuntu', sans-serif;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.airline-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  margin-right: .5rem !important;
+  vertical-align: middle;
+}
+
+.h6-line-height {
+  line-height: 8px !important;
+}

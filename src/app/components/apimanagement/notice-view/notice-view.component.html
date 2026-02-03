@@ -1,0 +1,55 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5> View  Notice</h5>
+                </div>
+                <div class="card-body tab2-card">
+
+
+                        <div class="col-md-8">
+                            <div class="form-group row">
+                                <label class="col-xl-3 col-md-3">Notice Group</label>
+                                <label class="col-xl-8 col-md-8">{{notice.noticeGroupId==1?"All":notice.noticeGroupId==2?"Admin":notice.noticeGroupId==3?"B2B":notice.noticeGroupId==4?"B2C":""}}</label>
+    
+                            </div>
+                            <div class="form-group row">
+                                <label  class="col-xl-3 col-md-3">Title</label>
+                                <label  class="col-xl-8 col-md-8">{{notice.title}}</label>
+    
+                            </div>
+                            <div class="form-group row">
+                                <label  class="col-xl-3 col-md-3">Message</label>
+                                <div class="col-xl-8 col-md-8" [innerHtml]=notice.message></div>
+                                </div>
+                            
+                            <div class="form-group row">
+                                <label  class="col-xl-3 col-md-3">Publish Date</label>
+                                <label  class="col-xl-8 col-md-8">{{notice.publishDate.split('T')[0]}}</label>
+                               
+                            </div>
+                            <div class="form-group row">
+                                <label  class="col-xl-3 col-md-3">Expire Date</label>
+                                <label  class="col-xl-8 col-md-8">{{notice.expireDate.split('T')[0]}}</label>
+                               
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-xl-3 col-md-3">Is Active?</label>
+                                <label  class="col-xl-8 col-md-8">{{notice.isActive=='1'?"Active":"Inactive"}}</label>
+                               
+                            </div>
+                        </div>
+                         
+                      
+
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->

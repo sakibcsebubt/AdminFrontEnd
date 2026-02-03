@@ -1,0 +1,43 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+          <h4>Code : {{agentInfo?.code}}</h4> &nbsp;
+          <h4>Name : {{agentInfo?.name}}</h4>
+        </div>
+        <div class="card-body">
+          <h5 class="card-title">Agent details information</h5>
+          <div class="row">
+            <div class="col-md-4">
+                <ul>
+                    <li>Email : {{agentInfo?.email}}</li>
+                    <li>Mobile No : {{agentInfo?.mobileNo}}</li>
+                    <li>Approved status : {{agentInfo?.status}}</li>
+                    <li>Postal code : {{agentInfo?.postalCode}}</li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <ul>
+                    <li>Address : {{agentInfo?.address}}</li>
+                    <li>Bank Details : {{agentInfo?.bankDetails}}</li>
+                    <li>City Name : {{agentInfo?.cityName}}</li>
+                    <li>Country Name : {{agentInfo?.countryName}}</li>
+                    <li>Country Code : {{agentInfo?.countryCode}}</li>
+                    <li>Active Status : {{agentInfo?.isActive ==true ? "Active" : 'Inactive'}}</li>
+                    
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5>Logo</h5>
+                <a *ngIf="agentInfo?.isLogoS3 == true" href="{{clientInfo?.s3URL}}{{agentInfo?.logoName}}" download target="_blank">
+                    <img src="{{clientInfo?.s3URL}}{{agentInfo?.logoName}}" width="100" height="70">
+                </a>
+
+                <a *ngIf="agentInfo?.isLogoS3 == false" href="{{localURL}}{{agentInfo?.logoName}}" download target="_blank">
+                    <img src="{{localURL}}{{agentInfo?.logoName}}" width="100" height="70">
+                </a>
+            </div>
+          </div>
+        </div>
+      </div>
+</div>

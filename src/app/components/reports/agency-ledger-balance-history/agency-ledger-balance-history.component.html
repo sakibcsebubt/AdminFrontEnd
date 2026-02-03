@@ -1,0 +1,69 @@
+<div class="container-fluied" id="search">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="toggle-search" style="padding-left: 20px;">
+                <h5>Agency Balance Mismatch History
+                </h5>
+            </div>
+            <div class="col-12" style="padding-top: 1rem">
+                <div class="pull-left">
+                    <button type="button" class="btn btn-primary" (click)="getDataForReport(false)">Get All
+                        Data</button>&nbsp;
+                    <button type="button" class="btn btn-primary" (click)="getDataForReport(true)">Get Mismatch
+                        Data</button>&nbsp;
+                </div>
+            </div>
+        </div>
+    </div>
+    <br>
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-body">
+                <div style="overflow-x: auto; max-height: 58vh; overflow-y: auto; margin: 1px" id="auto-height">
+                    <table class="table table-cart table-bordered" style="min-width: 1000px; width: 100%;">
+                        <thead class="headingFixedTop">
+                            <tr>
+                                <th colspan="38">
+                                    Agency Balance History
+                                </th>
+                            </tr>
+                            <tr>
+                                <th rowSpan="2">Sl</th>
+                                <th rowSpan="2" class="text-left">Agent</th>
+                                <th rowSpan="2" class="text-left">CreatedDate</th>
+                                <th rowSpan="2" class="text-left">AgentBalanceLogId</th>
+                                <th rowSpan="2" class="text-right">Debit Amount</th>
+                                <th rowspan="2" class="text-right">Credit Amount</th>
+                                <th rowSpan="2" class="text-right">Previous Supplier Balance</th>
+                                <th rowSpan="2" class="text-right">Current Supplier Balance</th>
+                                <th rowSpan="2" class="text-right">Running Balance</th>
+                                <th rowSpan="2" class="text-right">Difference</th>
+                                <th rowSpan="2" class="text-right">Remarks</th>
+                        </thead>
+                        <tbody>
+                            <ng-container
+                                *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index;">
+                                <tr>
+                                    <td>{{((pageNo-1)*pageSize)+i+1}} </td>
+                                    <td class="text-left">{{data.agentName}} ({{data.agentCode}})</td>
+                                    <td class="text-left">{{data.createdDate}} </td>
+                                    <td class="text-left">{{data.agentBalanceLogId}} </td>
+                                    <td class="text-right">{{data.debitAmount | number:'0.2-2'}}</td>
+                                    <td class="text-right">{{data.creditAmount | number:'0.2-2'}}</td>
+                                    <td class="text-right">{{data.previousBalanceAmount | number:'0.2-2'}}</td>
+                                    <td class="text-right">{{data.balanceAmount | number:'0.2-2'}}</td>
+                                    <td class="text-right">{{data.actualRunningBalance | number:'0.2-2'}}</td>
+                                    <td class="text-right">{{data.difference | number:'0.2-2'}}</td>
+                                    <td class="text-right">{{data.remarks }}</td>
+                                </tr>
+                            </ng-container>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center">
+                    <pagination-controls *ngIf="reportList?.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>

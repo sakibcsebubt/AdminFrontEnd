@@ -1,0 +1,174 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <h5>Airline Block List</h5>
+      <div class="search-block">
+        <form [formGroup]="airlineBlockSearchForm" class="needs-validation user-add">
+          <div class="row">
+            <div class="col-2">
+              <label class="form-label"> Channel</label><br/>
+              <input type="radio" formControlName="channelType" value="B2B" (click)="loadUser('B2B')">
+              B2B&nbsp;
+              <input type="radio" formControlName="channelType" value="B2C" (click)="loadUser('B2C')">
+              B2C&nbsp;&nbsp;
+              <input type="radio" formControlName="channelType" value="API" (click)="loadUser('API')">
+              API&nbsp;&nbsp;
+            </div>
+            <div class="col-2">
+              <label class="form-label"> Supplier Name</label>
+              <input type="text" class="form-control" formControlName="apiName" placeholder="Supplier Name">
+            </div>
+            <div class="col-2">
+              <label class="form-label"> Airline Name</label>
+              <input type="text" class="form-control" formControlName="airlineName" placeholder="Airline Name">
+            </div>
+            <div class="col-2">
+              <label class="form-label"> Agent Name</label>
+              <input type="text" class="form-control" formControlName="userName" placeholder="Agent Name">
+            </div>
+            <div class="col-2">
+              <label class="form-label"> Origin</label>
+              <input type="text" class="form-control" formControlName="origin" placeholder="Origin">
+            </div>
+            <div class="col-2">
+              <label class="form-label"> Destination</label>
+              <input type="text" class="form-control" formControlName="destination" placeholder="Destination">
+            </div>
+            <div class="col-3">
+              <a class="btn btn-secondary mt-4" (click)="SearchAirlineBlock()">Search</a>
+              <a class="btn btn-primary mt-4 mx-2" (click)="onClickClear()">Clear</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="btn-popup pull-right mb-2">
+        <a class="btn btn-secondary" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+      </div>
+      <div style="overflow-x: auto; max-height: 48vh;overflow-y: auto; margin-top:6vh;" id="auto-height">
+      <table class="table table-hover" style="min-width: 2000px; width: 100%">
+        <thead>
+        <tr>
+          <th style="min-width:50px" class="center">SL</th>
+          <th>Supplier</th>
+          <th>Secondary Supplier</th>
+          <th class="center">Channel</th>
+          <th>Trip Type</th>
+          <th>Agent</th>
+          <th>Airline</th>
+          <th>Origin</th>
+          <th>Destination</th>
+          <th class="center">Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr
+          *ngFor="let user of airlineblock_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+          <td class="center">{{((pageNo - 1) * pageSize) + i + 1}}</td>
+          <td>({{ user.apiCode }}) {{ user.apiName }}</td>
+          <td>
+            <span *ngIf="user.seconderyApiId>0">
+              {{ user.seconderyApiName }} ({{ user.seconderyApiCode }})
+            </span>
+            <span *ngIf="user.seconderyApiId<=0" style="color: gray;">
+              N/A
+            </span>
+          </td>
+          <td class="center">
+            {{ user.roleName }}
+          </td>
+          <td>
+            {{ user.journeyType }}
+          </td>
+          <td>{{user.agentCode == null ? "" : ("(" + user.agentCode + ")" + user.agentName) }}</td>
+          <td>{{ "(" + user.airlineCode + ") " + user.airlineName }}</td>
+          <td>
+              <span>
+                {{user.isExcludeOAirport !== null ? user.isExcludeOAirport === true ? '(Excluding)' : '(Including)' :
+                user.isExcludeOAirport}}
+              </span>
+            {{ user.originToShow ?? "All Airports" }}
+          </td>
+          <td>
+              <span style="color:gray">
+                {{user.isExcludeDAirport !== null ? user.isExcludeDAirport === true ? '(Excluding)' : '(Including)' :
+                user.isExcludeDAirport}}
+              </span>
+            {{ user.destinationToShow ?? "All Airports" }}
+          </td>
+          <td class="center">
+            <a *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+               href="javascript:void(0)" (click)="customEvent('editEvent',user)"><i
+              class="fa fa-pencil-square-o"></i></a>
+            <a *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+               href="javascript:void(0)" (click)="customEvent('deleteEvent',user)"><i class="fa fa-trash-o"></i></a>
+               <button class="btn btn-outline-info mb-1 ml-2" (click)="openHistory(user)" >H </button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="airlineblock_list.length>0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- <ng-template #contentAirlineStatusLog let-modal style="min-width: 70em;">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Airline status log History</h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="card">
+        <div class="card-body">
+          <div style="overflow-y: hidden;">
+            <table class="table cart-table" style="width: 100%;">
+              <thead>
+              <tr>
+                <th>SL</th>
+                <th>Modified By</th>
+                <th>Email</th>
+                <th>Modified Date</th>
+                <th>Airline Name</th>
+                <th>Airline Code</th>
+                <th>Api Name</th>
+                <th>Origin</th>
+                <th>Destination</th>
+                <th>Channel</th>
+                <th>Action</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr
+                *ngFor="let item of Log_History| paginate: { itemsPerPage: pageSizeLog, currentPage: pageNoLog, totalItems: totalRecords };let i=index">
+                <td>{{i + 1}}</td>
+                <td>{{item.fullName}}</td>
+                <td>{{item.email}}</td>
+                <td>{{item.modifiedDate | date:clientInfo.dateFormat}}</td>
+                <td>{{item.name}}</td>
+                <td>{{item.code}}</td>
+                <td>{{item.apiName}}</td>
+                <td>{{item.origin}}</td>
+                <td>{{item.distination}}</td>
+                <td>{{item.roleName}}</td>
+                <td>{{item.action == 5 ? 'Update' : ''}}</td>
+              </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls *ngIf="Log_History.length>0" (pageChange)="pageChangeEventLogHistory($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template> -->

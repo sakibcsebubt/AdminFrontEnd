@@ -1,0 +1,25 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+      Rearrange Items <span style="color:teal"></span>
+    </h4>
+  </div>
+<div class="modal-body">
+  <div cdkDropListGroup class="users-container">
+    <div *ngIf="items?.length > 0" cdkDropList  [cdkDropListData]="items" class="users-list" (cdkDropListDropped)="drop($event)">
+      <div *ngFor="let item of items; let serialNo = index" cdkDrag class="user">
+        {{ serialNo + 1 }}. {{ item.itemName }}
+      </div>
+    </div>
+    <div *ngIf="items?.length < 1">
+      <h5 style="text-align: center; color: red; font-style: italic;">No Data Found</h5>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-primary" (click)="saveRearrangedItems()">
+    Save
+  </button>
+  <button class="btn btn-danger" (click)="close(true, true)">
+    Close
+  </button>
+</div>

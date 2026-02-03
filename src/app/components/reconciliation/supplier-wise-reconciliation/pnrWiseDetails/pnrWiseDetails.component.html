@@ -1,0 +1,45 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+      PNR : 
+      <span style="color:teal">{{data.pnr}}</span> |
+      <span style="color:teal">{{data.supplierName}}</span>
+    </h4>
+  </div>
+  <div class="modal-body">
+    <table class="table table-striped">
+      <thead>
+      <tr>
+        <th style="width: 30px;">SL</th>
+        <th style="width: 120px;">PNR</th>
+        <th style="width: 150px;">Ticket Number</th>
+        <th style="width: auto;">Discount Percentage</th>        
+        <th style="width: auto;">Commission Percentage</th>        
+        <th style="width: 150px;">Created Date</th>
+      </tr>
+      </thead>
+      <tbody>
+      <ng-container>
+        <tr *ngFor="let item of pnrDetails | paginate: {id: 'for-modal',itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+          <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>
+          <td>{{ item.pnr }}</td>
+          <td>{{ item.ticketNumber }}</td>
+          <td>{{ item.discountPercentage }}</td>                  
+          <td>{{ item.commissionPercentage }}</td>
+          <td>{{ item.createdDate | date:'dd-MM-yyyy hh:mm:ss a' }}</td>          
+        </tr>
+      </ng-container>
+    </table>
+  
+    <div class="pull-right">
+      <pagination-controls id="for-modal" *ngIf="totalRecords > 0" (pageChange)="pageChangeEvent($event)">
+      </pagination-controls>
+    </div>
+    <div *ngIf="totalRecords < 1">
+      <h5 style="text-align: center; color: red; font-style: italic">No Data Found</h5>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-danger" (click)="close()">
+      Close
+    </button>
+  </div>

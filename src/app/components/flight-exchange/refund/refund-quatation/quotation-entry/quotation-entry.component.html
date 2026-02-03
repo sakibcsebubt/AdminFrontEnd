@@ -1,0 +1,437 @@
+<div class="modal-header">
+    <h4>{{mode}} Quotation For Refund
+        <span *ngIf="mode!=='Create'">
+            | Status: {{status}}
+        </span>
+        <span *ngIf="basicData?.isAuto === true" style="color:white; background: red; border-radius: 3px;">
+            This Is A Automated Quotation
+        </span>
+    </h4>
+</div>
+<div class="modal-body">
+    <div class="card" style="font-size: .7rem;">
+        <div class="row">
+            <div class="col-12">
+                <span class="section-head">Basic Information</span>
+            </div>
+            <div class="col-12" style="padding: 0 !important;">
+                <hr />
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4">
+                Original Booking Id:
+                <span class="data"> {{basicData?.basicInfo?.uniqueTransIdBooking}} </span>
+            </div>
+            <div class="col-xm-12 col-sm-6 col-md-4">
+                Original Supplier PNR:
+                <span class="data"> {{basicData?.basicInfo?.pnrBooking}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4">
+                Original Airline PNR:
+                <span class="data"> {{basicData?.basicInfo?.airlinePnrBooking}}
+                </span>
+            </div>
+
+            <div class="col-12" style="padding: 0 !important;">
+                <hr />
+            </div>
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Booking Id:
+                <span class="data"> {{basicData?.basicInfo?.uniqueTransId}} </span>
+            </div>
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Supplier PNR:
+                <span class="data"> {{basicData?.basicInfo?.pnr}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Airline PNR:
+                <span class="data"> {{(basicData?.basicInfo?.airlinePnr)?? (basicData?.basicInfo?.airlinePnrBooking)}}
+                </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Airline:
+                <span class="data"> {{basicData?.basicInfo?.airlineCode}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Flying Date:
+                <span class="data"> {{basicData?.basicInfo?.flyDate | date:'dd MMM, yyyy hh:mm a'}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Route:
+                <span class="data"> {{basicData?.basicInfo?.route}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Passenger Count:
+                <span class="data"> {{basicData?.basicInfo?.numberOfPax}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Sector:
+                <span class="data"> {{basicData?.basicInfo?.sector}} </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <div class="col-12">
+                <span class="section-head">Applied Rule</span>
+            </div>
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <div class="col-12">
+                <table class="table table-striped" style="margin:0">
+                    <thead>
+                        <tr>
+                            <th>Supplier</th>
+                            <th>Airline</th>
+                            <th>Journey Type</th>
+                            <th>All Origin</th>
+                            <th>Origin Countries</th>
+                            <th>Origin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>{{basicData?.appliedRule?.supplierCode }}</td>
+                            <td>{{basicData?.appliedRule?.airlineCode }}</td>
+                            <td>{{basicData?.appliedRule?.journeyType }}</td>
+                            <td>{{basicData?.appliedRule?.allOriginAirport === true? 'Yes':''}}</td>
+                            <td>{{basicData?.appliedRule?.originCountryCode}}</td>
+                            <td>{{basicData?.appliedRule?.isExcludeOrigin === true? '(Exclude)': '(Include)'}}
+                                {{basicData?.appliedRule?.allOriginAirport === true?'All Airports':
+                                basicData?.appliedRule?.origin}}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table table-striped" style="margin:0">
+                    <thead>
+                        <tr>
+                            <th>All Destination</th>
+                            <th>Destination Countries</th>
+                            <th>Destination</th>
+                            <th>Refund</th>
+                            <th>Refund Adult Fee</th>
+                            <th>Refund Child Fee</th>
+                            <th>Refund Infant Fee</th>
+                            <th>Status</th>
+                        </tr>
+                    <tbody>
+                        <tr>
+                            <td>{{basicData?.appliedRule?.allDestinationAirport === true? 'Yes':''}}</td>
+                            <td>{{basicData?.appliedRule?.destinationCountryCode}}</td>
+                            <td>{{basicData?.appliedRule?.isExcludeDestination === true? '(Exclude)': '(Include)'}}
+                                {{basicData?.appliedRule?.allDestinationAirport === true?'All Airports':
+                                basicData?.appliedRule?.destination}}
+                            </td>
+                            <td>{{basicData?.appliedRule?.refund === true? 'Yes':'No'}}</td>
+                            
+                            <td>{{ getRefundFee('adt') | number: '0.2-2' }} {{ getRefundFeeType() }} ({{ getSector() }})</td>
+                            <td>{{ getRefundFee('child') | number: '0.2-2' }} {{ getRefundFeeType() }} ({{ getSector() }})</td>
+                            <td>{{ getRefundFee('inf') | number: '0.2-2' }} {{ getRefundFeeType() }} ({{ getSector() }})</td>
+                           
+                            <td>
+                                <span [ngStyle]="{color: basicData?.appliedRule?.isActive === true?'green':'red'}"
+                                    *ngIf="basicData?.appliedRule?.isRemoved !== true">
+                                    {{basicData?.appliedRule?.isActive === true?'Active':'Inactive'}}
+                                    <br>
+                                </span>
+                                <span [ngStyle]="{color: basicData?.appliedRule?.isRemoved === true?'red':''}">
+                                    {{basicData?.appliedRule?.isRemoved === true?'Deleted':''}}
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <div class="col-md-12 col-xl-6">
+                <div class="row">
+                    <div class="col-12">
+                        <span class="section-head">Quotation Validity Period</span>
+                    </div>
+                    <div class="col-12" style="padding: 0 !important;">
+                        <hr>
+                    </div>
+                    <div class="col-12">
+                        <label>Enter Time In Minuets [Default 30 Min]</label>
+                        <input type="number" class="form-control" [(ngModel)]="validityPeriod" id="validityPeriod"
+                            (keyup)="processValidityPeriod()" />
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 col-xl-6">
+                <div class="row">
+                    <div class="col-12">
+                        <span class="section-head">Agent Remarks</span>
+                    </div>
+                    <div class="col-12" style="padding: 0 !important;">
+                        <hr>
+                    </div>
+                    <div class="col-12">
+                        <label>Agent Remarks On Quotation Request</label>
+                        <label class="form-control">{{basicData?.basicInfo?.agentRemarks??'N/A'}}</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <div class="col-12">
+                <span class="section-head">Admin Remarks</span>
+            </div>
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <div class="col-12">
+                <label>Enter Admin Remarks</label>
+                <input type="text" class="form-control" [(ngModel)]="adminRemarks" id="validityPeriod" />
+            </div>
+        </div>
+    </div>
+    <div class="card" *ngIf="showLegTable">
+        <div class="row">
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <div class="col-12">
+                <span class="section-head">Leg Wise Route Info</span>
+            </div>
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <!-- Leg wise Route -->
+            <div class="col-12">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Leg</th>
+                            <th>Total Price</th>
+                            <th>Flight Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngFor="let leg of basicData?.legInfo">
+                            <tr *ngIf="!leg.isRefunded">
+                                <td>
+                                    <label>
+                                        <input type="checkbox" [checked]="leg.isLegRefundRequested" [disabled]="true" />
+                                        {{ leg.legWiseRoute }}
+                                    </label>
+                                </td>
+                                <td>
+                                    <input 
+                                        type="number" 
+                                        class="form-control" 
+                                        [(ngModel)]="leg.totalPrice" 
+                                        [readonly]="!leg.isLegRefundRequested || allLegsRefundRequested || lockButtonIsClicked"
+                                        [class.readonly]="!leg.isLegRefundRequested || allLegsRefundRequested || lockButtonIsClicked"
+                                        [ngClass]="{'input-red-background': isTotalLegPriceExceeded && leg.isLegRefundRequested}"
+                                        (input)="updateTotalSum()"
+                                        (blur)="formatToTwoDecimalPlaces(leg); checkTickedLegwiseTotalPrice(false);"
+                                    />
+                                </td>
+                                <td>  {{ leg.departure | date: 'dd-MM-yyyy hh:mm aa' }} </td>
+                            </tr>
+                        </ng-container>                        
+                    </tbody>
+                </table>
+                <div *ngIf="isTotalLegPriceExceeded" class="custom-alert">
+                    The total of all leg prices exceeds the total Ticket Price!
+                </div>
+                <!-- <div *ngIf="errorMessage" class="custom-alert">
+                    {{errorMessage}}
+                </div> -->
+                <div>
+                    <label [title] = "ischeckedLegPriceZero ? 'Total Price must be greater than zero for locking' :''">
+                        <input type="checkbox" (change)="onLockChange($event)" [checked]="lockButtonIsClicked" [disabled]="!isPartialLegSelected || ischeckedLegPriceZero || isTotalLegPriceExceeded"/>
+                        Lock
+                    </label>
+                </div>
+            </div>
+            <!-- end Leg wise Route -->
+        </div>
+    </div>
+    
+    
+
+    <div class="card">
+        <div class="row">
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <div class="col-12">
+                <span class="section-head-red">For Split PNR Please Edit The Following Values</span>
+            </div>
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <div class="col-12">
+                <div class="row">
+                    <div class="col-6">
+                        <label>Supplier Pnr</label>
+                        <input type="text" class="form-control" [(ngModel)]="pnr" />
+                    </div>
+                    <div class="col-6">
+                        <label>Airline Pnr</label>
+                        <input type="text" class="form-control" [(ngModel)]="airlinePnr" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="font-size: .7rem;">
+        <div class="row">
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <div class="col-12">
+                <span class="section-head">Passenger Information</span>
+            </div>
+            <div class="col-12" style="padding: 0 !important;">
+                <hr>
+            </div>
+            <div class="col-12">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Passenger</th>
+                            <th>Ticket Number</th>
+                            <th class="text-right">Base</th>
+                            <th class="text-right">Tax</th>
+                            <th class="text-right">AIT</th>
+                            <th class="text-right">Discount</th>
+                            <th class="text-right">Reissue</th>
+                            <th class="text-right">Total Price</th>
+                            <th>Service Charge</th>
+                            <th>Airline Fee</th>
+                            <th>Non Refundable</th>
+                            <th class="text-right">Refund Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let a of dataList">
+                            <td>{{a.passenger}}</td>
+                            <td>{{a.ticketNumber}}</td>
+                          
+                            <!-- <td class="text-right">{{a.basePrice | number:'0.2-2'}}</td>
+                            <td class="text-right">{{a.tax | number:'0.2-2'}}</td>
+                            <td class="text-right">{{a.ait | number:'0.2-2'}}</td>
+                            <td class="text-right">{{a.discount | number:'0.2-2'}}</td>
+                            <td class="text-right">{{a.reissueAmount | number:'0.2-2'}}</td>
+                            <td class="text-right">{{a.total | number:'0.2-2'}}</td> -->
+
+                            <td class="text-right">
+                                {{ a.basePrice | number:'0.2-2' }} <br>
+                                <span class="text-muted" *ngIf="isPartialLegSelected">
+                                  ({{ getOriginalValue(a.ticketId, 'basePrice') | number:'0.2-2' }})
+                                </span>
+                              </td>
+                              <td class="text-right">
+                                {{ a.tax | number:'0.2-2' }} <br>
+                                <span class="text-muted" *ngIf="isPartialLegSelected">
+                                  ({{ getOriginalValue(a.ticketId, 'tax') | number:'0.2-2' }})
+                                </span>
+                              </td>
+                              <td class="text-right">
+                                {{ a.ait | number:'0.2-2' }} <br>
+                                <span class="text-muted" *ngIf="isPartialLegSelected">
+                                  ({{ getOriginalValue(a.ticketId, 'ait') | number:'0.2-2' }})
+                                </span>
+                              </td>
+                              <td class="text-right">
+                                {{ a.discount | number:'0.2-2' }} <br>
+                                <span class="text-muted" *ngIf="isPartialLegSelected">
+                                  ({{ getOriginalValue(a.ticketId, 'discount') | number:'0.2-2' }})
+                                </span>
+                              </td>
+                              <td class="text-right">
+                                {{ a.reissueAmount | number:'0.2-2' }} <br>
+                                <span class="text-muted" *ngIf="isPartialLegSelected">
+                                  ({{ getOriginalValue(a.ticketId, 'reissueAmount') | number:'0.2-2' }})
+                                </span>
+                              </td>
+                              <td class="text-right">
+                                {{ a.total | number:'0.2-2' }} <br>
+                                <span class="text-muted" *ngIf="isPartialLegSelected">
+                                  ({{ getOriginalValue(a.ticketId, 'total') | number:'0.2-2' }})
+                                </span>
+                              </td>
+                            <td>
+                                <input class="form-control" type="text" id="{{a.ticketId}}s" value="{{a.serviceCharge}}"
+                                    (keyup)="setElementValue(a.ticketId, $event.target.value, 'service')"
+                                    (change)="setElementValue(a.ticketId, $event.target.value, 'service',true)"
+                                    [readonly]="!lockButtonIsClicked">
+                            </td>
+                            <td>
+                                <input class="form-control" type="text" id="{{a.ticketId}}a" value="{{a.airlineFee}}"
+                                    (keyup)="setElementValue(a.ticketId, $event.target.value, 'airFee')"
+                                    (change)="setElementValue(a.ticketId, $event.target.value, 'airFee',true)"
+                                    [readonly]="!lockButtonIsClicked">
+                            </td>
+                            <td>
+                                <input class="form-control" type="text" id="{{a.ticketId}}nra" value="{{a.nonRefundableAmount}}"
+                                    (keyup)="setElementValue(a.ticketId, $event.target.value, 'nra')"
+                                    (change)="setElementValue(a.ticketId, $event.target.value, 'nra',true)"
+                                    [readonly]="!lockButtonIsClicked">
+                            </td>
+                            <td class="text-right" [ngStyle]="{background: a.refundAmount < 0? 'red':'unset'}">
+                                {{a.refundAmount | number:'0.2-2'}}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="text-right" colspan="7">Total</th>
+                            
+                            <td class="text-right">{{totalTicketPrice | number:'0.2-2'}} <br>
+                                <span class="text-muted" *ngIf="isPartialLegSelected">
+                                    ({{ totalTicketPriceFromDatabase | number:'0.2-2' }})
+                                  </span>
+                            </td>
+
+
+                            <th class="text-right" colspan="3"></th>
+                            <td class="text-right" class="text-right"
+                                [ngStyle]="{background:totalRefundAmount < 0? 'red':'unset'}">
+                                {{totalRefundAmount | number:'0.2-2'}}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <div class="pull-right">
+        <button class="btn btn-success" (click)="submit()">
+            Save
+        </button>&nbsp;
+        <button class="btn btn-primary" (click)="decline()">
+            Cancel
+        </button>
+    </div>
+</div>

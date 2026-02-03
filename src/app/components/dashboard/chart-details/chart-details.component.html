@@ -1,0 +1,58 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <div style="overflow: scroll;">
+                <table class="table cart-table" style="width: 120%;">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th *ngIf="chartType!='topup'">Supplier</th>
+                            <th *ngIf="chartType!='topup'">Airline</th>
+                            <th>Agent Name</th>
+                            <th *ngIf="chartType=='topup'">Address</th>
+                            <th *ngIf="chartType!='topup'">Zone</th>
+                            <th *ngIf="chartType!='topup'">Route</th>
+                            <th *ngIf="chartType!='topup'">Lead Pax</th>
+                            <th *ngIf="chartType!='topup'">Booking Date</th>
+                            <th *ngIf="chartType!='topup'">Issue Date</th>
+                            <th *ngIf="chartType!='topup'">Flight Date</th>
+                            <th *ngIf="chartType!='topup'">Reference ID</th>
+                            <th *ngIf="chartType!='topup'">PNR</th>
+                            <th *ngIf="chartType!='topup'">Total Price</th>
+                            <th *ngIf="chartType=='topup'">Date</th>
+                            <th *ngIf="chartType=='topup'">Topup Amount</th>
+                            <th *ngIf="chartType!='topup'">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                            <td>{{(pageNo-1)*pageSize+ i+1}}</td>
+                            <td *ngIf="chartType!='topup'">{{data.apiName}}</td>
+                            <td *ngIf="chartType!='topup'">{{data.airlineName}}</td>
+                            <td>{{data.agentName}}</td>
+                            <td *ngIf="chartType=='topup'">{{data.address}}</td>
+                            <td *ngIf="chartType!='topup'">{{data.zoneName}}</td>
+                            <td *ngIf="chartType!='topup'">{{(data.origin==null?'':data.origin)+ (data.destination==null?'':"/"+data.destination)}} </td>
+                            <td *ngIf="chartType!='topup'">{{data.leadPaxName}}</td>
+                            <td *ngIf="chartType!='topup'">{{data.bookingDate | date: 'dd-MM-yyyy'}}</td>
+                            <td *ngIf="chartType!='topup'">{{data.issueDate | date: 'dd-MM-yyyy'}}</td>
+                            <td *ngIf="chartType!='topup'">{{data.departure | date: 'dd-MM-yyyy' }}<br />{{data.arrival | date: 'dd-MM-yyyy'}}</td>
+
+                            <td *ngIf="chartType!='topup'"><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.uniqueTransID}}</a></td>
+                            <td *ngIf="chartType!='topup'"><a href="javascript:void(0)" (click)="customEvent($event,2,data)">{{data.pnr}}</a></td>
+                            <td *ngIf="chartType!='topup'">{{data.ticketingPrice}}</td>
+                            <td *ngIf="chartType=='topup'">{{data.statusDate | date: 'dd-MM-yyyy'}}</td>
+                            <td *ngIf="chartType=='topup'">{{data.topupAmount}}</td>
+                            <td *ngIf="chartType!='topup'">{{data.status}}</td>
+                            
+                        </tr>
+                    </tbody>
+
+                </table>
+                <div class="text-center">
+                    <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)"></pagination-controls>
+                </div>  
+            </div>
+        </div>
+    </div>
+</div>

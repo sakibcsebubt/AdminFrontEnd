@@ -1,0 +1,112 @@
+<div class="card">
+
+    <div class="card-body">
+        <h4>Confirmation Details</h4>
+        <div class="row">
+            <div class="col-md-2">Lead Pax</div>
+            <div class="col-md-4">{{reportList[0]?.leadPaxName}}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-2">GDS PNR</div>
+            <div class="col-md-4">{{reportList[0]?.pnr}}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-2">Airline PNR</div>
+            <div class="col-md-4">{{reportList[0]?.airlinePNRs}}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-2">Status</div>
+            <div class="col-md-4">{{reportList[0]?.status}}</div>
+        </div>
+    </div>
+</div>
+<div class="card">
+
+    <div class="card-body">
+        <h4>Travel Details</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Departure: {{reportList[0]?.departure | date:'dd-MM-yyyy hh:mm a'}}</th>
+                    <th></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Operated By: {{reportList[0]?.airlineCode}} <br/>Duration: {{  "1h 20m" }}<br/> Flight No: {{reportList[0]?.flightNumber}}</td>
+                    <td><table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>{{reportList[0]?.origin}}</th>
+                                <th>{{reportList[0]?.destination}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Departing at:  {{moment(reportList[0]?.departure).format('DD-MM-yyyy hh:mm A')}}</td>
+                                <td>Arriving at: {{reportList[0]?.arrival | date:'dd-MM-yyyy hh:mm a'}}</td>
+                            </tr>
+                        </tbody>
+                    </table></td>
+                    <td>{{reportList[0]?.airlineName}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card">
+ 
+    <div class="card-body">
+        <h4>Passenger Details</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>SL</th>
+                    <th>Name</th>
+                    <th>DOB</th>
+                    <th>Gender</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let data of passengerList; let i = index">
+                    <td>{{i+1}}</td>
+                    <td>{{data.first+" "+data.middle+" "+data.last}}</td>
+                    <td>{{data.dateOfBirth | date:'dd-MM-yyyy'}}</td>
+                    <td>{{data.gender}}</td>
+                </tr>
+               
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card">
+ 
+    <div class="card-body">
+        <h4>Agency Information</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Agency Name</th>
+                    <th>Agency Address</th>
+                    <th>Agency Email</th>
+                    <th>Agency Phone</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{agent?.name}}</td>
+                    <td>{{agent?.address}}</td>
+                    <td>{{agent?.email}}</td>
+                    <td>{{agent?.dialCode??""+agent?.mobileNo??""}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card">
+
+    <div class="card-body">
+        <h4>Cancellation Details</h4>
+    </div>
+</div>

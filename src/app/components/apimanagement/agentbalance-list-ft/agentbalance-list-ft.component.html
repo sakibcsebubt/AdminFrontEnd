@@ -1,0 +1,967 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid" id="search">
+    <div class="toggle-search">
+        <h5>{{receiptType==0?"View Topup Request":receiptType==1?"Topup Approved List":receiptType==2?"View Receipt":receiptType==3?"Reject List":receiptType==7?"Deleted List":receiptType==6?"ALL List":""}}
+        </h5>
+        <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+            (click)="searchCollapse()">
+            <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+        </button>
+    </div>
+    <div class="card search" id="collapseExample" [ngbCollapse]="isCollapsed" style="min-height:80px">
+        <div class="card-body">
+            <form [formGroup]="searchForm" class="needs-validation user-add">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label>Agent</label>
+                        <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Agent">
+                            <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-md-3">
+                        <label style="padding-top: 5px;">Date From</label>
+                        <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                    </div>
+                    <div class="col-md-3">
+                        <label style="padding-top: 5px;">Date To</label>
+                        <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                    </div>
+                    <div class="col-md-3">
+                        <label>Item Per page</label>
+                        <ng-select class="col-xl-10 col-md-10" formControlName="pageSize" placeholder="Item Per Page">
+                            <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Topup status</label>
+                        <ng-select class="col-xl-10 col-md-10" formControlName="topupStatus" placeholder="Topup status" (change)="topupStatusChangeEvent($event)">
+                            <ng-option *ngFor="let a of receiptTypeList" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    . <div class="col-md-3">
+                        <label style="padding-top: 5px;">Zone</label>
+                        <ng-select class="col-xl-10 col-md-10" formControlName="zoneId" placeholder="Select Zone">
+                          <ng-option *ngFor="let zone of zoneList" [value]="zone.id">{{
+                            zone.name
+                            }}</ng-option>
+                        </ng-select>
+                      </div>
+            
+                    <div class="col-md-12" style="padding-top: 1.8rem">
+                        <div class="pull-left">
+                            <button type="button" class="btn btn-primary" (click)="SetDate(0)">Today</button>&nbsp;
+                            <button type="button" class="btn btn-primary" (click)="SetDate(6)">7
+                              Days
+                            </button>&nbsp;
+                            <button type="button" class="btn btn-primary" (click)="SetDate(29)">30
+                              Days
+                            </button>&nbsp;
+                            <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                            <button type="button" (click)="search()" class="btn btn-primary">Search</button>
+                          </div>
+                        <!-- <div class="float-left">
+                            <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                            <button type="button" (click)="search()" class="btn btn-primary">Search</button>
+                        </div> -->
+                        <!-- <div class="float-right">
+                            <button type="button" class="btn btn-success mx-2" (click)="fileDownloadExcel()">Export
+                                Excel</button>
+                        </div> -->
+                        <div class="float-right col-md-2">
+                            <ng-select class="col-xl-10 col-md-10 mb-3 btn btn-primary" (change)="exportSearch($event)"
+                              placeholder="Select Type">
+                              <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                              </ng-option>
+                            </ng-select>
+                          </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+`
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <div id="batchDelete">
+                <div class="table-responsive" style="overflow-x: auto; max-height: 58vh;overflow-y: auto;" id="auto-height">
+                    <div *ngIf="receiptType==0">
+                        <table class=" table cart-table" style="height: 10vh; min-width: 3000px; width: 100%">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th colspan="21" class="text-center">
+                                        Topup Report
+                                        <span *ngIf="fromDate">[Date:
+                                            <span
+                                                *ngIf="fromDate===toDate">{{fromDate|date:clientInfo.dateFormat}}]</span>
+                                            <span *ngIf="fromDate!==toDate">
+                                                {{fromDate|date:clientInfo.dateFormatt}} -
+                                                {{toDate|date:clientInfo.dateFormat}}]
+                                            </span></span>
+                                        <span *ngIf="!fromDate">[Date: Any]</span>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th>Sl</th>
+                                    <th>Agent Code</th>
+                                    <th class="text-left">Agent Name</th>
+                                    <th>Zone</th>
+                                    <th>Current Amount</th>
+                                    <th>Topup Date</th>
+                                    <th class="text-right">Request Amount</th>
+                                    <th>Deposit type</th>
+                                    <th>Transaction ID</th>
+                                    <th class="text-left">Bank/Deposit Details</th>
+                                    <th>Bank Charge/Gateway Fee</th>
+                                    <th class="text-right">Topup Amount</th>
+                                    <th>Attachment</th>
+                                    <th>Status</th>
+                                    <th class="text-left">Remarks/Comments</th>
+                                    <!-- <th style="text-align: center; width: 7%;">Action</th> -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of agentbalance_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                                    <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                                    <td>{{data.agentCode}}</td>
+                                    <td class="text-left">{{data.agentName}}</td>
+                                    <td>{{data.zone}}</td>
+                                    <td style="text-align: right;">{{data.currentBalance | number:'1.2-2'}}</td>
+                                    <td>{{data.statusDate | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                                    <td style="text-align: right;">{{data.requestAmount | number:'1.2-2'}}</td>
+                                    <td>{{data.depositeType}}</td>
+                                    <td>{{data.transactionId}}</td>
+                                    <td class="text-left">{{data.bankDepositInfo}}</td>
+                                    <td style="text-align: right;">{{data.gatewayFee | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;">{{data.topupAmount | number:'1.2-2'}}</td>
+                                    <td *ngIf="data.isAttachmentS3 == true">
+                                        <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                            href='{{clientInfo?.s3URL }}{{data.attachment}}'>Download</a>
+                                    </td>
+                                    <td *ngIf="data.isAttachmentS3 == false">
+                                        <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                            href='{{localURL}}{{data.attachment}}'>Download</a>
+                                    </td>
+                                    <td>{{data.statusName}}</td>
+                                    <td class="text-left">{{data.remarks}}</td>
+                                    <!-- <td>
+                                        <a *ngIf="(receiptType==0 || receiptType==6) && data.status==1"
+                                            href="javascript:void(0)" class="btn btn-outline-success"
+                                            title="Topup Approve"
+                                            (click)="openApprove('Approve',approveModal,data)">A</a>
+                                        &nbsp;
+                                        <a *ngIf="(receiptType==0 || receiptType==6) && data.status==1"
+                                            href="javascript:void(0)" class="btn btn-outline-warning"
+                                            title="Topup Reject" (click)="openApprove('Reject',approveModal,data)">R</a>
+                                        &nbsp;
+                                        <a *ngIf="data.status!=1" href="javascript:void(0)"
+                                            class="btn btn-outline-warning" title="Topup log history"
+                                            (click)="onClickTopupHistoryLog(data)">H</a>
+                                        &nbsp;
+                                        <a *ngIf="data.status==4" href="javascript:void(0)" title="Topup Reject"
+                                            (click)="deleteConfirm(data)"><i class="fa fa-trash-o"></i></a>
+                                    </td> -->
+                                </tr>
+                                
+                            </tbody>
+                            <tfoot  class="totalFixedSH">
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="5" style="text-align: right;font-weight: bold;">Sub total:</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalRequestedAmount|number:'1.2-2'}}</td>
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalTopupAmount|number:'1.2-2'}}
+                                    </td>
+                                    <td colspan="3"></td>
+                                </tr>
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="5" style="text-align: right;font-weight: bold;">Grand Total:</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalRequestAmount | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td class="text-right"></td>
+                                    <td class="text-right"><strong>{{agentbalanceListTotal?.totalTopupAmount |
+                                            number:'0.2-2'}}</strong></td>
+                                    <td colspan="3"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div *ngIf="receiptType==1">
+                        <table class="table cart-table" style="height: 10vh; width: 150%">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th colspan="21" class="text-center">
+                                        Topup Report
+                                        <span *ngIf="fromDate">[Date:
+                                            <span
+                                                *ngIf="fromDate===toDate">{{fromDate|date:clientInfo.dateFormat}}]</span>
+                                            <span *ngIf="fromDate!==toDate">
+                                                {{fromDate|date:clientInfo.dateFormatt}} -
+                                                {{toDate|date:clientInfo.dateFormat}}]
+                                            </span></span>
+                                        <span *ngIf="!fromDate">[Date: Any]</span>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th>Sl</th>
+                                    <th>Receipt No</th>
+                                    <th>Agent Code</th>
+                                    <th class="text-left">Agent Name</th>
+                                    <th>Zone</th>
+                                    <th>Request Date</th>
+                                    <th>Request Time</th>
+                                    <th>Topup Date</th>
+                                    <th>Topup Time</th>
+                                    <th>Transaction Date</th>
+                                    <!-- <th class="text-right">Request Amount</th> -->
+                                    <th>Deposit type</th>
+                                    <th>Transaction ID</th>
+                                    <th>Deposit Method</th>
+                                    <th class="text-left">Bank/Deposit Info</th>
+                                    <th class="text-right">Bank Charge/Gateway Fee</th>
+                                    <th class="text-right">Request Amount</th>
+                                    <th class="text-right">Gateway/Bank Charge</th>
+                                    <th class="text-right">Topup Amount</th>
+                                    <th class="text-left">Remarks/Comments</th>
+                                    <th class="text-left">Reference Admin</th>
+                                    <th>Attachment</th>
+                                    <!-- <th style="text-align: center; width: 7%;">Action</th> -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of agentbalance_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                                    <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                                    <td>{{data.ftReceiptNo}}</td>
+                                    <td>{{data.agentCode}}</td>
+                                    <td class="text-left">{{data.agentName}}</td>
+                                    <td>{{data.zone}}</td>
+                                    <td>{{data.requestDate}}</td>
+                                    <td>{{data.requestTime}}</td>
+                                    <td>{{data.statusDate | date: clientInfo.dateFormat}}</td>
+                                    <td>{{data.statusDate | date: clientInfo.timeFormat}}</td>
+                                    <td>{{data.transectionDate| date: clientInfo.dateFormat}}</td>
+                                    <!-- <td class="text-right">{{data.requestAmount | number:'1.2-2'}}</td> -->
+                                    <td>{{data.depositeType}}</td>
+                                    <td>{{data.transactionId}}</td>
+                                    <td>{{data.depositeMethod}}</td>
+                                    <td class="text-left">{{data.bankDepositInfo}}</td>
+                                    <td class="text-right" m>{{data.gatewayFee | number:'1.2-2'}}</td>
+                                    <td class="text-right" m>{{data.requestAmount | number:'1.2-2'}}</td>
+                                    <td class="text-right" m>{{data.gatewayChargeAmount | number:'1.2-2'}}</td>
+                                    <td class="text-right">{{data.topupAmount | number:'1.2-2'}}</td>
+                                    <td class="text-left">{{data.remarks}}</td>
+                                    <td class="text-left">{{data.referenceAdmin}}</td>
+                                    <td *ngIf="data.isAttachmentS3 == true">
+                                        <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                            href='{{clientInfo?.s3URL}}{{data.attachment}}'>Download</a>
+                                    </td>
+                                    <td *ngIf="data.isAttachmentS3 == false">
+                                        <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                            href='{{localURL}}{{data.attachment}}'>Download</a>
+                                    </td>
+                                    <!-- <td>
+                                        <a href="javascript:void(0)" title="View Receipt" (click)="viewRecept(data)"><i
+                                                class="fa fa-eye-slash"></i></a>
+                                        &nbsp;&nbsp;
+                                        &nbsp;
+                                        <a *ngIf="data.status!=1" href="javascript:void(0)"
+                                            class="btn btn-outline-warning" title="Topup log history"
+                                            (click)="onClickTopupHistoryLog(data)">H</a>
+                                        &nbsp;
+                                        <a *ngIf="data.status==4" href="javascript:void(0)" title="Topup Reject"
+                                            (click)="deleteConfirm(data)"><i class="fa fa-trash-o"></i></a>
+                                    </td> -->
+                                </tr>
+                                
+                            </tbody>
+                            <tfoot  class="totalFixedSH">
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="13" style="text-align: right;font-weight: bold;">Sub total:</td>
+                                    <!-- <td style="text-align: right;font-weight: bold;">
+                                        {{totalRequestedAmount |number:'1.2-2'}}</td> -->
+                                    <!-- <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td> -->
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalRequestedAmount|number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalGatewayChargeAmount|number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalTopupAmount|number:'1.2-2'}}
+                                    </td>
+                                    <td colspan="4"></td>
+                                    <!-- <td colspan="4"></td> -->
+                                </tr>
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="13" style="text-align: right;font-weight: bold;">Grand Total:</td>
+                                    <td></td>
+                                    <!-- <td></td>
+                                    <td colspan="5" style="text-align: right;font-weight: bold;"></td> -->
+                                    <td class="text-right"><strong>{{agentbalanceListTotal?.totalRequestAmount |
+                                            number:'0.2-2'}}</strong></td>
+                                     <td class="text-right"><strong>{{agentbalanceListTotal?.totalGatewayChargeAmount |
+                                            number:'0.2-2'}}</strong></td>   
+                                     <td class="text-right"><strong>{{agentbalanceListTotal?.totalTopupAmount |
+                                        number:'0.2-2'}}</strong></td>     
+                                        <td colspan="4"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div *ngIf="receiptType==2">
+                        <table class="table cart-table" style="height: 10vh; width: 150%">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th colspan="28" class="text-center">
+                                        Topup Report
+                                        <span *ngIf="fromDate">[Date:
+                                            <span
+                                                *ngIf="fromDate===toDate">{{fromDate|date:clientInfo.dateFormat}}]</span>
+                                            <span *ngIf="fromDate!==toDate">
+                                                {{fromDate|date:clientInfo.dateFormatt}} -
+                                                {{toDate|date:clientInfo.dateFormat}}]
+                                            </span></span>
+                                        <span *ngIf="!fromDate">[Date: Any]</span>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th>Sl</th>
+                                    <th class="text-left">Agent</th>
+                                    <th style="width: 5%;">{{statusType }} Date</th>
+                                    <th>Receipt No</th>
+                                    <th>Remarks</th>
+                                    <th>Purpose</th>
+                                    <th>Cheque No</th>
+                                    <th>Cheque Bank</th>
+                                    <th>Cheque Issuing Date</th>
+                                    <th>Reference</th>
+                                    <th>Deposited In Account</th>
+                                    <th>Deposited From Account</th>
+                                    <th>Deposit Date</th>
+                                    <th>Running Balance</th>
+                                    <th class="text-right">Requested Amount</th>
+                                    <th class="text-right">Topup Amount</th>
+                                    <th class="text-right">Gateway Fee (%)</th>
+                                    <th>Reference Admin</th>
+                                    <th>Transfer Date</th>
+                                    <th>Transaction ID</th>
+                                    <th>Form of <br />Payment</th>
+                                    <th>Status</th>
+                                    <!-- <th>Status By</th> -->
+                                    <!-- <th style="width: 10%;"><span *ngIf="receiptType==1">Status</span> Date</th> -->
+                                    <th>Attachment</th>
+                                    <th style="text-align: center; width: 7%;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of agentbalance_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                                    <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                                    <td title="{{data.agentName}}" class="text-left">
+                                        {{'('+data.agentName+')'}}{{data.agentCode}}</td>
+                                    <td>{{data.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                                    <td>{{data.tnxNumber}}</td>
+                                    <td>{{data.remarks}}</td>
+                                    <td>{{data.purpose}}</td>
+                                    <td>{{data.checkNo}}</td>
+                                    <td>{{data.checkBank}}</td>
+                                    <td>{{data.checkIssueDate | date: clientInfo.dateFormat}}</td>
+                                    <td>{{data.reference}}</td>
+                                    <td>{{data.depositInAccount}}</td>
+                                    <td>{{data.depositFromAccount}}</td>
+                                    <td>{{data.depositDate | date: clientInfo.dateFormat}}</td>
+                                    <td style="text-align: right;" title="{{'Current Balance :'+ data.currentBalance}}">
+                                        {{data.currentBalance |number:'1.2-2'}}</td>
+                                    <td style="text-align: right;">{{data.requestAmount |number:'1.2-2'}}</td>
+                                    <td style="text-align: right;">
+                                        {{(data.bankChargeAdmin>0?(data.topupAmount):data.topupAmountAdmin)
+                                        |number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;">{{data.gatewayFee |number:'1.2-2'}}</td>
+                                    <td>{{data.referenceAdmin}}
+                                    </td>
+                                    <td>{{data.transferDate | date: clientInfo.dateFormat}}</td>
+                                    <td>{{data.transactionId}}</td>
+
+                                    <td>
+                                        {{data.fromOfPaymentType==1?"Check":data.fromOfPaymentType==2?"Bank Deposit" :
+                                        data.fromOfPaymentType == 3?"Bank Transfer"
+                                        :data.fromOfPaymentType==4?"Cash":data.fromOfPaymentType==5?"BKash":data.fromOfPaymentType==6?"Nagad":data.fromOfPaymentType==7?"Online":""}}
+                                    </td>
+
+                                    <!-- <td>{{data.status==1?"Proccessing":data.status==2?"Cancelled":data.status==3?"Rejected":data.status==4?"Approved":""}}</td> -->
+                                    <td>
+                                        <span>
+                                            {{data.status==1?"Proccessing":data.status==2?"Cancelled":data.status==3?"Rejected":data.status==4?"Approved":"Requested"}}
+                                        </span>
+                                        <!-- <ng-select *ngIf="!(data.status==2 || data.status==3 || data.status==4)" class="col-xl-8 col-md-8"  (change)="confirm($event,data)" placeholder="Status" >
+                                                                        <ng-option *ngFor="let a of statusList" [value]="a.id">{{a.name}}</ng-option>
+                                                                    </ng-select> *ngIf="(data.status==2 || data.status==3 || data.status==4)"-->
+
+                                    </td>
+                                    <!-- <td>{{data.statusByName}}</td> -->
+                                    <!-- <td><a *ngIf="data.attachment!==null && data.attachment!==''" href='{{baseApiURL+"agentBalance/GetAttachment/"+data.attachment}}'>Download</a> -->
+                                    <td *ngIf="data.isAttachmentS3 == true">
+                                        <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                            href='{{clientInfo?.s3URL}}{{data.attachment}}'>Download</a>
+                                    </td>
+                                    <td *ngIf="data.isAttachmentS3 == false">
+                                        <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                            href='{{localURL}}{{data.attachment}}'>Download</a>
+                                    </td>
+
+                                    <td style="text-align: left;">
+                                        <a href="javascript:void(0)" title="View Receipt" (click)="viewRecept(data)"><i
+                                                class="fa fa-eye-slash"></i></a>
+                                        &nbsp;
+                                        <a *ngIf="data.status!=1" href="javascript:void(0)"
+                                            class="btn btn-outline-warning" title="Topup log history"
+                                            (click)="onClickTopupHistoryLog(data)">H</a>
+                                        &nbsp;
+                                        <a *ngIf="data.status==4" href="javascript:void(0)" title="Topup Reject"
+                                            (click)="deleteConfirm(data)"><i class="fa fa-trash-o"></i></a>
+                                    </td>
+                                </tr>
+                                
+                            </tbody>
+                            <tfoot  class="totalFixedSH">
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="13" style="text-align: right;font-weight: bold;">Sub total:</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalRequestedAmount |number:'1.2-2'}}</td>
+                                    <td style="text-align: right;font-weight: bold;">{{totalTopupAmount|number:'1.2-2'}}
+                                    </td>
+                                    <td colspan="11"></td>
+                                </tr>
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="13" style="text-align: right;font-weight: bold;">Grand Total:</td>
+                                    <td class="text-right">
+                                        <strong>{{agentbalanceListTotal?.totalRequestAmount|number:'0.2-2'}}</strong>
+                                    </td>
+                                    <td class="text-right">
+                                        <strong>{{agentbalanceListTotal.totalTopupAmount|number:'0.2-2'}}</strong>
+                                    </td>
+                                    <td colspan="11"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div *ngIf="receiptType==3">
+                        <table class="table cart-table" style="height: 10vh; width: 150%">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th colspan="12" class="text-center">
+                                        Topup Report
+                                        <span *ngIf="fromDate">[Date:
+                                            <span
+                                                *ngIf="fromDate===toDate">{{fromDate|date:clientInfo.dateFormat}}]</span>
+                                            <span *ngIf="fromDate!==toDate">
+                                                {{fromDate|date:clientInfo.dateFormatt}} -
+                                                {{toDate|date:clientInfo.dateFormat}}]
+                                            </span></span>
+                                        <span *ngIf="!fromDate">[Date: Any]</span>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th>Sl</th>
+                                    <th>Receipt No</th>
+                                    <th>Agent Code</th>
+                                    <th class="text-left">Agent Name</th>
+                                    <th>Zone</th>
+                                    <th>Request Date</th>
+                                    <th>Request Time</th>
+                                    <th>Topup Date</th>
+                                    <th>Topup Time</th>
+                                    <th>Rejection Date</th>
+                                    <th class="text-right">Amount</th>
+                                    <th>Remarks</th>
+                                    <!-- <th style="text-align: center; width: 7%;">Action</th> -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of agentbalance_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                                    <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                                    <td>{{data.ftReceiptNo}}</td>
+                                    <td>{{data.agentCode}}</td>
+                                    <td class="text-left">{{data.agentName}}</td>
+                                    <td>{{data.zone}}</td>
+                                    <td>{{data.requestDate}}</td>
+                                    <td>{{data.requestTime}}</td>
+                                    <td>{{data.statusDate| date: clientInfo.dateFormat}}</td>
+                                    <td>{{data.statusDate| date: clientInfo.timeFormat}}</td>
+                                    <td>{{data.statusDate| date: clientInfo.dateFormat}}</td>
+                                    <td style="text-align: right;">{{data.requestAmount | number:'1.2-2'}}</td>
+                                    <td>{{data.remarks}}</td>
+                                    <!-- <td>
+                                        <a href="javascript:void(0)" title="View Receipt" (click)="viewRecept(data)"><i
+                                                class="fa fa-eye-slash"></i></a>
+                                        &nbsp;
+                                        <a *ngIf="data.status!=1" href="javascript:void(0)"
+                                            class="btn btn-outline-warning" title="Topup log history"
+                                            (click)="onClickTopupHistoryLog(data)">H</a>
+                                        &nbsp;&nbsp;
+                                        <a *ngIf="data.status==4" href="javascript:void(0)" title="Topup Reject"
+                                            (click)="deleteConfirm(data)"><i class="fa fa-trash-o"></i></a>
+                                    </td> -->
+                                </tr>
+                                
+                            </tbody>
+                            <tfoot  class="totalFixedSH">
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="9" style="text-align: right;font-weight: bold;">Sub total:</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalRequestedAmount |number:'1.2-2'}}</td>
+                                    <td colspan="1"></td>
+                                </tr>
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="9" style="text-align: right;font-weight: bold;">Grand Total:</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalRequestAmount | number:'1.2-2'}}
+                                    </td>
+                                    <td colspan="1"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div *ngIf="receiptType == 6">
+                        <table class="table cart-table" style="height: 10vh; width: 150%">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th colspan="27" class="text-center">
+                                        Topup Report
+                                        <span *ngIf="fromDate">[Date:
+                                            <span
+                                                *ngIf="fromDate===toDate">{{fromDate|date:clientInfo.dateFormat}}]</span>
+                                            <span *ngIf="fromDate!==toDate">
+                                                {{fromDate|date:clientInfo.dateFormatt}} -
+                                                {{toDate|date:clientInfo.dateFormat}}]
+                                            </span></span>
+                                        <span *ngIf="!fromDate">[Date: Any]</span>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th rowSpan="3" class="text-center">Sl</th>
+                                    <th rowSpan="3" class="text-center">Receipt No
+                                    </th>
+                                    <th rowSpan="3" class="text-center">Request Date</th>
+                                    <th rowSpan="3" class="text-center">Request Time</th>
+                                    <th rowSpan="3" class="text-center">Agent Code</th>
+                                    <th rowSpan="3" class="text-center">Agent Name</th>
+                                    <th rowSpan="3" class="text-center">Zone</th>
+                                    <th rowSpan="3" class="text-center">Approve Date</th>
+                                    <th rowSpan="3" class="text-center">Approve Time</th>
+                                    <th rowSpan="3" class="text-center">Bank Deposit Info</th>
+                                    <th rowSpan="3" class="text-center">Transaction ID</th>
+                                    <th colspan="7" class="text-center">Deposit Method</th>
+                                    <th rowSpan="3" class="text-right">Request Amount</th>
+                                    <th rowSpan="3" class="text-right">Bank Charge/Gateway Fee</th>
+                                    <th rowSpan="3" class="text-right">Gateway Charge Amount</th>
+                                    <th rowSpan="3" class="text-right">Topup Amount</th>
+                                    <th rowSpan="3" class="text-right">Cashback</th>
+                                    <th rowSpan="3" class="text-center">Attachment</th>
+                                    <th rowSpan="3" class="text-center">Approve By</th>
+                                    <th rowSpan="3" class="text-center">Status</th>
+                                    <th rowSpan="3" class="text-center">Remarks/Comments</th>
+                                    <!-- <th rowSpan="3" style="text-align: center; width: 7%;">Action</th> -->
+                                </tr>
+                                <tr>
+                                    <th rowspan="2" colspan="1" class="text-right">Cash</th>
+                                    <th colspan="2" class="text-center">Bank Transfer</th>
+                                    <th colspan="2" class="text-center">MFS</th>
+                                    <th colspan="2" class="text-center">PGW</th>
+                                </tr>
+                                <tr>
+                                    <th class="text-right">Online</th>
+                                    <th class="text-right">Cheque</th>
+                                    <th class="text-right">Nagad</th>
+                                    <th class="text-right">BKash</th>
+                                    <th class="text-right">IBBL</th>
+                                    <th class="text-right">City Bank</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of agentbalance_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                                    <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                                    <td>{{data.ftReceiptNo}}</td>
+                                    <td>{{data.requestDate}}</td>
+                                    <td>{{data.requestTime}}</td>
+                                    <td>{{data.agentCode}}</td>
+                                    <td>{{data.agentName}}</td>
+                                    <td>{{data.zone}}</td>
+                                    <td>{{data.statusDate| date: clientInfo.dateFormat}}</td>
+                                    <td>{{data.statusDate| date: clientInfo.timeFormat}}</td>
+                                    <td>{{data.bankDepositInfo}}</td>
+                                    <td>{{data.transactionId}}</td>
+                                    <td style="text-align: right;">{{(data.fromOfPaymentTypeId == 4 ? data.requestAmount
+                                        : "") | number:'1.2-2'}} </td>
+                                    <td style="text-align: right;">{{(data.fromOfPaymentTypeId == 7 ? data.requestAmount
+                                        : "") | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;">{{(data.fromOfPaymentTypeId == 1 ? data.requestAmount
+                                        : "") | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;">{{(data.fromOfPaymentTypeId == 6 ? data.requestAmount
+                                        : "") | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;">{{(data.fromOfPaymentTypeId == 5 ? data.requestAmount
+                                        : "") | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;"></td>
+                                    <td style="text-align: right;"></td>
+                                    <td style="text-align: right;">{{data.requestAmount | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;">{{data.gatewayFee | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;">{{data.gatewayChargeAmount | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;">{{data.topupAmount | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;">{{data.cashBack | number:'1.2-2'}}</td>
+                                    <td *ngIf="data.isAttachmentS3 == true">
+                                        <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                            href='{{clientInfo?.s3URL }}{{data.attachment}}'>Download</a>
+                                    </td>
+                                    <td *ngIf="data.isAttachmentS3 == false">
+                                        <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                            href='{{localURL}}{{data.attachment}}'>Download</a>
+                                    </td>
+                                    <td>{{data.approvedBy}}</td>
+                                    <td>{{data.statusName}}</td>
+                                    <td>{{data.remarks}}</td>
+                                    <!-- <td style="text-align: left;">
+                                        <a href="javascript:void(0)" title="View Receipt" (click)="viewRecept(data)"><i
+                                                class="fa fa-eye-slash"></i></a>
+                                        <span>&nbsp;</span>
+                                        <a *ngIf="data.status==1" href="javascript:void(0)"
+                                            class="btn btn-outline-success" title="Topup Approve"
+                                            (click)="openApprove('Approve',approveModal,data)">A</a>
+                                        <span *ngIf="data.status==1">&nbsp;</span>
+                                        <a *ngIf="data.status==1" href="javascript:void(0)"
+                                            class="btn btn-outline-warning" title="Topup Reject"
+                                            (click)="openApprove('Reject',approveModal,data)">R</a>
+                                        <span *ngIf="data.status==1">&nbsp;</span>
+                                        <a *ngIf="data.status!=1" href="javascript:void(0)"
+                                            class="btn btn-outline-warning" title="Topup log history"
+                                            (click)="onClickTopupHistoryLog(data)">H</a>
+                                        <span *ngIf="data.status!=1">&nbsp;</span>
+                                        <a *ngIf="data.status==4" href="javascript:void(0)" title="Topup Reject"
+                                            (click)="deleteConfirm(data)"><i class="fa fa-trash-o"></i></a>
+                                    </td> -->
+                                </tr>
+                                
+                            </tbody>
+                            <tfoot  class="totalFixedSH">
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="10" style="text-align: right;font-weight: bold;">Sub total:</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalCash | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalOnline | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalCheck | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalNagad | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalBkash | number:'1.2-2'}}</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalIBBL|number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalCityBank|number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalRequestedAmount|number:'1.2-2'}}
+                                    </td>
+                                    <td></td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalGatewayChargeAmount|number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalTopupAmount|number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalCashback|number:'1.2-2'}}
+                                    </td>
+                                    <td colspan="4"></td>
+                                </tr>
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="10" style="text-align: right;font-weight: bold;">Grand Total:</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalCash | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalOnline | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalCheque | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalNagad | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalBkash | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalIBBL | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalCityBank | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalRequestAmount | number:'1.2-2'}}
+                                    </td>
+                                    <td></td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalGatewayChargeAmount | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalTopupAmount | number:'1.2-2'}}
+                                    </td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalCashBack | number:'1.2-2'}}
+                                    </td>
+                                    <td colspan="4"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div *ngIf="receiptType == 7">
+                        <table class="table cart-table" style="height: 10vh; width: 150%">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th colspan="28" class="text-center">
+                                        Topup Report
+                                        <span *ngIf="fromDate">[Date:
+                                            <span
+                                                *ngIf="fromDate===toDate">{{fromDate|date:clientInfo.dateFormat}}]</span>
+                                            <span *ngIf="fromDate!==toDate">
+                                                {{fromDate|date:clientInfo.dateFormatt}} -
+                                                {{toDate|date:clientInfo.dateFormat}}]
+                                            </span></span>
+                                        <span *ngIf="!fromDate">[Date: Any]</span>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th class="text-center">Sl</th>
+                                    <th class="text-center">Receipt No</th>
+                                    
+                                    <th class="text-center">Agent Code</th>
+                                    <th class="text-center">Agent Name</th>
+                                    <th class="text-center">Zone</th>
+                                    <th class="text-center">Request Date</th>
+                                    <th class="text-center">Request Time</th>
+                                    <th class="text-center">TopUp Date</th>
+                                    <th class="text-center">TopUp Time</th>
+                                    <th class="text-center">Transaction Date</th>
+                                    <th class="text-right">Request Amount</th>
+                                    <th class="text-center">Deposit Type</th>
+                                    <th class="text-center">Transaction ID</th>
+                                    <th class="text-center">Deposit Method</th> 
+                                    <th class="text-center">Bank Deposit Info</th>
+                                    <th class="text-right">Bank Charge/Gateway Fee</th>
+                                    <!-- <th class="text-right">Gateway Charge Amount</th> -->
+                                    <th class="text-right">Topup Amount</th>
+                                    <th class="text-center">Attachment</th>
+                                    <th class="text-center">Remarks/Comments</th>
+                                    <th class="text-center">Approve By</th>
+                                    <th class="text-center">Deleted By</th>
+                                    <!-- <th style="text-align: center; width: 7%;">Action</th> -->
+                                </tr>                                
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of agentbalance_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                                    <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                                    <td>{{data.ftReceiptNo}}</td>
+                                    <td>{{data.agentCode}}</td>
+                                    <td>{{data.agentName}}</td>
+                                    <td>{{data.zone}}</td>
+                                    <td>{{data.requestDate}}</td>
+                                    <td>{{data.requestTime}}</td>
+                                    <td>{{data.statusDate| date: clientInfo.dateFormat}}</td>
+                                    <td>{{data.statusDate| date: clientInfo.timeFormat}}</td>
+                                    <td>{{data.transectionDate}}</td>
+                                    <td style="text-align: right;">{{data.requestAmount | number:'1.2-2'}}</td>
+                                    <td>{{data.depositeType}}</td>
+                                    <td>{{data.transactionId}}</td>
+                                    <td>{{data.depositeMethod}}</td>
+                                    <td>{{data.bankDepositInfo}}</td>
+                                    <td style="text-align: right;">{{data.gatewayFee | number:'1.2-2'}}</td>
+                                    <!-- <td style="text-align: right;">{{data.gatewayChargeAmount | number:'1.2-2'}}</td> -->
+                                    <td style="text-align: right;">{{data.topupAmount | number:'1.2-2'}}</td>
+                                    <td *ngIf="data.isAttachmentS3 == true">
+                                        <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                            href='{{clientInfo?.s3URL }}{{data.attachment}}'>Download</a>
+                                    </td>
+                                    <td *ngIf="data.isAttachmentS3 == false">
+                                        <a *ngIf="data.attachment!==null && data.attachment!==''"
+                                            href='{{localURL}}{{data.attachment}}'>Download</a>
+                                    </td>
+                                    <td>{{data.remarks}}</td>
+                                    <td>{{data.approvedBy}}</td>
+                                    <td>{{data.deletedBy}}</td>
+                                    
+                                    <!-- <td style="text-align: left;">
+                                        <a href="javascript:void(0)" title="View Receipt" (click)="viewRecept(data)"><i
+                                                class="fa fa-eye-slash"></i></a>
+                                        <span>&nbsp;</span>
+                                        <a *ngIf="data.status==1" href="javascript:void(0)"
+                                            class="btn btn-outline-success" title="Topup Approve"
+                                            (click)="openApprove('Approve',approveModal,data)">A</a>
+                                        <span *ngIf="data.status==1">&nbsp;</span>
+                                        <a *ngIf="data.status==1" href="javascript:void(0)"
+                                            class="btn btn-outline-warning" title="Topup Reject"
+                                            (click)="openApprove('Reject',approveModal,data)">R</a>
+                                        <span *ngIf="data.status==1">&nbsp;</span>
+                                        <a *ngIf="data.status!=1" href="javascript:void(0)"
+                                            class="btn btn-outline-warning" title="Topup log history"
+                                            (click)="onClickTopupHistoryLog(data)">H</a>
+                                        <span *ngIf="data.status!=1">&nbsp;</span>
+                                        <a *ngIf="data.status==4" href="javascript:void(0)" title="Topup Reject"
+                                            (click)="deleteConfirm(data)"><i class="fa fa-trash-o"></i></a>
+                                    </td> -->
+                                </tr>
+                                
+                                
+                            </tbody>
+                            <tfoot  class="totalFixedSH">
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="9" style="text-align: right;font-weight: bold;">Sub total:</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalRequestedAmount | number:'1.2-2'}}</td>
+                                    <td colspan="4"></td>
+                                    <td></td>
+                                    <!-- <td style="text-align: right;font-weight: bold;">
+                                        {{totalGatewayChargeAmount|number:'1.2-2'}}
+                                    </td> -->
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{totalTopupAmount|number:'1.2-2'}}
+                                    </td>
+                                    <td colspan="4"></td>
+                                </tr>
+                                <tr *ngIf="agentbalance_list.length !== 0">
+                                    <td style="text-align: right;font-weight: bold;"></td>
+                                    <td colspan="9" style="text-align: right;font-weight: bold;">Grand total:</td>
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalRequestAmount | number:'1.2-2'}}</td>
+                                    <td colspan="4"></td>
+                                    <td></td>
+                                    <!-- <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalGatewayChargeAmount|number:'1.2-2'}}
+                                    </td> -->
+                                    <td style="text-align: right;font-weight: bold;">
+                                        {{agentbalanceListTotal?.totalTopupAmount|number:'1.2-2'}}
+                                    </td>
+                                    <td colspan="4"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <pagination-controls *ngIf="agentbalance_list.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+
+
+<ng-template #approveModal let-modal style="min-width: 70em;">
+
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">{{modalTitle}}</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container ">
+
+            <form [formGroup]="approvalForm">
+                <div class="row ">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <strong> Requested Amount</strong>
+                            <!-- &nbsp;<label>{{currentItem.requestAmount}}</label> -->
+                            <input type="number" disabled value="{{currentItem.requestAmount | number:'1.2-2'}}"
+                                formControlName="requestAmount" placeholder="Requested Amount"
+                                class="form-control text-right">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <strong>Bank Charge</strong>
+                            <input type="number" *ngIf="modalTitle=='Approve'" formControlName="bankCharge"
+                                placeholder="Bank Charge" (keyup)="calculateTopupAmount($event.target.value)"
+                                class="form-control">
+                            <input type="number" *ngIf="modalTitle!='Approve'" formControlName="bankCharge"
+                                placeholder="Bank Charge" disabled="true" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <strong>Topup Amount<span style="color: red;">*</span></strong>
+                            <input type="number" disabled value="{{currentItem.topupAmount}}"
+                                formControlName="topupAmount" placeholder="Topup Amount" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="col-md-3" *ngIf="modalTitle=='Approve'">
+                        <div class="form-group">
+                            <strong>Reference<span style="color: red;">*</span></strong>
+                            <input type="text" formControlName="referenceNo" placeholder="Reference"
+                                class="form-control">
+                        </div>
+                    </div>
+                    <!-- <div class="col-md-3">
+                        <div class="form-group">
+                            <strong>Status<span style="color: red;">*</span></strong>
+                            <ng-select  formControlName="status"
+                                class="col-xl-12 col-md-12"  placeholder="Status">
+                                <ng-option *ngFor="let a of statusList" [value]="a.id">{{a.name}}</ng-option>
+                            </ng-select>
+                        </div>
+                    </div> -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <strong>Remarks</strong>
+                            <input type="text" formControlName="remarks" placeholder="Remarks" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="pull-right">
+                    <button class="btn btn-sm btn-success" [disabled]="approvalForm.invalid"
+                        (click)="checkReferenceAdmin()">Submit</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</ng-template>

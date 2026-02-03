@@ -1,0 +1,75 @@
+<div class="modal-header">
+  <h4 class="modal-title">Add New Sample Excel File</h4>
+  <button
+    type="button"
+    class="btn btn-light"
+    aria-label="Close"
+    (click)="activeModal.dismiss('Cross click')"
+  >
+    x
+  </button>
+</div>
+<div class="modal-body">
+  <form [formGroup]="excelForm" (ngSubmit)="onSubmit()">
+    <div>
+      <div class="row mt-1">
+        <div class="col">
+          <label for="input-excel">Sample Excel File</label>
+          <input
+            type="file"
+            class="form-control"
+            id="input-excel"
+            (change)="onExcelPicked($event)"
+          />
+
+          <span
+            class="text-danger"
+            *ngIf="
+              (excelForm.controls.excelFileName.touched || formSubmitted) &&
+              excelForm.controls.excelFileName.errors?.required
+            "
+          >
+            Sample Excel File is Required
+          </span>
+        </div>
+      </div>
+
+      <div class="row mt-1">
+        <div class="col">
+          <label for="input-remarks">Remarks</label>
+          <input
+            type="text"
+            class="form-control"
+            id="input-remarks"
+            formControlName="remarks"
+          />
+        </div>
+      </div>
+
+      <div class="row mt-1">
+        <div class="col">
+          <label for="input-remarks">Admin Pin</label>
+          <input
+            name="adminPin"
+            type="text"
+            class="form-control"
+            id="input-remarks"
+            [(ngModel)]="adminPin"
+            [ngModelOptions]="{standalone: true}"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-4 offset-8">
+        <button type="button" class="btn btn-primary mx-1" (click)="onClose()">
+          Close
+        </button>
+        <button type="submit" class="btn btn-info mx-1" (click)="onSubmit()">
+          Save
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

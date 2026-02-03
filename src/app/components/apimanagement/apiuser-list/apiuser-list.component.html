@@ -1,0 +1,239 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="toggle-search">
+        <h5> Api User List</h5>
+        <button type="button" class="btn btn-outline-primary" (click)="isCollapsed = !isCollapsed"
+            [attr.aria-expanded]="!isCollapsed" aria-controls="collapseExample">
+            Search Option
+        </button>
+    </div>
+    <div class="card search" id="collapseExample" [ngbCollapse]="isCollapsed" style="min-height:80px">
+        <div class="card-body">
+            <form [formGroup]="searchForm" class="needs-validation user-add">
+                <div class="row">
+                    <div class="ng-autocomplete col-4 mt-3 search-form">
+                        <ng-autocomplete [data]="data" [searchKeyword]="keyword" placeholder="Select agent"
+                            (selected)='selectEvent($event)' [itemTemplate]="itemTemplate"
+                            [notFoundTemplate]="notFoundTemplate">
+                        </ng-autocomplete>
+                        <ng-template #itemTemplate let-item>
+                            <a [innerHTML]="item.name"></a>
+                        </ng-template>
+                        <ng-template #notFoundTemplate let-notFound>
+                            <div [innerHTML]="notFound"></div>
+                        </ng-template>
+                    </div>
+
+                    <div class="col-md-4" style="padding-top: 25px;">
+                        <button type="button" (click)="searchForSpecificItem()" class="btn btn-primary">Search</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <!-- <div class="card-header">
+            <h5> {{status}} Agent List</h5>
+        </div> -->
+        <div class="card-body">
+            <div class="btn-popup pull-right" *ngIf="status=='Approved'">
+                <a *ngIf=" _commonService.CheckPermission(_commonService.Create,actionPermission_list)"
+                    class="btn btn-secondary" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+            </div>
+            <div id="batchDelete" class="category-table custom-datatable transcation-datatable user-image">
+                <div class="table-responsive tab2-card" style="overflow-x: auto; max-height: 60vh;overflow-y: auto; margin-top:6vh;" id="auto-height">
+                    <table class="table table-border table-striped" style="min-width: 1500px; width: 100%">
+                        <thead>
+                            <tr>
+                                <td>SL</td>
+                                <th>Agent Code</th>
+                                <th>Agent Name</th>
+                                <th>Agent Email</th>
+                                <th>User Email</th>
+                                <th>Agent Mobile No</th>
+                                <th>Zone</th>
+                                <th>Address</th>
+                                <!-- <th>Api User Name</th> -->
+                                <th>Logo</th>
+                                <th>Status</th>
+                                <th>current Balance</th>
+                                <th style="min-width: 20%;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                *ngFor="let data of agentinfo_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                                <td>{{data.code}}</td>
+                                <td
+                                    title="Address: {{data.address}} &#013; Mobile: {{data.mobileNo}}  &#013; Email: {{data.email}}">
+                                    {{data.name}}</td>
+
+                                <td>{{data.email}}</td>
+                                <td>{{data.userEmail}}</td>
+
+                                <td>{{data.mobileNo}}</td>
+                                <td>{{data.zoneName}}</td>
+
+                                <td>{{data.address}}</td>
+                                <!-- <td>{{data.apiUserName}}</td> -->
+
+                                <!-- <td>
+                                    <img src='{{baseApiURL+"agentinfo/getlogo/"+data.logoName}}' style="width: 30px;">
+                                </td> -->
+                                <td>
+                                    <a *ngIf="data.isLogoS3 == true" href="{{clientInfo?.s3URL}}{{data.logoName}}"
+                                        download target="_blank">
+                                        <img src="{{clientInfo?.s3URL}}{{data.logoName}}" width="50" height="40">
+                                    </a>
+
+                                    <a *ngIf="data.isLogoS3 == false" href="{{localURL}}{{data.logoName}}" download
+                                        target="_blank">
+                                        <img src="{{localURL}}{{data.logoName}}" width="50" height="40">
+                                    </a>
+                                </td>
+                                <!-- <td><a href='{{"http://localhost:7236/api/agentinfo/getlogo/"+data.logoName}}' style="width: 60px;" download target="_blank">download</a></td> -->
+                                <!-- baseApiUrl+"/agentinfo/getlogo/"+data.logoName -->
+                                <td *ngIf="data.status=='Approved'">{{data.isActive==true?"Active":"Inactive"}}</td>
+                                <td *ngIf="data.status!='Approved'"> {{data.status}}</td>
+                                <td>{{data.currentBalance}}</td>
+                                <td *ngIf="data.status!='Approved'">
+                                    <a *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+                                        href="javascript:void(0)" title="Edit" (click)="customEvent($event,1,data)"><i
+                                            class="fa fa-pencil-square-o"></i></a>
+                                    <a href="javascript:void(0)" *ngIf="data.status!='Rejected'" title="Reject"
+                                        (click)="approveRejectAgent(data,'Rejected')"><i class="fa fa-ban"></i></a>
+                                    <a href="javascript:void(0)" title="Approve"
+                                        (click)="approveRejectAgent(data,'Approved')"><i
+                                            class="fa fa-check-square-o"></i></a>
+                                    <a *ngIf=" _commonService.CheckPermission(_commonService.Delete,actionPermission_list)"
+                                        href="javascript:void(0)" title="Remove" (click)="customEvent($event,0,data)"><i
+                                            class="fa fa-trash-o"></i></a>
+                                </td>
+                                <td *ngIf="data.status=='Approved'">
+                                    <a *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+                                        href="javascript:void(0)" title="Edit" (click)="customEvent($event,1,data)"><i
+                                            class="fa fa-pencil-square-o"></i></a>
+                                    <a href="javascript:void(0)" title="Charges" (click)="customEvent($event,4,data)">
+                                        <i class="fa fa-usd"></i></a>
+                                    <a href="javascript:void(0)" title="Service Level"
+                                        (click)="customEvent($event,5,data)"><i class="fa fa-server"></i></a>
+
+                                    <a href="javascript:void(0)" title="Deactivate"
+                                        *ngIf="data.isActive && _commonService.CheckPermission(_commonService.Active,actionPermission_list)"
+                                        (click)="customEvent($event,2,data)"><i class="fa fa-lock"></i></a>
+                                    <a href="javascript:void(0)" title="Activate"
+                                        *ngIf="!data.isActive && _commonService.CheckPermission(_commonService.Active,actionPermission_list)"
+                                        (click)="customEvent($event,3,data)"><i class="fa fa-check-square-o"></i></a>
+                                    <a href="javascript:void(0)" title="Enable Credit"
+                                        (click)="openCredit(content,data)"><i class="fa fa-credit-card"></i></a>
+                                    <a *ngIf=" _commonService.CheckPermission(_commonService.Delete,actionPermission_list)"
+                                        href="javascript:void(0)" title="Remove" (click)="customEvent($event,0,data)"><i
+                                            class="fa fa-trash-o"></i></a>
+                                    <a href="javascript:void(0)" title="Send Mail" data-toggle="modal"
+                                        data-target="#passengerModal" style="border:none;"
+                                        (click)="openApprovedAgent(contentApprovedAgent,data)"><i
+                                            class="fa fa-envelope"></i></a>
+                                    <a href="javascript:void(0)" title="Default Markup" style="border:none;"
+                                        (click)="setDefaultMarkup(data)"><i class="fa fa-bookmark"></i></a>
+                                    <a href="javascript:void(0)" title="Supplier Associate" style="border:none;"
+                                        (click)="setSupplierAssociate(data)"><i class="fa fa-certificate"></i></a>
+                                    <!-- <a href="javascript:void(0)" title="Agent History"  style="border:none;" (click)="viewAgentHistory(data)"><i class="fa fa-history"></i></a> -->
+                                    <a href="javascript:void(0)" title="Make Receipt" style="border:none;"
+                                        (click)="makeReceipt(data)"><i class="fa fa-briefcase"></i></a>
+                                    <button class="btn btn-outline-info btn-sm mb-2" href="javascript:void(0)"
+                                        (click)="viewAgentHistory(data)">H</button>
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+                    <div class="text-center">
+                        <pagination-controls *ngIf="agentinfo_list.length>0" (pageChange)="pageChangeEvent($event)">
+                        </pagination-controls>
+                    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+
+<ng-template #content let-modal style="min-width: 70em;">
+
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Enable Credit</h5>
+        &nbsp;&nbsp;<p>{{"("+currentItem.code+") "+currentItem.name}}</p>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <div class="row">
+                <form [formGroup]="creditForm">
+                    <div class="col-md-12 bg-white ">
+                        <input type="checkbox" formControlName="isCreditEnable" (change)="iCEChange()"> Is Credit
+                        Enabled
+                        <div class="form-group" *ngIf="isCreditEnable">
+                            <strong>Nagotiable Credit</strong>
+                            <input type="number" formControlName="nagotiableCredit" placeholder="Nagotiable Credit"
+                                class="form-control">
+                        </div>
+                        <div class="form-group" *ngIf="isCreditEnable">
+                            <strong>Active Credit</strong>
+                            <input type="number" formControlName="activeCredit" placeholder="Active Credit"
+                                class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn-sm btn-success" (click)="onSubmit()">Submit</button>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</ng-template>
+
+
+<ng-template #contentApprovedAgent let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Mail to agent </h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <div class="">
+                <form [formGroup]="SendMailApprovedAgentForm">
+                    <div class="form-group">
+                        <label for="mailTo">Mail To</label>
+                        <input type="text" class="form-control" formControlName="mailTo" placeholder="Mail to">
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" class="form-control" formControlName="subject" placeholder="Subject">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="exampleFormControlTextarea1">Mail Body</label>
+                        <textarea class="form-control" formControlName="mailBody" id="exampleFormControlTextarea1"
+                            rows="10" placeholder="Mail Body"></textarea>
+                    </div>
+
+                    <div class="text-right">
+                        <button class="btn btn-primary" type="button" (click)="onClickMailSend()"
+                            [disabled]="SendMailApprovedAgentForm.invalid" class="btn btn-primary"><i
+                                class="fa fa-paper-plane-o" aria-hidden="true"></i> Send
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</ng-template>

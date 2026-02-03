@@ -1,0 +1,223 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5>Route Wise Sales Report Details</h5>
+        <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                (click)="searchCollapse()">
+          <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+             [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+        </button>
+      </div>
+      <div class="card tab2-card" id="collapseExample" [ngbCollapse]="isCollapsed">
+        <div class="card-body tab2-card">
+          <form [formGroup]="reportForm" class="needs-validation user-add">
+            <div class="row">
+              <div class="col-md-3">
+                <label>Origin</label>
+                <ng-select class="col-md-10" formControlName="origin" placeholder="Origin Airport">
+                  <ng-option *ngFor="let Aircode of airportList" [value]="Aircode.code">{{Aircode.name}}</ng-option>
+                </ng-select>
+              </div>
+              <div class="col-md-3">
+                <label>Destination</label>
+                <ng-select class="col-md-10" formControlName="destination" placeholder="Destination Airport">
+                  <ng-option *ngFor="let Aircode of airportList" [value]="Aircode.code">{{Aircode.name}}</ng-option>
+                </ng-select>
+              </div>
+              <div class="col-md-3">
+                <label>Item Per page</label>
+                <ng-select formControlName="pageSize" placeholder="Item Per Page">
+                  <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                </ng-select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-3">
+                <label style="padding-top: 5px;">Date From</label>
+                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+              </div>
+              <div class="col-md-3">
+                <label style="padding-top: 5px;">Date To</label>
+                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+              </div>
+
+            </div>
+            <div class="col-12" style="padding-top: 20px;">
+              <div class="pull-left">
+                <button type="button" class="btn btn-primary" (click)="setDate(0)">Today</button>&nbsp;
+                <button type="button" class="btn btn-primary" (click)="setDate(6)">7 Days</button>&nbsp;
+                <button type="button" class="btn btn-primary" (click)="setDate(29)">30 Days</button>&nbsp;
+                <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                <button type="button" (click)="boundMethods()" class="btn btn-primary">Search</button>
+              </div>
+              <div class="float-right col-2" style="padding-right: 55px;">
+                <ng-select class="btn btn-primary" (change)="exportSearch($event)"
+                           placeholder="Select download Type">
+                  <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                  </ng-option>
+                </ng-select>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div style="overflow: auto; margin: 1px" id="auto-height">
+        <table class="table table-cart table-bordered" style="width: 100%;">
+          <thead class="headingFixedTop">
+          <tr>
+            <th colspan="20">
+              <strong>Route wise Sales Report:</strong> Airline:
+              {{(currentAirline ? currentAirline.name : 'Any') + ';'}}
+              {{(getAirportName(this.reportForm.get('origin').value) ? getAirportName(this.reportForm.get('origin').value).name : 'Any')}}
+              To
+              {{(getAirportName(this.reportForm.get('destination').value) ? getAirportName(this.reportForm.get('destination').value).name : 'Any') + ';'}}
+              From {{reportForm.get('fromDate')?.value | date: 'dd MMMM, yyyy'}}
+              To {{reportForm.get('toDate')?.value | date: 'dd MMMM, yyyy'}}
+            </th>
+          </tr>
+          <tr>
+            <th rowSpan="2">Sl</th>
+            <th rowSpan="2"></th>
+            <th rowSpan="2">Route Name</th>
+            <th rowSpan="2">Origin Airport</th>
+            <th rowSpan="2">Destination Airport</th>
+            <th rowSpan="2">Booking Id</th>
+            <th rowSpan="2">Supplier PNR</th>
+            <th rowSpan="2">Airline PNR</th>
+            <th rowSpan="2">Ticket Number</th>
+            <th colSpan="3">Gross</th>
+            <th colSpan="3">Purchase</th>
+            <th colSpan="3">Selling</th>
+            <!-- <th rowSpan="2" class="text-right">Commission</th> -->
+            <th rowSpan="2" class="text-right">AIT</th>
+            <th rowSpan="2" class="text-right">Profit</th>
+          </tr>
+          <tr>
+            <th class="text-right">Base</th>
+            <th class="text-right">Tax</th>
+            <th class="text-right">Total</th>
+            <th class="text-right">Base</th>
+            <th class="text-right">Tax</th>
+            <th class="text-right">Total</th>
+            <th class="text-right">Base</th>
+            <th class="text-right">Tax</th>
+            <th class="text-right">Total</th>
+          </tr>
+          </thead>
+          <tbody>
+          <ng-container
+            *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index;">
+            <tr>
+              <td>{{((pageNo - 1) * pageSize) + i + 1}} </td>
+              <td (click)="loadRowClick(data)" *ngIf="data.ticketCount>1">
+                <i *ngIf="!data.isExpand" class="fa fa-plus-circle"></i>
+                <i *ngIf="data.isExpand" class="fa fa-minus-circle"></i>
+              </td>
+              <td *ngIf="data.ticketCount==1"></td>
+              <td>{{data.routeName}}</td>
+              <td>{{data.origin}}</td>
+              <td>{{data.destination}}</td>
+              <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.uniqueTransID}}</a></td>
+              <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.pnr}}</a></td>
+              <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.airlinePnr}}</a></td>
+              <td><a href="javascript:void(0)" *ngIf="data.ticketCount==1"
+                     (click)="customEvent($event,3,data)">{{data.ticketNumbers}}</a></td>
+              <td class="text-right">{{data.basePriceBuying | number:'0.2-2'}}</td>
+              <td class="text-right">{{data.taxesBuying | number:'0.2-2'}}</td>
+              <td class="text-right">{{data.priceBuying | number:'0.2-2'}}</td>
+
+              <td class="text-right">{{data.basePurchasePrice | number:'0.2-2'}}</td>
+              <td class="text-right">{{data.taxesPurchase | number:'0.2-2'}}</td>
+              <td class="text-right">{{data.pricePurchase | number:'0.2-2'}}</td>
+
+              <td class="text-right">{{data.basePriceSelling | number:'0.2-2'}}</td>
+              <td class="text-right">{{data.taxesSelling | number:'0.2-2'}}</td>
+              <td class="text-right">{{data.priceSelling | number:'0.2-2'}}</td>
+              <td class="text-right">{{data.ait | number:'0.2-2'}}</td>
+              <td class="text-right">{{data.profit | number:'0.2-2'}}</td>
+            </tr>
+            <tr *ngIf="data.isExpand">
+              <td colspan="4">
+                <table class="table table-sm">
+                  <thead>
+                  <!-- <th>SL</th> -->
+                  <th>Pax Name</th>
+                  <th>Ticket Number</th>
+                  <th>Base Price</th>
+                  <th>Tax</th>
+                  <th>Total Price</th>
+                  <th>AIT</th>
+                  </thead>
+                  <tbody>
+                  <tr *ngFor="let data of reportDetailsList">
+                    <!-- <td>{{i+1}}</td> -->
+                    <td>{{data.paxNames}}</td>
+                    <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.ticketNumbers}}</a>
+                    </td>
+                    <td>{{data.basePriceSelling | number:'0.2-2'}}</td>
+                    <td>{{data.taxesSelling | number:'0.2-2'}}</td>
+                    <td>{{data.priceSelling | number:'0.2-2'}}</td>
+                    <td>{{data.ait | number:'0.2-2'}}</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+          </ng-container>
+
+
+          </tbody>
+          <tfoot class="totalFixedSH">
+          <tr *ngIf="reportList.length !== 0">
+            <td colspan="9" style="text-align: right;"><strong>Sub Total</strong></td>
+            <td class="text-right"><strong>{{totalBasePriceBuying | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalTaxBuying | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalPriceBuying | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalBasePricePurchase | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalTaxesPurchase | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalPricePurchase | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalBasePriceSelling | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalTaxSelling | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalPriceSelling | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalAit | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalProfit | number:'0.2-2'}}</strong></td>
+          </tr>
+          <tr *ngIf="reportList.length !== 0">
+            <td colspan="9" style="text-align: right;"><strong>Grand Total</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalBasePriceBuying | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalTaxesBuying | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalPriceBuying | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalBasePurchasePrice | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalTaxesPurchase | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalPricePurchase | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalBasePriceSelling | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalTaxesSelling | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalPriceSelling | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalAIT | number:'0.2-2'}}</strong></td>
+            <td class="text-right"><strong>{{totalSum?.TotalProfit | number:'0.2-2'}}</strong></td>
+          </tr>
+          <tr *ngIf="!reportList || reportList.length === 0">
+            <td colspan="20" class="text-danger">No Content Found!!</td>
+          </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="text-center">
+        <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+
+    </div>
+  </div>
+</div>

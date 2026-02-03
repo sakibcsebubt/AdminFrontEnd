@@ -1,0 +1,120 @@
+<div class="modal-header">
+  <h4 class="modal-title">Add Partial Payment Configuration</h4>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+    <div>
+      <p style="color: red">
+        <b>Please Fill All The Fields. All The Fields Are Mandatory.</b>
+      </p>
+      <form [formGroup]="form">
+        <div class="form-group">
+          <label>Type</label>
+          <ng-select
+            formControlName="type"
+            [clearable]="false"
+            (change)="translate()"
+          >
+            <ng-option *ngFor="let a of statusList" [value]="a.name">{{
+              a.name
+            }}</ng-option>
+          </ng-select>
+        </div>
+        <div class="form-group">
+          <label>Day Count</label>
+          <input
+            type="number"
+            class="form-control"
+            formControlName="dayCount"
+            (change)="translate()"
+            [attr.disabled]="
+              this.form.controls.type.value === 'Today' ? true : null
+            "
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Hour Count</label>
+          <input
+            type="number"
+            class="form-control"
+            formControlName="hourCount"
+            (change)="translate()"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Send Notification</label>
+          <ng-select
+            formControlName="notification"
+            [clearable]="false"
+            (change)="translate()"
+          >
+            <ng-option *ngFor="let a of trueFalse" [value]="a.id">{{
+              a.name
+            }}</ng-option>
+          </ng-select>
+        </div>
+
+        <div class="form-group">
+          <label>Send Email</label>
+          <ng-select
+            formControlName="email"
+            [clearable]="false"
+            (change)="translate()"
+          >
+            <ng-option *ngFor="let a of trueFalse" [value]="a.id">{{
+              a.name
+            }}</ng-option>
+          </ng-select>
+        </div>
+
+        <div class="form-group">
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              id="inp-ppytm-1"
+              formControlName="isGroupFare"
+              [value]="0"
+            />
+            <label class="form-check-label" for="inp-ppytm-1"
+              >Regular Flight</label
+            >
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              id="inp-ppytm-2"
+              formControlName="isGroupFare"
+              [value]="1"
+            />
+            <label class="form-check-label" for="inp-ppytm-2"
+              >Group Fare Flight</label
+            >
+          </div>
+        </div>
+      </form>
+
+      <p>
+        <strong>Action Translation: </strong>
+        {{ translation }}
+      </p>
+    </div>
+  </div>
+  <!--  <pre>{{form.value|json}}</pre>-->
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">
+    Cancel
+  </button>
+  <button
+    [disabled]="form.invalid"
+    type="button"
+    class="btn btn-success"
+    (click)="submit()"
+  >
+    Save
+  </button>
+</div>

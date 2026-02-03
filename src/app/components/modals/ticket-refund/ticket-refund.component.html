@@ -1,0 +1,94 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ title }} | Agent: {{this.agentInfo?.name}} ({{this.agentInfo?.code}})
+    <Br>
+    <span style="color:red" *ngIf="agentInfo?.currentBalance !== null">
+      Balance: {{agentInfo?.currentBalance | number:'0.2-2'}} Tk
+    </span>
+  </h4><br />
+  &nbsp;&nbsp; <p> Booking Id:<span> &nbsp; {{refundForm.controls?.transactionId?.value}}</span> &nbsp;
+    Ticket Number:<span>&nbsp; {{refundForm.controls?.ticketNumbers?.value}}</span></p>
+  <br>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+    <div class="">
+      <p style="color:rgb(235, 69, 69)" *ngIf="partialPaymentInfo != null
+        && partialPaymentInfo?.bookingId !== null
+        && partialPaymentInfo?.bookingId !== undefined
+        && partialPaymentInfo?.isApplied === true">
+        <span *ngIf="partialPaymentInfo.isFullPaid !== true || (partialPaymentInfo.dueAmount??0) > 1">
+          This Booking Has Pending Payment For Partial Payment.<br>
+          Total Price For Whole Booking: <strong>{{partialPaymentInfo.totalTicketFare|number:'0.2-2'}}</strong><br>
+          Paid Amount For Whole Booking: <strong>{{partialPaymentInfo.paidAmount|number:'0.2-2'}}</strong><br>
+          Due Amount For Whole Booking: <strong>{{partialPaymentInfo.dueAmount|number:'0.2-2'}}</strong><br>
+          Ticket Price For Passenger(s): <strong>{{originalTicketingPrice|number:'0.2-2'}}</strong><br>
+          <span style="color:red">
+            Paid Amount For Passenger(s): <strong>{{ticketingPrice|number:'0.2-2'}}</strong><br>
+          </span>
+          <!-- ** Approximation Margin Of Error: < -0.99 Unit Currency.  -->
+          **[Find Ticket Number Above For Passenger Info]<br>
+        </span>
+      </p>
+      <form [formGroup]="refundForm">
+        <div class="row">
+          <div class="col-md-2">
+            <Label>Airline Charge</Label> <br />
+            <input type="number" (keyup)="onChargeChange()" formControlName="cancellationCharge" class="form-control"
+              placeholder="cancellation Charge">
+          </div>
+          <div class="col-md-2">
+            <Label>Service Charge</Label> <br />
+            <input type="number" (keyup)="onChargeChange()" class="form-control" formControlName="serviceCharge"
+              placeholder="Service Charge">
+          </div>
+          <div class="col-md-2">
+            <Label>Reissue Charge</Label> <br />
+            <input type="number" (keyup)="onChargeChange()" class="form-control" formControlName="reissueCharge"
+              placeholder="Reissue Charge">
+          </div>
+          <div class="col-md-2">
+            <Label>Ticket Price</Label> <br />
+            <label class="form-label">{{ticketingPrice|number:'0.2-2'}}</label>
+          </div>
+          <div class="col-md-2">
+            <Label>Additional Price</Label> <br />
+            <label class="form-label">{{additionalPrice|number:'0.2-2'}}</label>
+          </div>
+          <div class="col-md-2">
+            <Label>Refund Amount</Label><br />
+            <label class="form-label">{{refundForm.controls.amount.value|number:'0.2-2'}}</label>
+          </div>
+        </div>
+        <hr />
+        <div class="row">
+          <div class="col-md-3">
+            <input type="checkbox" (change)="onIsInstantAdjustmentChange($event)" formControlName="isInstantAdjustment"
+              class="form-control col-md-1" checked> Instant
+            Adjustment
+          </div>
+          <div class="col-md-3">
+            <label>Adjustment Date</label>
+            <div class="input-group input-grp-p">
+              <input class="datepicker-here form-control digits" (click)="f.toggle()" [minDate]="currentDate"
+                formControlName="adjustmentDate" (ngModelChange)="onAdjustmentDateChange($event)" ngbDatepicker
+                #f="ngbDatepicker">
+              <div class="input-group-append">
+                <button class="btn calendar" (click)="f.toggle()" type="button"><i class="fa fa-calendar"></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <Label>Remarks</Label>
+            <input type="text" formControlName="remarks" class="form-control" placeholder="Remarks">
+          </div>
+        </div>
+      </form>
+      <!--      <pre>{{partialPaymentInfo|json}}</pre>-->
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+  <button [disabled]="refundForm.invalid" type="button" class="btn btn-success" (click)="onClickRefundSubmit()">{{
+    btnOkText }}</button>
+</div>

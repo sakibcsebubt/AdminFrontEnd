@@ -1,0 +1,263 @@
+<div class="modal-header">
+    <h4>Flight Exchange Auto Manual Config
+        <span class="highlight">{{entryEdit}}</span>
+    </h4>
+</div>
+<div class="modal-body">
+    <form [formGroup]="entryForm">
+        <div class="row">
+            <div class="form-group col-sm-12 col-md-6 col-lg-6">
+                <label class="lebel">Supplier<span class="red">&nbsp;*</span></label>
+                <label class="lebel" style="color: red; padding-left: 5px;"
+                    *ngIf="entryForm.get('supplierId').hasError('required') && (this.entryForm.get('supplierId').touched)">
+                    [Please Select Value]
+                </label>
+                <ng-select formControlName="supplierId" placeholder="Select Supplier" [clearable]="false"
+                    (change)="SupplierChange()">
+                    <ng-option *ngFor="let a of supplierList" [value]="a.id">{{a.name}}
+                    </ng-option>
+                </ng-select>
+            </div>
+            <div class="form-group col-sm-12 col-md-6 col-lg-6">
+                <label class="lebel">Airline<span class="red">&nbsp;*</span></label>
+                <label class="lebel" style="color: red; padding-left: 5px;"
+                    *ngIf="entryForm.get('airlineCode').hasError('required') && (this.entryForm.get('airlineCode').touched)">
+                    [Please Select Value]
+                </label>
+                <ng-select formControlName="airlineCode" placeholder="Select Airline" [clearable]="false"
+                    [readonly]="entryForm.get('supplierId').hasError('required')">
+                    <ng-option *ngFor="let a of airlineList" [value]="a.code">{{a.name}}
+                    </ng-option>
+                </ng-select>
+            </div>
+        </div>
+
+        <div class="custom-box1" >
+            <div class="header-text"> Void Config </div>
+
+            <div class="row">
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Type<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('voidAuto').hasError('required') && (this.entryForm.get('voidAuto').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="voidAuto" placeholder="Select Type" [clearable]="false">
+                        <ng-option *ngFor="let a of modeList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-3">
+                    <label class="lebel">Before<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('voidBefore').hasError('required') && (this.entryForm.get('voidBefore').touched)">
+                        [Please Enter Value]
+                    </label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('voidBefore').hasError('min') && (this.entryForm.get('voidBefore').touched)">
+                        [Min Value is 0]
+                    </label>
+                    <input class="form-control" type="number" formControlName="voidBefore"
+                        placeholder="Enter Time In Minuets like 30 Min" (change)="processNumberField('voidBefore')">
+                </div>
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Full Journey<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('voidFull').hasError('required') && (this.entryForm.get('voidFull').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="voidFull" placeholder="Select Type" [clearable]="false">
+                        <ng-option *ngFor="let a of isBoolList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Pax selection type<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('voidPaxSelectionSingle').hasError('required') && (this.entryForm.get('voidPaxSelectionSingle').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="voidPaxSelectionSingle" placeholder="Select Type" [clearable]="false">
+                        <ng-option *ngFor="let a of paxSelectionType" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+            </div>
+        </div>
+
+        <div class="custom-box1">
+            <div class="header-text"> Refund Config </div>
+
+            <div class="row">
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Type<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('refundAuto').hasError('required') && (this.entryForm.get('refundAutoOnPaxSelection').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="refundAuto" placeholder="Select Type" [clearable]="false"
+                        [readonly]="entryForm.get('refundAutoOnPaxSelection').value === true">
+                        <ng-option *ngFor="let a of modeList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-3">
+                    <label class="lebel">Before<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('refundBefore').hasError('required') && (this.entryForm.get('refundBefore').touched)">
+                        [Please Enter Value]
+                    </label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('refundBefore').hasError('min') && (this.entryForm.get('refundBefore').touched)">
+                        [Min Value is 0]
+                    </label>
+                    <input class="form-control" type="number" formControlName="refundBefore"
+                        placeholder="Enter Time In Minuets like 30 Min" (change)="processNumberField('refundBefore')">
+                </div>
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Full Journey<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('refundFull').hasError('required') && (this.entryForm.get('refundFull').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="refundFull" placeholder="Select Type" [clearable]="false">
+                        <ng-option *ngFor="let a of isBoolList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Pax selection type<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('refundPaxSelectionSingle').hasError('required') && (this.entryForm.get('refundPaxSelectionSingle').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="refundPaxSelectionSingle" placeholder="Select Type" [clearable]="false">
+                        <ng-option *ngFor="let a of paxSelectionType" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <div class="form-group col-sm-12 col-md-6 col-lg-3" style="padding: 20px;">
+                    <label class="lebel">
+                        <input formControlName="refundAutoOnPaxSelection" type="checkbox" />
+                        Decide Auto on Pax Selection
+                    </label>
+                </div>
+                <ng-container *ngIf="entryForm.get('refundAutoOnPaxSelection').value === true">
+                    <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                        <label class="lebel">Full Pax<span class="red">&nbsp;*</span></label>
+                        <label class="lebel" style="color: red; padding-left: 5px;"
+                            *ngIf="entryForm.get('refundFullPaxAuto').hasError('required') && (this.entryForm.get('refundFullPaxAuto').touched)">
+                            [Please Select Value]
+                        </label>
+                        <ng-select formControlName="refundFullPaxAuto" placeholder="Select Type" [clearable]="false">
+                            <ng-option *ngFor="let a of modeList" [value]="a.id">{{a.name}}
+                            </ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                        <label class="lebel">Partial Pax<span class="red">&nbsp;*</span></label>
+                        <label class="lebel" style="color: red; padding-left: 5px;"
+                            *ngIf="entryForm.get('refundPartialPaxAuto').hasError('required') && (this.entryForm.get('refundPartialPaxAuto').touched)">
+                            [Please Select Value]
+                        </label>
+                        <ng-select formControlName="refundPartialPaxAuto" placeholder="Select Type" [clearable]="false">
+                            <ng-option *ngFor="let a of modeList" [value]="a.id">{{a.name}}
+                            </ng-option>
+                        </ng-select>
+                    </div>
+                </ng-container>
+            </div>
+        </div>
+
+        <div class="custom-box1" >
+            <div class="header-text"> Reissue Config </div>
+
+            <div class="row">
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Type<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('reissueAuto').hasError('required') && (this.entryForm.get('reissueAuto').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="reissueAuto" placeholder="Select Type" [clearable]="false">
+                        <ng-option *ngFor="let a of modeList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-3">
+                    <label class="lebel">Before<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('reissueBefore').hasError('required') && (this.entryForm.get('reissueBefore').touched)">
+                        [Please Enter Value]
+                    </label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('reissueBefore').hasError('min') && (this.entryForm.get('reissueBefore').touched)">
+                        [Min Value is 0]
+                    </label>
+                    <input class="form-control" type="number" formControlName="reissueBefore"
+                        placeholder="Enter Time In Minuets like 30 Min" (change)="processNumberField('reissueBefore')">
+                </div>
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Full Journey<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('reissueFull').hasError('required') && (this.entryForm.get('reissueFull').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="reissueFull" placeholder="Select Type" [clearable]="false">
+                        <ng-option *ngFor="let a of isBoolList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Pax selection type<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('reissuePaxSelectionSingle').hasError('required') && (this.entryForm.get('reissuePaxSelectionSingle').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="reissuePaxSelectionSingle" placeholder="Select Type"
+                        [clearable]="false">
+                        <ng-option *ngFor="let a of paxSelectionType" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Journey Change<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('reissueJourneyChange').hasError('required') && (this.entryForm.get('reissueJourneyChange').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="reissueJourneyChange" placeholder="Select Type" [clearable]="false">
+                        <ng-option *ngFor="let a of isBoolList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <div class="form-group col-sm-12 col-md-6 col-lg-3">
+                    <label class="lebel">Cabin Class Upgradable<span class="red">&nbsp;*</span></label>
+                    <label class="lebel" style="color: red; padding-left: 5px;"
+                        *ngIf="entryForm.get('reissueCabinUpgradable').hasError('required') && (this.entryForm.get('reissueCabinUpgradable').touched)">
+                        [Please Select Value]
+                    </label>
+                    <ng-select formControlName="reissueCabinUpgradable" placeholder="Select Type" [clearable]="false">
+                        <ng-option *ngFor="let a of isBoolList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- <pre>
+            {{entryForm.value | json}}
+        </pre> -->
+</div>
+<div class="modal-footer">
+    <div class="pull-right">
+        <button class="btn btn-success" (click)="submit()">
+            Save
+        </button>&nbsp;
+        <button class="btn btn-primary" (click)="decline()">
+            Cancel
+        </button>
+    </div>
+</div>

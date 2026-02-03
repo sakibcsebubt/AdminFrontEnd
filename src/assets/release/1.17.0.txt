@@ -1,0 +1,15 @@
+Release Date 28-09-2024
+Version: 1.17.0
+
+
+New Requirement Implementation:
+	1. Balance Management Restructure.
+	2. TopUp Request & Approved page newly design.
+	3. Group Fare Phase 2.
+	4. Reconciliation.
+
+Bug Fix:
+	1. Email Template.
+ 
+
+Improvements: 

@@ -1,0 +1,78 @@
+<div class="modal-header">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th colspan="10">
+                    Files Showing For Bellow Agent For
+                    <span style="color: teal">{{fileType}}</span>
+                </th>
+            </tr>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Contact No</th>
+                <th>Address</th>
+            </tr>
+        </thead>
+        <tbody>
+            <ng-container>
+                <tr>
+                    <td>{{data.code}}</td>
+                    <td>{{data.name}}</td>
+                    <td>{{data.email}}</td>
+                    <td>{{data.mobileNo}}</td>
+                    <td>{{data.address}}</td>
+                </tr>
+            </ng-container>
+    </table>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div class="col-md-6" *ngFor="let item of list">
+            <div class="data-group card card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label><b style="text-decoration: underline;">Upload Date</b></label><br>
+                        <label>
+                            {{item.createdDate | date:clientInfo.dateFormat}}
+                            {{item.createdDate | date:clientInfo.timeFormat}}
+                        </label>
+                    </div>
+                    <div class="col-md-6">
+                        <label><b style="text-decoration: underline;">Uploaded By</b></label><br>
+                        <label>
+                            ({{item.email}})
+                            {{item.fullName}}
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <a *ngIf="(item.isImage !== true && item.isPdf !== true)" href='{{item.fileLink}}' download
+                            target="_blank" style="width: 100%">
+                            {{item.fileName.length > 50 ? item.fileName.substring(0, 50) + '...' :
+                            item.fileName}}
+                        </a>
+                        <p *ngIf="item.isPdf === true">
+                            <object [data]="item.fileLink" type="application/pdf" class="pdf-embed">
+                                <p>
+                                    <a [href]="item.fileLink">Download PDF</a>
+                                </p>
+                            </object>
+                        </p>
+                        <p *ngIf="item.isImage === true">
+                            <a href='{{item.fileLink}}' download target="_blank">
+                                <img src="{{item.fileLink}}" class="pdf-embed" style="object-fit: contain;"
+                                    alt="{{item.fileName.length > 50 ? item.fileName.substring(0, 50) + '...' : item.fileName}}">
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer" style="padding-top: 10px; padding-bottom: 10px;">
+    <div class="pull-right">
+        <button class="btn btn-primary" (click)="decline()">Close</button>
+    </div>
+</div>

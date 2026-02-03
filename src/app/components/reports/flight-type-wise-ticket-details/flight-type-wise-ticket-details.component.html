@@ -1,0 +1,132 @@
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5>Flight Type Wise Details Report
+          <span *ngIf="fromDate">[Date:
+            <span *ngIf="fromDate===toDate">{{fromDate|date:'dd MMM, yyyy'}}]</span>
+            <span *ngIf="fromDate!==toDate">
+              {{fromDate|date:'dd MMM, yyyy'}} - {{toDate|date:'dd MMM, yyyy'}}]
+            </span></span>
+          <span *ngIf="!fromDate">[Date: Any]</span>
+        </h5>
+        <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+          (click)="searchCollapse()">
+          <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+            [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+        </button>
+      </div>
+      <div class="card tab2-card" id="collapseExample" [ngbCollapse]="isCollapsed">
+        <div class="card-body tab2-card">
+          <form [formGroup]="reportForm" class="needs-validation user-add">
+            <div class="row">
+              <div class="col-md-3">
+                <label style="padding-top: 5px;">Date From</label>
+                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+              </div>
+              <div class="col-md-3">
+                <label style="padding-top: 5px;">Date To</label>
+                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+              </div>
+              <div class="col-md-3">
+                <label style="padding-top: 5px;">Item Per page</label>
+                <ng-select class="col-xl-10 col-md-10" formControlName="pageSize" placeholder="Item Per Page">
+                  <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                </ng-select>
+              </div>
+              <div class="col-12" style="padding-top: 1rem">
+                <div class="pull-left">
+                  <button type="button" class="btn btn-primary" (click)="setDate(0)">Today</button>&nbsp;
+                  <button type="button" class="btn btn-primary" (click)="setDate(6)">7
+                    Days</button>&nbsp;
+                  <button type="button" class="btn btn-primary" (click)="setDate(29)">30
+                    Days</button>&nbsp;
+                  <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                  <button type="button" (click)="boundMethods()" class="btn btn-primary">Search</button>
+                </div>
+                <!-- <div class="pull-right">
+                  <button type="button" class="btn btn-success mx-1" (click)="fileDownloadExcel()">Export To Excel
+                  </button>
+                </div> -->
+                <div class="float-right col-2" style="padding-right: 55px;">
+                  <ng-select class="btn btn-primary" (change)="exportSearch($event)" placeholder="Select download Type">
+                    <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                    </ng-option>
+                  </ng-select>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div style="overflow: auto; margin: 1px" id="auto-height">
+        <table class="table table-cart table-bordered" style="width: 100%;">
+          <thead class="headingFixedTop">
+            <tr class="text-center">
+              <th colspan="8">
+                Flight Type Wise Ticket Details
+                <span *ngIf="fromDate">[Date:
+                  <span *ngIf="fromDate===toDate">{{fromDate|date:'dd MMM, yyyy'}}]</span>
+                  <span *ngIf="fromDate!==toDate">
+                    {{fromDate|date:'dd MMM, yyyy'}} - {{toDate|date:'dd MMM, yyyy'}}]
+                  </span>
+                </span>
+                <span *ngIf="!fromDate">[Date: Any]</span>
+              </th>
+            </tr>
+            <tr>
+              <th>Sl</th>
+              <th>Ticket Number</th>
+              <th>Supplier PNR</th>
+              <th>Airline PNR</th>
+              <th>Booking Id</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Selling Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container
+              *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index;">
+              <tr>
+                <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.ticketNumber}}</a></td>
+                <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.pnr}}</a></td>
+                <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.airlinePnr}}</a></td>
+                <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.uniqueTransID}}</a></td>
+                <td>{{data.ticketType === 'TAW' ? 'Online' : data.ticketType}}</td>
+                <td>{{data.createdDate ? (data.createdDate | date:clientInfo.dateFormat+ ' ' + clientInfo.timeFormat) :
+                  ''}}</td>
+                <td style="text-align: right;">{{data.totalPriceSelling}}</td>
+              </tr>
+            </ng-container>
+          </tbody>
+          <tfoot class="totalFixedSH">
+            <tr>
+              <td colspan="7" style="text-align: right;"><strong>Sub Total</strong></td>
+              <td style="text-align: right;"><strong>{{totalPriceSelling | number:'1.0-5'}}</strong></td>
+            </tr>
+            <tr *ngIf="flightTypeWiseTicketDetailsTotal != null">
+              <td colspan="7" style="text-align: right;"><strong>Grand Total</strong></td>
+              <td style="text-align: right;"><strong>{{flightTypeWiseTicketDetailsTotal.totalTotalPriceSelling |
+                  number:'1.0-5'}}</strong></td>
+            </tr>
+            <tr *ngIf="!reportList || reportList.length === 0">
+              <td colspan="8" class="text-danger text-center">No Content Found!!</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>

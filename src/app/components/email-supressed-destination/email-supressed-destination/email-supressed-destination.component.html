@@ -1,0 +1,122 @@
+<div class="container-fluid" id="search">
+    <div class="toggle-search">
+      <h5>Suppressed Destinations Email</h5>
+      <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0" (click)="searchCollapse()">
+        <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+          [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+      </button>
+    </div>
+    <div class="card" [ngbCollapse]="isCollapsed" style="min-height:80px">
+      <div class="card-body">
+        <form [formGroup]="searchForm" class="needs-validation user-add">
+          <div class="row">
+            <div class="col-md-9">
+              <label style="padding-top: 5px;">Search</label>
+              <input type="text" class="form-control" style="width: 100%" formControlName="value"
+                placeholder="Search with Any Of [Email]">
+            </div>
+           
+            <div class="col-md-12" style="padding-top: 1.8rem">
+              <div class="float-left">
+                <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                <button type="button" (click)="search()" class="btn btn-primary">Search</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- <div class="container-fluid">
+    <div id="auto-height">
+      <div class="row card card-body"
+        *ngFor="let data of emailList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+          <div></div>
+      </div>
+    </div>
+  </div> -->
+  
+  <div class="container-fluid">
+    <div style="margin: 1px">
+      <div class="card" id="auto-height" style="overflow: auto;">
+        <div class="card-body" style="overflow: auto;">
+          <div
+            *ngFor="let data of emailList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+            <table style="width: 100%;" class="unit-box">
+              <tbody>
+                <tr>
+                  <th style="width: 50px; text-align: center; background: gray; color: white">
+                    {{i + 1}}
+                  </th>
+                 
+                  <td style="width: 5px;"></td>
+                  <td style="width: auto">
+                    <div class="row">
+                      <div class="col-xm-12 col-sm-6 col-md-6 col-lg-6 mb-1">
+                        <b style="text-decoration: underline;"><i class="fa fa-envelope"></i>Email</b>
+                        
+                        <span style="color:gray"> : {{data?.emailAddress}}</span> 
+                     
+                      </div>
+                      <div class="col-xm-12 col-sm-6 col-md-3 col-lg-3 mb-1">
+                        <b style="text-decoration: underline;">Last Update</b>
+                        
+                         : {{data.lastUpdateTime|date:'dd-MM-yyyy hh:mm:ss a'}}<br>
+                   
+                      </div>
+                      <div class="col-xm-12 col-sm-6 col-md-3 col-lg-3 mb-1">
+                        <b style="text-decoration: underline;">Reason</b>                        
+                        : {{data?.reason}}
+                        <br> 
+                      </div>
+                     
+                    </div>
+                  </td>
+                  <td style="width: 40px; text-align: right; padding-right: 5px; vertical-align: middle;">
+                    <button type="button" class="btn btn-outline-secondary" (click)="DeleteUserEmail(data.emailAddress)">
+                        Delete
+                      </button>
+                  </td>
+                  <!-- <td style="width: 150px; text-align: center; padding-right: 5px; vertical-align: middle;">
+                    <div ngbDropdown class="d-inline-block">
+                      <button type="button" class="btn btn-outline-secondary" id="mbaDropDownAction" ngbDropdownToggle>
+                        Actions
+                      </button>
+                      <div ngbDropdownMenu aria-labelledby="mbaDropDownAction">
+                        <a class="dropdown-item" (click)="changePass(data)" style="color: red;">
+                          <i class="fa fa-pencil-square-o"></i> Change Password
+                        </a>
+                        <a class="dropdown-item" (click)="PasswordChangeLogHistory(data)" style="color: gray;">
+                          <i class="fa fa-history"></i> Change Password Log
+                        </a>
+                        <a class="dropdown-item" (click)="changeName(data)" style="color: rgb(72, 255, 0);">
+                          <i class="fa fa-pencil-square-o"></i> Change Name
+                        </a>
+                        <a class="dropdown-item" (click)="NameChangeLogHistory(data)" style="color: gray;">
+                          <i class="fa fa-history"></i> Change Name Log
+                        </a>
+                        <a class="dropdown-item" (click)="EmailChangeLogHistory(data)" style="color: gray">
+                          <i class="fa fa-history"></i> Change Email Log
+                        </a>
+                      </div>
+                    </div>
+                  </td> -->
+                </tr>
+              </tbody>
+            </table>
+          </div>
+  
+          <div *ngIf="emailList?.length<1" style="color: darkred; width: 100%; text-align: center; font-size: 1rem;">
+            No Content
+          </div>
+        </div>
+        <div class="card-footer" style="padding: .5rem; padding-bottom: 0;">
+          <!-- <div class="text-center">
+            <pagination-controls *ngIf="emailList.length>0" (pageChange)="pageChangeEvent($event)">
+            </pagination-controls>
+          </div> -->
+        </div>
+      </div>
+    </div>
+  </div>

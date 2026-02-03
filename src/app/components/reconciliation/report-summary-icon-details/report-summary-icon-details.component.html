@@ -1,0 +1,36 @@
+<div >
+    <div class="modal-header headerPortion">
+        <h3 class="modal-title">
+            Fare Calculation Formula of <span class="descriptionStyle"> {{detailsData.columnTitle}} </span>  
+        </h3>
+    </div>
+    
+    <div class="modal-body">
+        <div>
+            <span class="descriptionHeader"> 
+                Description: 
+            </span>
+            <span class="descriptionDetails">
+               {{description}}  
+            </span> 
+        </div>
+    </div>
+
+    <div class="modal-body">
+        <div>
+            <h6>
+                <ul>
+                    <li *ngFor="let rule of rulesList; let i = index" [ngClass]="{'bold': i === 0}">
+                      {{ rule }}
+                    </li>
+                  </ul>
+            </h6> 
+        </div>
+    </div>
+    
+    <div class="modal-footer">
+        <button class="btn btn-danger" (click)="decline()">
+            Close
+        </button>
+    </div>
+</div>

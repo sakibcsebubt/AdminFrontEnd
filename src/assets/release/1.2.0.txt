@@ -1,0 +1,93 @@
+Release Date: 16-07-2023
+
+Version: 1.2.0
+
+New Requirement Implementation: 
+1. Get Transaction NumberWise Report(B2B)
+2. Menuwise Action Menu Permission, Deactive menu Permission Blocked, filter , Sorting by parentmenu or menuCaption Done
+3. Action Wise Menu Permission Working for those Page 
+	* Department (Create, Edit, Delete)
+	* Designation (Create, Edit, Delete)
+	* Approved Agent ( Delete & Edit,Active)
+	* Account Manager (Create, Edit, Delete)
+	* Bank Account (Create, Edit, Delete, Active)
+	* Zone (Create, Edit, Delete)
+	* Supplier Info (Create, Edit, Delete, Active)
+	* Action List (Create, Edit)
+	* Menu List (Create, Edit, Active)
+	* Admin Pin (Create, Edit, Delete)
+	* Emp Role (Create, Edit, Delete, MenuPermission(only Super Admin get this option))
+	* Employee (Create, Edit, Delete, Active, Change Password(only Super Admin get this option))
+	* Role-Group (Create, Edit, Delete)	 	
+	* GDS Comission Matrix (Create, Edit, Delete)
+	* Supplier Associate (Create, Edit, Delete, Active)
+	* Supplier Credential  (Create, Edit, Delete)
+	* Supplier Type (Create, Edit, Delete)	
+	* Agent Password Reset (No Action Button)
+	* Category (Create, Edit, Delete)	
+	* Rejected Agent ( Edit, Delete)
+	* Requested Agent (Create, Edit, Delete)
+	* Api User (Create, Edit, Delete, Active) --Check Specialy this page all Permission
+	* Make Invoice (No Action Button)
+	* View Invoice (No Action Button)
+	* Make Receipt (No Action Button)
+	* View Receipt (Delete)
+	* All List (No Action Button)
+	* Approved List (No Action Button)
+	* Rejected List (No Action Button)
+	* View Request (Approve , Reject) --(Approve will work when Update , Reject will work when Delete Permission Granted)
+	* Currency (Create, Edit, Delete)
+	* Currency Conversion (Create, Edit, Delete)
+	* Default Markup Discount (Create, Edit, Delete)
+	* Dynamic Markup Discount  (Create, Edit, Delete)
+	* Refund Adjusted (No Action Button)
+	* Refund Adjusted (No Action Button)
+	* Refund In Process (Refund process) --Refund process will work when Update Permission granted
+	* Refund Requested (Refund process) --Refund process will work when Update Permission granted
+	* Booking (Status Change) --ST button will work when Update button permission Granted
+	* Canceled Booking (Status Change) --ST button will work when Update button permission Granted
+	* Expired Booking  (No Action Button)
+	* Failed Booking (Status Change) --ST button will work when Update button permission Granted
+	* Manual Booking ( ST, MB, Download) -- Both of(ST,MB) will work when Update button permission Granted
+	* Ticket MGT API
+		* Booking (No Action Button)
+		* Canceled Booking (No Action Button)
+		* Failed Booking (No Action Button)
+	* Ticket MGT B2B
+		* Canceled Ticket ($$,RT)  --Both of($$,RT) will work when Update button permission Granted
+		* Failed Ticket  
+		* Manual Ticket (ST,MI) --Both of will work when Update button permission Granted
+		* Re-Issued -- (ST,MI,RT,$$) --MI=> Mail Invoice and All of will work when Update button permission Granted
+		* Ticket Ordered -- (PT, RT) --  All of will work when Update button permission Granted
+		* Ticketing -(ST,MI,RT) --All of will work when Update button permission Granted
+		* Void Ticket --(MI) will work when Update button permission Granted
+	* Supports-New/Ongoing/Closed (Massage, Reply, Close, Lock/Unlock ) ----Massage=>Create , Reply=>Crete, Close=>Delete, Lock/Unlock =>Active)
+	* Email Template (Create, Edit, Delete) 
+	* Notice (Create, Edit, Delete)
+	* Popup Panel (Create, Edit, Delete, Active)
+	* SMS Template (Create, Edit, Delete, Active)
+	* Airline (Create, Edit, Delete)
+	* Airline Allow (Create, Edit, Delete)
+	* Airline Block (Create, Edit, Delete)
+	* Airport (Create, Edit, Delete)
+	* Airport Block (Create, Edit, Delete)
+	* Cashback Config (Create, Edit, Delete, Active)
+	* Payment Gateway Management  (Create, Edit, Active)
+	* Push Notification Config (Active)
+	* Marquee (Create, Edit, Active)
+4. Reverse payment Order Introduce as a Recipt Payment (It found on Receipt Menu portion).
+5. In SalesReport  Gross and Purchase AIT will show as as SourceAIT for Travelmasters.
+6. In Balance Management When click on History button it will show History for Specific Item.
+7. In Re-Issue Ticket Sum of original ticket Price and previous additional price will be shown as Previous Ticket Price.(B2B).
+8. Support Chat screen new design.
+9. Trip type wise airline block.
+10. When Create a Receipt it show history about your PNR and PNR/Ticket Combination history.
+11. API Balance Show only Super Admin.
+12. In Sales report All invoice which is ticket related shown in sales report .( Online + Manual + import Pnr + Ticket Invoice )]
+13. You can change interface (Sign in, Flight Search) for b2b from admin portal (On b2b search portion).
+
+
+Bug Fix:
+1. Booking mail Receive a valid User. 
+2. Agent Information Image Problem and Redirection Problem Solved.
+3. Cancelled Ticket Transaction History Probleam Solved (B2B).

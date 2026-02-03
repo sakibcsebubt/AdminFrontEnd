@@ -1,0 +1,22 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        Shift Agents of <span style="color:teal">{{showingFor}}</span>
+    </h4>
+</div>
+<div class="modal-body">
+    <p>Select a Account Manager</p>
+  <ng-select class="w-100" [(ngModel)]="newAccountManagerId" [clearable]="false" required #accountManagerSelect="ngModel">
+    <ng-option *ngFor="let a of accountManagerList" [value]="a.id">{{a.name}}</ng-option>
+  </ng-select>
+  <div *ngIf="accountManagerSelect.invalid && (accountManagerSelect.dirty || accountManagerSelect.touched)" class="text-danger">
+    Account Manager is required.
+</div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-danger" (click)="decline()">
+        Close
+    </button>
+    <button class="btn btn-primary" (click)="submit()" [disabled]="accountManagerSelect.invalid">
+        Submit
+    </button>
+</div>

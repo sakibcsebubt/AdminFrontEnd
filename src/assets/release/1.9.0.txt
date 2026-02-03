@@ -1,0 +1,29 @@
+Release Date: 13-12-2023
+
+Version: 1.9.0
+
+New Requirement Implementation:
+	1. partial payment search filter on following menues:
+		a. Allowed airlines.
+		b. Applications - Approved, Rejected, Requested.
+	2. Agent stuff permission change log (Admin, B2B).
+	3. Agent hault status log.
+	4. Email Notification on agent login email for partial payment adjestment. (for evants adjested by admin,b2b agent, auto).
+	5. Booking cancellation from API if cancelled from Admin panel.
+	6. Partial Payment on PNR Share.
+	7. File Upload on agent registration.
+	8. New filter option (Airline, Booking Id, Supplier PNR) on "sales report b2b" report.
+	9. Dynamic Markup Comission for PNR Share.
+	10. Airline Refundable, Non-Refundable Configuration.
+	11. Account email during B2B registration will be set as agent email.
+	12. B2B Sub Agent now has address option.
+
+Improvement:
+	1. Confirmation before deliting partial payment notification configuration.   
+	2. Change Text for Enable Credit Info.
+	3. Admin Panel Booking List Response Time Update.
+	4. Date format Fixed.
+	5. Manual Ticket space on name issue fixed.	
+
+Bug Fix:
+	Various Bugs.

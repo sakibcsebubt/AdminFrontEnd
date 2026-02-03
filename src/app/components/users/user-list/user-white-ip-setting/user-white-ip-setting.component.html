@@ -1,0 +1,64 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        Ip White List Setting | User <span style="color:teal">{{showingFor}}</span>
+    </h4>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div class="col-md-6">
+            <label [ngStyle]="{color: user.onlyAllowWhiteIp === true ? 'green' : 'red'}" style="font-size: 1rem;">
+                User Has Ip White List Setting {{user.onlyAllowWhiteIp === true ? 'Enabled' : 'Disabled'}}
+            </label>
+        </div>
+        <div class="col-md-6">
+            <button class="btn btn-success" (click)="toggleIp()">
+                Toggle
+            </button>
+        </div>
+        <div class="col-md-6">
+            <label>
+                Add A New IP
+            </label>
+            <input class="form-control" type="text" class="form-control" [(ngModel)]="newIp" />
+        </div>
+        <div class="col-md-6">
+            <button class="btn btn-success mt-4" *ngIf="newIp !== undefined && newIp !== null && newIp.trim() !== ''"
+                (click)="saveIp()">
+                Save
+            </button>
+        </div>
+    </div>
+
+    <div>
+        <label style="font-size: 1rem;">
+            Existing Ip For User
+        </label>
+        <table class="table table-striped" style="text-align: center; vertical-align: middle;">
+            <thead>
+                <th style="width: 50px;">SL</th>
+                <th>Ip</th>
+                <th style="width: 50px;">Action</th>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of list; let i=index">
+                    <td>
+                        {{i+1}}
+                    </td>
+                    <td>
+                        {{item.whiteListedIp}}
+                    </td>
+                    <td>
+                        <button class="btn btn-outline-primary" (click)="deleteIp(item)">
+                            <i class="fa fa-trash fa-2x"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-danger" (click)="decline()">
+        Close
+    </button>
+</div>

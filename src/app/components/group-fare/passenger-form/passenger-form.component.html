@@ -1,0 +1,348 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ title }}</h4>
+  <button type="button" class="btn btn-light" aria-label="Close" (click)="activeModal.dismiss('Cross click')">
+    x
+  </button>
+</div>
+<div class="modal-body">
+  <form [formGroup]="passengerForm" (ngSubmit)="onSubmit()">
+    <div class="row mt-1">
+      <div class="col-3">
+        <label for="input-agent">Agent</label>
+        <ng-select class="form-select" formControlName="agentId" id="input-agent" placeholder="Agent">
+          <ng-option *ngFor="let a of agentList" [value]="a.apiUserId">{{a.name}}
+          </ng-option>
+        </ng-select>
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.agentId.touched || formSubmitted) &&
+              passengerForm.controls.agentId.errors?.required
+            ">
+          Agent is Required
+        </span>
+      </div>
+
+      <div class="col-3">
+        <label for="input-title">Title</label>
+        <ng-select class="form-select" formControlName="title" id="input-title" placeholder="Title">
+          <ng-option value="Mr">Mr</ng-option>
+          <ng-option value="Ms">Ms</ng-option>
+          <ng-option value="Mrs">Mrs</ng-option>
+          <ng-option value="Miss">Miss</ng-option>
+          <ng-option value="Mstr">Mstr</ng-option>
+        </ng-select>
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.title.touched || formSubmitted) &&
+              passengerForm.controls.title.errors?.required
+            ">
+          Title is Required
+        </span>
+      </div>
+
+
+      <div class="col-3">
+        <label for="input-first">First Name</label>
+        <input type="text" class="form-control" id="input-first" formControlName="first" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.first.touched || formSubmitted) &&
+              passengerForm.controls.first.errors?.required
+            ">
+          First Name is Required
+        </span>
+      </div>
+
+      <div class="col-3">
+        <label for="input-last">Last Name</label>
+        <input type="text" class="form-control" id="input-last" formControlName="last" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.last.touched || formSubmitted) &&
+              passengerForm.controls.last.errors?.required
+            ">
+          Last Name is Required
+        </span>
+      </div>
+    </div>
+
+    <div class="row mt-1">
+      <div class="col-4">
+        <label for="input-dateOfBirth">Date of Birth</label>
+        <input type="datetime-local" class="form-control" id="input-dateOfBirth" formControlName="dateOfBirth" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.dateOfBirth.touched || formSubmitted) &&
+              passengerForm.controls.dateOfBirth.errors?.required
+            ">
+          Date of Birth is Required
+        </span>
+      </div>
+
+      <div class="col-4">
+        <label for="input-passengerType">Passenger Type</label>
+        <ng-select class="form-select" formControlName="passengerType" id="input-passengerType"
+          placeholder="Passenger Type">
+          <ng-option value="ADT">Adult</ng-option>
+          <ng-option value="CHD">Child</ng-option>
+          <!-- <ng-option value="CHD">Child &gt; 5</ng-option>
+          <ng-option value="CNN">Child &le; 5</ng-option>
+          <ng-option value="INF">Infant</ng-option> -->
+        </ng-select>
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.passengerType.touched || formSubmitted) &&
+              passengerForm.controls.passengerType.errors?.required
+            ">
+          Passenger Type is Required
+        </span>
+      </div>
+
+      <div class="col-4">
+        <label for="input-gender">Gender</label>
+        <ng-select class="form-select" formControlName="gender" id="input-gender" placeholder="Gender">
+          <ng-option value="Male">Male</ng-option>
+          <ng-option value="Female">Female</ng-option>
+        </ng-select>
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.gender.touched || formSubmitted) &&
+              passengerForm.controls.gender.errors?.required
+            ">
+          Gender is Required
+        </span>
+      </div>
+    </div>
+
+    <div class="row mt-1">
+      <div class="col-4">
+        <label for="input-email">Email</label>
+        <input type="email" class="form-control" id="input-email" formControlName="email" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.email.touched || formSubmitted) &&
+              passengerForm.controls.email.errors?.required
+            ">
+          Email is Required
+        </span>
+      </div>
+
+      <div class="col-4">
+        <label for="input-phone">Phone</label>
+        <input type="text" class="form-control" id="input-phone" formControlName="phone" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.phone.touched || formSubmitted) &&
+              passengerForm.controls.phone.errors?.required
+            ">
+          Phone Number is Required
+        </span>
+      </div>
+
+      <div class="col-4">
+        <label for="input-phoneCountryCode">Country Code</label>
+        <input type="text" class="form-control" id="input-phoneCountryCode" formControlName="phoneCountryCode" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.phoneCountryCode.touched ||
+                formSubmitted) &&
+              passengerForm.controls.phoneCountryCode.errors?.required
+            ">
+          Country Code is Required
+        </span>
+      </div>
+    </div>
+
+    <div class="row mt-1">
+      <div class="col-4">
+        <label for="input-cityName">City Name</label>
+        <input type="text" class="form-control" id="input-cityName" formControlName="cityName" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.cityName.touched || formSubmitted) &&
+              passengerForm.controls.cityName.errors?.required
+            ">
+          City Name is Required
+        </span>
+      </div>
+
+      <!-- <div class="col-4">
+          <label for="input-documentType">Document Type</label>
+          <input
+            type="text"
+            class="form-control"
+            id="input-documentType"
+            formControlName="documentType"
+          />
+
+          <span
+            class="text-danger"
+            *ngIf="
+              (passengerForm.controls.documentType.touched || formSubmitted) &&
+              passengerForm.controls.documentType.errors?.required
+            "
+          >
+            Document Type is Required
+          </span>
+        </div> -->
+
+      <div class="col-4">
+        <label for="input-documentNumber">Passport Number</label>
+        <input type="text" class="form-control" id="input-documentNumber" formControlName="documentNumber" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.documentNumber.touched ||
+                formSubmitted) &&
+              passengerForm.controls.documentNumber.errors?.required
+            ">
+          Document Number is Required
+        </span>
+      </div>
+
+      <div class="col-4">
+        <label for="input-frequentFlayerNumber">Frequent Flyer Number</label>
+        <input type="text" class="form-control" id="input-frequentFlayerNumber"
+          formControlName="frequentFlayerNumber" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.frequentFlayerNumber.touched ||
+                formSubmitted) &&
+              passengerForm.controls.frequentFlayerNumber.errors?.required
+            ">
+          Frequent Flyer Number is Required
+        </span>
+      </div>
+    </div>
+
+    <div class="row mt-1">
+      <div class="col-4">
+        <label for="input-nationality">Nationality</label>
+        <ng-select id="input-nationality" class="form-select" formControlName="nationality" placeholder="Nationality">
+          <ng-option *ngFor="let a of countryList" [value]="a.code">{{ a.name }}
+          </ng-option>
+        </ng-select>
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.nationality.touched || formSubmitted) &&
+              passengerForm.controls.nationality.errors?.required
+            ">
+          Nationality is Required
+        </span>
+      </div>
+
+      <div class="col-4">
+        <label for="input-passportCopy">Passport Copy</label>
+        <input type="file" class="form-control" id="input-passportCopy" (change)="onPassportPicked($event)" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.passportCopy.touched || formSubmitted) &&
+              passengerForm.controls.passportCopy.errors?.required
+            ">
+          Passport Copy is Required
+        </span>
+      </div>
+
+      <div class="col-4">
+        <label for="input-visaCopy">Visa Copy</label>
+        <input type="file" class="form-control" id="input-visaCopy" (change)="onVisaPicked($event)" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.visaCopy.touched || formSubmitted) &&
+              passengerForm.controls.visaCopy.errors?.required
+            ">
+          Visa Copy is Required
+        </span>
+      </div>
+
+    </div>
+
+    <div class="row mt-1">
+      <div class="col-4">
+        <label for="input-issuingCountry">Passport Issuing Country</label>
+        <ng-select id="input-issuingCountry" class="form-select" formControlName="documentIssuingCountry"
+          placeholder="Issuing Country">
+          <ng-option *ngFor="let a of countryList" [value]="a.code">{{ a.name }}
+          </ng-option>
+        </ng-select>
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.documentIssuingCountry.touched || formSubmitted) &&
+              passengerForm.controls.documentIssuingCountry.errors?.required
+            ">
+          Document Issuing Country is Required
+        </span>
+      </div>
+
+      <div class="col-4">
+        <label for="input-passportExpiryDate">Passport Expiry Date</label>
+        <input type="date" class="form-control" id="input-passportExpiryDate" formControlName="expireDate" />
+
+        <span class="text-danger" *ngIf="
+              (passengerForm.controls.expireDate.touched || formSubmitted) &&
+              passengerForm.controls.expireDate.errors?.required
+            ">
+          Passport Expiry Date is Required
+        </span>
+      </div>
+
+      <!-- <div class="col-4">
+        <div class="form-check chekbox-isLeadPax">
+          <input id="input-isLeadPax" class="form-check-input" type="checkbox" formControlName="isLeadPax" />
+          <label for="input-isLeadPax" class="form-check-label">Lead Pax</label>
+        </div>
+      </div> -->
+    </div>
+    
+    <div class="row mt-1">
+      <div class="col-4">
+        <label for="input-ticket-number">Ticket Number</label>
+        <input type="email" class="form-control" id="input-ticket-number" formControlName="ticketNumber" />
+
+        <!-- <span class="text-danger" *ngIf="
+              (passengerForm.controls.ticketNumber.touched || formSubmitted) &&
+              passengerForm.controls.ticketNumber.errors?.required
+            ">
+          Ticket number is Required
+        </span> -->
+      </div>
+
+      <div class="col-4">
+        <label for="input-pax-pnr">PNR</label>
+        <input type="text" class="form-control" id="input-pax-pnr" formControlName="pnr" />
+
+        <!-- <span class="text-danger" *ngIf="
+              (passengerForm.controls.pnr.touched || formSubmitted) &&
+              passengerForm.controls.pnr.errors?.required
+            ">
+          PNR is Required
+        </span> -->
+      </div>
+
+      <div class="col-4">
+        <label for="input-pax-tp">Ticket Price</label>
+        <input type="text" class="form-control" id="input-pax-tp" formControlName="ticketPrice" />
+
+        <!-- <span class="text-danger" *ngIf="
+              (passengerForm.controls.ticketPrice.touched || formSubmitted) &&
+              passengerForm.controls.ticketPrice.errors?.required
+            ">
+          Ticket price is Required
+        </span> -->
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-4 offset-8">
+        <button type="button" class="btn btn-primary mx-1" (click)="onClose()">
+          Close
+        </button>
+        <button type="submit" class="btn btn-info mx-1" (click)="onSubmit()">
+          Save
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- <div class="modal-footer">
+  </div> -->

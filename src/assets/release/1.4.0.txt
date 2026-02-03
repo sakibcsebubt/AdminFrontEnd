@@ -1,0 +1,18 @@
+Release Date: 08-08-2023
+
+Version: 1.4.0
+
+New Requirement Implementation:
+	1. #24010 Air Ticketing Report 
+		a. Add Re-issue value in Ticket-Status DR for search. 
+		b. Void Ticket
+	2. #24011 Ticket Management B2B =>Ticketing a. Excel & CSV download
+	3. #24012 Reports =>Topup Report a. Remarks & Reference Admin column add(also Excel & CSV download)
+	4. #18898 Implementation of Excel export option for support option . Last msg / notification will be the 1st msg
+	5. #26531 Avoiding duplicate api call and load reduction on server form admin panel
+	6. #20710 For Account Ledger Add Description For Purpose Type Wise
+	7. #26531 Payment Gateway PaymentID, ReferanceId, Transaction Id shows in Acount Ledger
+	8. #26432 Extra Baggage For Failed AirArabia Ticket.
+
+Bug Fix:
+	Various Bugs.

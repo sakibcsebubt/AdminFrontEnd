@@ -1,0 +1,38 @@
+.modal-body {
+  padding-bottom: 0;
+}
+
+.item {
+  border: 1px solid darkgrey;
+  border-radius: 5px;
+  font-size: 1rem;
+  margin-bottom: .5rem;
+  padding-bottom: 0;
+
+  button {
+    margin: .5rem;
+  }
+
+  .child {
+    width: 100%;
+    padding-left: .5rem;
+  }
+}
+
+.ng-select {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+i {
+  color: rebeccapurple;
+  cursor: pointer;
+}
+
+label {
+  vertical-align: middle;
+}
+
+.pointer {
+  cursor: pointer;
+}

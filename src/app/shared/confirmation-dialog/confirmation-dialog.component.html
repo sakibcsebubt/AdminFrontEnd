@@ -1,0 +1,11 @@
+<div class="modal-header"
+  [ngStyle]="{'background-color': backgroundColor === undefined ? 'white' : backgroundColor ,'color': (backgroundColor === undefined || backgroundColor === 'white') ? 'black' : 'white'}">
+  <h4 class="modal-title">{{ title }}</h4>
+</div>
+<div class="modal-body" style="font-size: .9rem;">
+  {{ message }}
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+  <button type="button" class="btn btn-success" (click)="accept()">{{ btnOkText }}</button>
+</div>

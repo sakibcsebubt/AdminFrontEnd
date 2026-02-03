@@ -1,0 +1,136 @@
+<div class="row">
+    <div class="col-sm-12">
+        <div class="toggle-search">
+            <h5>
+                <h5>Country List</h5>
+            </h5>
+            <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                (click)="searchCollapse()">
+                <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                    [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+            </button>
+        </div>
+        <div class="card" style="margin-bottom: 5px;" [ngbCollapse]="isCollapsed">
+            <div class="card-body">
+                <form [formGroup]="CountryAddForm" class="needs-validation user-add">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label style="padding-top: 5px;">Country List</label>
+                            <ng-select class="col-xl-10 col-md-10" formControlName="id" placeholder="Contry list">
+                                <ng-option *ngFor="let a of dropdownCountryList" [value]="a.id">{{a.name}}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                        <div class="col-md-3">
+                            <label style="padding-top: 5px;">Item Per page</label>
+                            <ng-select class="col-xl-10 col-md-10" formControlName="pageSize"
+                                placeholder="Item Per Page">
+                                <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                            </ng-select>
+                        </div>
+                        <div class="col-12" style="padding-top: 1rem">
+                            <div class="pull-left">
+
+                                <div class="btn-group">
+                                    <button type="button" (click)="clearForm()" class="btn btn-warning">
+                                        Clear
+                                    </button>
+                                    <button type="button" (click)="getCountryList()" class="btn btn-primary">
+                                        Search
+                                    </button>
+                                </div>
+                            </div> 
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+
+    </div>
+    <div class="card-body modal-body card">
+        <div class="btn-popup pull-right actionButton">
+            <a class="btn btn-secondary" href="javascript:void(0)" title="Create Action" data-toggle="modal"
+                style="border:none;" (click)="openCreateActionForm(contentMenu, null)"><i class="fa fa-plus"></i></a>
+        </div>
+        <div style="overflow-x: auto; max-height: 48vh;overflow-y: auto;" id="auto-height">
+            <table class="table table-hover table-striped" style="min-width: 1200px; width: 100%">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Name</th>
+                        <th>Code</th>
+                        <th>Dial Code</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <ng-container
+                        *ngFor="let country of CountryList | paginate: { itemsPerPage: pageSize, currentPage: currentpageNo, totalItems: totalRecords };let i=index">
+                        <tr>
+                            <td>{{ (currentpageNo - 1) * pageSize + i + 1 }}.</td>
+                            <td>{{ country.name }}</td>
+                            <td>{{ country.code }}</td>
+                            <td style="text-align: right;">{{ country.dialCode }}</td>
+                            <td>
+                                <a href="javascript:void(0)" (click)="openCreateActionForm(contentMenu, country)">
+                                    <i class="fa fa-pencil-square-o"></i>
+                                </a>
+                                <a href="javascript:void(0)" title="Remove" (click)="RemoveAction(country)">
+                                    <i class="fa fa-trash-o"></i>
+                                </a>
+                                <button class="btn btn-outline-info mb-1 ml-2" (click)="openHistory(country)">H
+                                </button>
+                            </td>
+                        </tr>
+                    </ng-container>
+                </tbody>
+            </table>
+        </div>
+        <div class="text-center">
+            <pagination-controls *ngIf="pageChangeEvent.length > 0" (pageChange)="pageChangeEvent($event)">
+            </pagination-controls>
+        </div>
+    </div>
+</div>
+
+<ng-template #contentMenu let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Create Action </h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <div class="">
+                <form [formGroup]="ModalForm">
+                    <div class="form-group">
+                        <input style="display:none ;" type="text" class="form-control" formControlName="id">
+                    </div>
+                    <div class="form-group">
+                        <label>Name <span style="color:red ;">* </span></label>
+                        <input type="text" class="form-control" formControlName="name" placeholder="Country Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Code <span style="color:red ;">* </span></label>
+                        <input type="text" class="form-control" formControlName="code" placeholder="Country Code">
+                    </div>
+                    <div class="form-group">
+                        <label>Dial Code <span style="color:red ;">* </span></label>
+                        <input type="text" class="form-control" formControlName="dialCode" placeholder="Dial Code">
+                    </div>
+                    <div class="text-right">
+                        <button class="btn btn-success" type="button" (click)="onClickCreateAction()"
+                            [disabled]="CountryAddForm.invalid" class="btn btn-primary">Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</ng-template>

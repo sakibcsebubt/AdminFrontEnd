@@ -1,0 +1,156 @@
+<div class="card">
+    <div class="card-header">
+        <table style="font-size: .8rem;">
+            <tr>
+                <td>
+                    Transaction(s) Related To:
+                </td>
+                <td>
+                    <b>{{tnxNo??'No Invoice Number'}}</b>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    Enter An Invoice Number To Search:
+                </td>
+                <td style="width: 200px;">
+                    <input [(ngModel)]="tnxNoNew" type="text" class="form-control">
+                </td>
+                <td>
+                    <button (click)="searchInvoice()" class="btn btn-primary ml-1">
+                        Search
+                    </button>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card-body" *ngIf="invoiceData!== null">
+        <div *ngFor="let item of invoiceData" class="card inner-card">
+            <div>
+                <div class="float-left">
+                    <table>
+                        <tr>
+                            <td>
+                                BookingId:
+                            </td>
+                            <td>
+                                <b>{{item.uniTransId}}</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                Supplier PNR:
+                            </td>
+                            <td>
+                                <b>{{item.currentSupplierPnr}}</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                Airline PNR:
+                            </td>
+                            <td>
+                                <b>{{item.currentAirlinePnr}}</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                Created By:
+                            </td>
+                            <td>
+                                <b>{{item.createdByName}} [{{item.createdByRole}}] ({{item.createdByEmail}})</b>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="float-right">
+                    <table>
+                        <tr>
+                            <td>
+                                Invoice No:
+                            </td>
+                            <td>
+                                <b>{{item.tnxNo}}</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                Invoice Type:
+                            </td>
+                            <td>
+                                <b>{{item.type}}</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                Date:
+                            </td>
+                            <td>
+                                <b>{{item.date| date:'dd MMM, yyyy hh:mm a'}}</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                Agent:
+                            </td>
+                            <td>
+                                <b>{{item.agentName}} ({{item.agentCode}})</b>
+                            </td>
+                        </tr>
+                    </table>
+
+                </div>
+            </div>
+
+            <div class="mt-2">
+                <div
+                    *ngIf="item.costBreakdown !== null && item.costBreakdown !== undefined && item.costBreakdown.length > 0">
+                    <table class="table table-striped">
+                        <tr>
+                            <th>
+                                Passenger Name
+                            </th>
+                            <th>
+                                Passenger Type
+                            </th>
+                            <th>
+                                Ticket Number
+                            </th>
+                            <th class="text-right">
+                                Amount
+                            </th>
+                        </tr>
+                        <tr *ngFor="let cost of item.costBreakdown">
+                            <td>
+                                {{cost.paxName}}
+                            </td>
+                            <td>
+                                {{cost.paxType}}
+                            </td>
+                            <td>
+                                {{cost.ticketNo}}
+                            </td>
+                            <td class="text-right">
+                                {{cost.paxWiseCost | number:'1.2-2'}}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-right">
+                                <b>Total</b>
+                            </td>
+                            <th class="text-right">
+                                {{item.totalAmount | number:'1.2-2'}}
+                            </th>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="mt-1">
+                <b>Note: </b> {{item.note}}<br>
+                <b>Details: </b> {{item.tnxNote}}
+            </div>
+        </div>
+    </div>
+</div>

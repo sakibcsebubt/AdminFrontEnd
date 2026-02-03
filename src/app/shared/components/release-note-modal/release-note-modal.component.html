@@ -1,0 +1,39 @@
+<div class="modal-header">
+  <div class="row w-100">
+    <div class="col-10">
+      <h5 class="modal-title f-w-600">
+        Release Note
+        {{
+          releaseVersions && releaseVersions.length > 0
+            ? " - " + releaseVersions[selectedVersionIndex]
+            : ""
+        }}
+      </h5>
+    </div>
+    <div class="col-2">
+      <select
+        aria-label="Release Version"
+        name="release-version"
+        class="form-control input-version"
+        [(ngModel)]="selectedVersionIndex"
+        (change)="onVersionChanged()"
+      >
+        <option *ngFor="let version of releaseVersions; index as i" [value]="i">
+          {{ version }}
+        </option>
+      </select>
+    </div>
+  </div>
+</div>
+<div class="modal-body">
+  <p style="white-space: pre-wrap">{{ this.releaseNote }}</p>
+</div>
+<div class="modal-footer">
+  <div
+    class="btn btn-outline-primary"
+    title="Click To Close"
+    (click)="activeModal.dismiss()"
+  >
+    Close
+  </div>
+</div>

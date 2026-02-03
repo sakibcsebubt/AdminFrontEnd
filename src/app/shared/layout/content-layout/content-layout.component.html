@@ -1,0 +1,18 @@
+<div>
+    <div class="page-wrapper">
+        <app-header></app-header>
+        <div class="page-body-wrapper">
+            <div class="page-sidebar" [class.open]="navServices.collapseSidebar">
+                <app-sidebar></app-sidebar>
+            </div>
+            <div class="page-body" style="padding-top: 10px;" id="main-page-body">
+                <main>
+                    <router-outlet></router-outlet>
+                </main>
+            </div>
+            <footer class="footer">
+                <app-footer></app-footer>
+            </footer>
+        </div>
+    </div>
+</div>

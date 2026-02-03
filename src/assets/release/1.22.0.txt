@@ -1,0 +1,22 @@
+Release Date 17-12-2024
+Version: 1.22.2
+
+
+### New Requirement Implementation:
+
+	1. New SMS Gateway Implement.
+	2. Kam wise Top-up Approved Report. (KAM show only own Agency's Report)
+	3. Void and Cancel ticket will be show on void and cancel report separately.
+	4. When a ticket Cancel Or Void then Booking will be Cancelled. (no need to manual Cancellation to Remove Duplicate Booking)  
+	5. Admin can active or inactive online deposit for specific agent.
+	6. Introduce a new report (Halt agent list).
+	7. Booking wise passenger excel download (Group Fare).
+	8. Flight wise passenger excel download (Group Fare).
+ 
+
+### Bug Fixes:
+
+	1. Airline & Routes Sales Upgrade (Route shows also new pattern).
+	2. Route wise sales report Upgrade (Route shows also new pattern).
+ 
+ 

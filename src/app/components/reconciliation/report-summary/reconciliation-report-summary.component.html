@@ -1,0 +1,68 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>Reconciliation Report Summary</h5>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-cart table-bordered">
+                <thead class="headingFixedTop">
+                    <tr>
+                        <th style="width:50px">SL</th>
+                        <th style="width: auto">UniqueTransId</th>
+                        <th style="width:150px">PNR</th>
+                        <th style="width:80px">SupplierId</th>
+                        <th style="width:150px">Supplier Name</th>
+                        <th style="width: 120px;">TripType</th>
+                        <th style="width: 120px;">Routes</th>
+                        <th style="width: 120px;">Passenger Name</th>
+                        <th style="width: 120px;">Ticket Number</th>
+                        <th style="width: 120px;">Total PriceBuying</th>
+                        <th style="width: 120px;">Total Refund</th>
+                        <th style="width: 120px;">Ticket IssueDate</th>
+                        <th style="width: 120px;">Comment</th>
+                        <th style="width:150px">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let data of combinedList | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                        <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <!-- <td>{{ data.createdDate | date : "yyyy-MM-dd" }} </td> -->
+                        <td>
+                            <button title="Update" class="btn btn-outline-warning btn-sm mr-1">
+                                <i class="fa fa-pencil-square-o"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr *ngIf="!combinedList || combinedList.length === 0">
+                        <td colspan="14" class="text-danger text-center" style="font-size: 1rem; font-style: italic">
+                            No Content Found!!
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="text-center">
+            <pagination-controls id="main" *ngIf="combinedList.length > 0" (pageChange)="pageChangeEvent($event)">
+            </pagination-controls>
+        </div>
+    </div>
+</div>

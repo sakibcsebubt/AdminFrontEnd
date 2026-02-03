@@ -1,0 +1,253 @@
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5 style="text-align: center; margin-bottom: 0">
+          Reconciliation Status Report For
+          <span *ngIf="reportForm.get('issueDateFrom').value === reportForm.get('issueDateTo').value" style="color: darkcyan">
+            {{
+              reportForm.get("issueDateFrom").value | date : "dd MMM, yyyy"
+            }}
+          </span>
+          <span *ngIf="reportForm.get('issueDateFrom').value !== reportForm.get('issueDateTo').value">
+            <span style="color: darkcyan">
+              {{
+              reportForm.get("issueDateFrom").value | date : "dd MMM, yyyy"
+              }}
+            </span> To
+            <span style="color: darkcyan">
+              {{
+                reportForm.get("issueDateTo").value | date : "dd MMM, yyyy"
+              }}
+            </span>
+          </span>
+        </h5>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          style="width: 3rem; padding: 0"
+          (click)="searchCollapse()"
+        >
+          <i
+            [class]="
+              isCollapsed
+                ? 'fa fa-angle-double-down fa-2x'
+                : 'fa fa-angle-double-up fa-2x'
+            "
+            [title]="
+              isCollapsed ? 'Show Search Options' : 'Hide Search Options'
+            "
+            style="padding: 0.1rem"
+          ></i>
+        </button>
+      </div>
+      <div
+        class="card tab2-card"
+        id="collapseExample"
+        [ngbCollapse]="isCollapsed"
+      >
+        <div class="card-body tab2-card">
+          <form [formGroup]="reportForm" class="needs-validation user-add">
+            <div class="row">
+              <div class="col-md-3">
+                <label>Supplier</label>
+                <ng-select formControlName="supplierId" placeholder="Supplier">
+                  <ng-option *ngFor="let a of supplierList" [value]="a.id">{{
+                    a.name
+                  }}</ng-option>
+                </ng-select>
+              </div>
+              <div class="col-md-3">
+                <label>Issue Date From</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="issueDateFrom"
+                />
+              </div>
+              <div class="col-md-3">
+                <label>Issue Date To</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="issueDateTo"
+                />
+              </div>
+              <div class="col-12" style="padding-top: 1rem">
+                <div class="pull-left">
+                  <button
+                    type="button"
+                    (click)="clearForm()"
+                    class="btn btn-warning"
+                  >
+                    Clear</button
+                  >&nbsp;
+                  <button
+                    type="button"
+                    (click)="Search()"
+                    class="btn btn-primary"
+                  >
+                    Search
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div id="accordion">
+    <div class="card col-12" *ngFor="let outerCard of outerCardList; let i = index">
+      <div class="card-header" [id]="'heading' + i">
+        <h5 class="mb-0">
+          <div class="row">
+            <div class="col-md-10">
+              {{ outerCard[0].ticketIssueDate | date: 'dd MMM, yyyy' }}
+            </div>
+            <div class="col-md-2 text-right">
+              <button
+                class="btn btn-secondary accordion-toggle"
+                data-toggle="collapse"
+                [attr.data-target]="'#collapse' + i"
+                [attr.aria-controls]="'collapse' + i">
+                Details 
+              </button>
+            </div>
+          </div>
+        </h5>
+      </div>
+      <div
+        [id]="'collapse' + i"
+        class="collapse"
+        [class.show]="false"
+        [attr.aria-labelledby]="'heading' + i"
+        data-parent="#accordion">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-xl-6 col-md-6" *ngFor="let innerCard of outerCard">
+              <div class="card" [ngClass]="innerCard.issueReissueCount === 0 && innerCard.refundVoidCount === 0 ? 'card-not-reconciled' : 'card-reconciled'">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-10">
+                      <h5 class="card-title font-weight-bold">{{ innerCard.supplierName }}</h5>
+                    </div>
+                    <div class="col-md-2 text-right">
+                      <button 
+                        class="btn btn-info btn-sm ml-2" 
+                        (click)="handleInnerCardClick(reconciliaionStatusChart, innerCard)"> 
+                        <i class="fa fa-pie-chart" aria-hidden="true"></i>
+                    </button>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-xl-6 col-md-6">
+                      <table class="table table-bordered customTb">
+                        <thead class="text-align-center">
+                          <tr>
+                            <th colspan="2">Issue/Reissue</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>Issue/Reissue Count: </td>
+                            <td>{{ innerCard.issueReissueCount }}</td>
+                          </tr>
+                          <tr>
+                            <td>BSP Total Selling Amount: </td>
+                            <td>{{ innerCard.bspTotalSellingAmount | number: '1.2-2' }}</td>
+                          </tr>
+                          <tr>
+                            <td>Portal Total Selling Amount: </td>
+                            <td>{{ innerCard.portalTotalSellingAmount | number: '1.2-2' }}</td>
+                          </tr>
+                          <tr>
+                            <td>Sales Profit/Loss Amount: </td>
+                            <td>{{ innerCard.issueReissueProfitLoss | number: '1.2-2' }}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="col-xl-6 col-md-6">
+                      <table class="table table-bordered customTb">
+                        <thead class="text-align-center">
+                          <tr>
+                            <th colspan="2">Refund/Void</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>Refund/Void Count: </td>
+                            <td>{{ innerCard.refundVoidCount }}</td>
+                          </tr>
+                          <tr>
+                            <td>BSP Total Refund Amount: </td>
+                            <td>{{ innerCard.bspTotalRefundAmount | number: '1.2-2' }}</td>
+                          </tr>
+                          <tr>
+                            <td>Portal Total Refund Amount: </td>
+                            <td>{{ innerCard.portalTotalRefundAmount | number: '1.2-2' }}</td>
+                          </tr>
+                          <tr>
+                            <td>Refund Profit/Loss Amount: </td>
+                            <td>{{ innerCard.refundVoidProfitLoss | number: '1.2-2' }}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<ng-template #reconciliaionStatusChart let-modal style="width: 90%; height: 85%;">
+  <div class="modal-header">
+      <h5 class="modal-title">Reconciliation Status Chart</h5>
+      <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+          <span aria-hidden="true">&times;</span>
+      </button>
+  </div>
+  <div class="modal-body">
+      <div class="container bootstrap snippets bootdey">
+          <div class="card">
+              <div class="card-body">
+                  <div class="card-title">
+                    <h5 class="font-weight-bold">{{chart.cartProparty.supplierName}} - {{chart.cartProparty.ticketIssueDate | date : "dd MMM, yyyy"}}</h5>
+                  </div>
+                  <div class="row">
+                    <div class="col-xl-6 col-md-6">
+                      <canvas
+                            baseChart
+                            [datasets]="chart.data.datasets"
+                            [labels]="chart.data.labels"
+                            [chartType]="chart.type"
+                            [options]="chart.options"
+                            style="width: 100%; height: 350px;"
+                          ></canvas>
+                    </div>
+                    <div class="col-xl-6 col-md-6">
+                      <canvas
+                            baseChart
+                            [datasets]="chart.countData.datasets"
+                            [labels]="chart.countData.labels"
+                            [chartType]="chart.type"
+                            [options]="chart.countOptions"
+                            style="width: 100%; height: 350px;"
+                          ></canvas>
+                    </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+</ng-template>

@@ -1,0 +1,32 @@
+<div class="modal-header">
+  <h4 class="modal-title">Extend Partial Payment Date</h4>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+    <div style="min-height: 310px">
+      <form [formGroup]="form">
+        <div class="form-group">
+          <label>Extended Date</label>
+          <input class="datepicker-here form-control digits" id="departureDate{{data.id}}"
+                 (click)="f.toggle()" readonly ngbDatepicker #f="ngbDatepicker"
+                 (dateSelect)="DateChanged($event)"
+                 [value]="commonService.GetNgDateFromString(data.lastSettlementDate)"
+                 [minDate]="commonService.GetNgDateFromString(data.lastSettlementDate,true)">
+        </div>
+        <div class="form-group">
+          <label>Admin PIN</label>
+          <input type="password" class="form-control" formControlName="adminPin">
+        </div>
+        <div class="form-group">
+          <label>Extended Day Count: {{extendedDays}}</label>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">Cancel</button>
+  <button [disabled]="form.invalid" type="button" class="btn btn-success"
+          (click)="extendDate()">Save
+  </button>
+</div>

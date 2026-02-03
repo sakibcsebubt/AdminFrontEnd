@@ -1,0 +1,83 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5> {{isEdit===false?"Add":"Edit"}} GDS Commission Matrix</h5>
+                </div>
+                <div class="card-body tab2-card">
+                   <form [formGroup]="apiComissionMatrixForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-4"> API Info<span>*</span></label>
+                                     <ng-select class="col-xl-8 col-md-7" formControlName="apiID" placeholder="API Name">
+                                        <ng-option *ngFor="let a of apiInfo" [value]="a.id">{{a.name}}</ng-option>
+                                    </ng-select>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-4"> Carrier Code<span>*</span></label>
+                                    <input class="form-control col-xl-8 col-md-7" placeholder="carrier Code"
+                                        formControlName="carrierCode" type="text">
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3">Source Airport</label>
+                                    <ng-select  multiple="true" class="col-xl-8 col-md-8" formControlName="sourceAirports" placeholder="Source Airport" >
+                                        <ng-option *ngFor="let a of airportList" [value]="a.code">{{a.name}}</ng-option>
+                                    </ng-select>
+
+                                </div>
+
+                                <!-- <div class="form-group row">
+                                    <label class="col-xl-3 col-md-4">Source Airports Comission</label>
+                                    <input class="form-control col-xl-8 col-md-7"
+                                        placeholder="Source Airports Comission" formControlName="sourceAirportComission"
+                                        type="number">
+                                </div> -->
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3">Destination Airport</label>
+                                    <ng-select multiple="true" class="col-xl-8 col-md-8" formControlName="destinationAirports" placeholder="Destination Airport" >
+                                        <ng-option *ngFor="let a of airportList" [value]="a.code">{{a.name}}</ng-option>
+                                    </ng-select>
+
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <!-- <div class="form-group row">
+                                    <label class="col-xl-3 col-md-4"> Destination Airport Comission<span>*</span></label>
+                                    <input class="form-control col-xl-8 col-md-7"
+                                        placeholder="Destination Airport Comission"
+                                        formControlName="destinationAirportComission" type="number">
+                                </div> -->
+
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-4">Expect Commission<span>*</span></label>
+                                    <input class="form-control col-xl-8 col-md-7" placeholder="Except Commission"
+                                        formControlName="exceptComission" type="number" min="0" >
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-4 col-md-4">Is Active?</label>
+                                    <input type="radio" name="isActive" formControlName="isActive" [value]="true"> Active
+                                    &nbsp;<input type="radio" name="isActive" formControlName="isActive" [value]="false"> Inactive
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                        <button type="button" (click)="onSubmit()" [disabled]="apiComissionMatrixForm.invalid"
+                            class="btn btn-primary">Save</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- <div><pre> {{apiComissionMatrixForm.value | json}}</pre></div> -->
+<!-- Container-fluid Ends-->

@@ -1,0 +1,312 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <h5>Partial Payment Due Payment(Days) Config</h5>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="searchForm">
+        <div class="form-group">
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              id="inp-ppyt-1"
+              formControlName="isGroupFare"
+              [value]="0"
+            />
+            <label class="form-check-label" for="inp-ppyt-1"
+              >Regular Flight</label
+            >
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              id="inp-ppyt-2"
+              formControlName="isGroupFare"
+              [value]="1"
+            />
+            <label class="form-check-label" for="inp-ppyt-2"
+              >Group Fare Flight</label
+            >
+          </div>
+        </div>
+      </form>
+
+      <div class="btn-popup pull-right">
+        <a
+          *ngIf="
+            commonService.CheckPermission(
+              commonService.Create,
+              actionPermission_list
+            )
+          "
+          class="btn btn-secondary"
+          href="javascript:void(0)"
+          title="New Role Create"
+          data-toggle="modal"
+          style="border: none"
+          (click)="openConfigmodalForm(contentconfig, null)"
+          ><i class="fa fa-plus"></i
+        ></a>
+      </div>
+      <div
+        style="
+          overflow-x: auto;
+          max-height: 60vh;
+          overflow-y: auto;
+          margin-top: 6vh;
+        "
+        id="auto-height"
+      >
+        <table class="table table-hover" style="min-width: 900px; width: 100%">
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th class="text-center">Duration</th>
+              <th class="text-center">Payable Days</th>
+              <th class="text-center">Created By</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="
+                let data of partialPaymentDueDaysList
+                  | paginate
+                    : {
+                        itemsPerPage: pageSize,
+                        currentPage: pageNo,
+                        totalItems: totalRecords
+                      };
+                let i = index
+              "
+            >
+              <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>
+              <td class="text-center">
+                {{ data.startDay }} -
+                {{ data.endDay > 999999 ? "Above" : data.endDay }} Days
+              </td>
+              <td class="text-center">{{ data.dueDays }}</td>
+              <td class="text-center">{{ data.createdName }}</td>
+              <td>
+                <a
+                  *ngIf="
+                    commonService.CheckPermission(
+                      commonService.Update,
+                      actionPermission_list
+                    )
+                  "
+                  href="javascript:void(0)"
+                  (click)="openConfigmodalForm(contentconfig, data)"
+                  ><i class="fa fa-pencil-square-o"></i
+                ></a>
+                <button
+                  class="btn btn-outline-info mb-1 ml-2"
+                  (click)="openHistory(data)"
+                >
+                  H
+                </button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr
+              *ngIf="
+                !partialPaymentDueDaysList ||
+                partialPaymentDueDaysList.length === 0
+              "
+            >
+              <td colspan="10" class="text-danger text-center">
+                No Content Found!!
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls
+          *ngIf="partialPaymentDueDaysList.length > 0"
+          (pageChange)="pageChangeEvent($event)"
+        >
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #contentconfig let-modal style="min-width: 70em">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">
+      {{ AddorEditFlag === true ? "Create" : "Edit" }} New Rule
+    </h5>
+    <button
+      type="button"
+      class="close"
+      aria-label="Close"
+      (click)="modal.dismiss('Cross click')"
+    >
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="">
+        <form [formGroup]="paymentDaysconfigForm">
+          <div class="form-group">
+            <input
+              style="display: none"
+              type="text"
+              class="form-control"
+              formControlName="id"
+            />
+          </div>
+          <div class="form-group">
+            <label
+              >Starting Period(Days) <span style="color: red">* </span></label
+            >
+            <input
+              type="number"
+              class="form-control"
+              formControlName="startDay"
+              (keypress)="
+                LengthValidation(
+                  paymentDaysconfigForm.controls.startDay.value,
+                  1
+                )
+              "
+            />
+          </div>
+          <div class="form-group">
+            <label>End Period(Days) </label>
+            <input
+              type="number"
+              (keypress)="
+                LengthValidation(paymentDaysconfigForm.controls.endDay.value, 2)
+              "
+              class="form-control"
+              formControlName="endDay"
+            />
+            <small *></small>
+          </div>
+          <div class="form-group">
+            <label>Payment Days(Maximum Limit)</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="dueDays"
+              (keypress)="
+                LengthValidation(
+                  paymentDaysconfigForm.controls.dueDays.value,
+                  3
+                )
+              "
+            />
+          </div>
+          <div class="form-group">
+            <div class="form-check form-check-inline">
+              <input
+                class="form-check-input"
+                type="radio"
+                id="inp-modal-ppyt-1"
+                formControlName="isGroupFare"
+                [value]="0"
+              />
+              <label class="form-check-label" for="inp-modal-ppyt-1"
+                >Regular Flight</label
+              >
+            </div>
+            <div class="form-check form-check-inline">
+              <input
+                class="form-check-input"
+                type="radio"
+                id="inp-modal-ppyt-2"
+                formControlName="isGroupFare"
+                [value]="1"
+              />
+              <label class="form-check-label" for="inp-modal-ppyt-2"
+                >Group Fare Flight</label
+              >
+            </div>
+          </div>
+          <P>
+            <strong class="text-danger"> NB:</strong> 'End Period(Days)' set to
+            <b>'BLANK'</b> means rule is applicable for 'Starting Period(Days)'
+            to above.</P
+          >
+
+          <div class="text-right">
+            <button
+              class="btn btn-success"
+              type="button"
+              (click)="OnModalSubmit()"
+              [disabled]="paymentDaysconfigForm.invalid"
+            >
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #contentMenuStatusLog let-modal style="min-width: 70em">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Menus status log History</h5>
+    <button
+      type="button"
+      class="close"
+      aria-label="Close"
+      (click)="modal.dismiss('Cross click')"
+    >
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <!-- <h4>Api info status log history</h4> -->
+      <div class="card">
+        <div class="card-body">
+          <!-- <div class="card-title">
+                        </div> -->
+          <!-- <div style="overflow-y: hidden;">
+                        <table class="table cart-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>SL</th>
+                                    <th>Modified By</th>
+                                    <th>Email</th>
+                                    <th>Modified Date</th>
+                                    <th>Menu Caption</th>
+                                    <th>Menu Name</th>
+                                    <th>Page Url</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let item of Log_History| paginate: {id: 'pagination1',  itemsPerPage: pageSizeLog, currentPage: pageNoLog, totalItems: totalRecorLog };let i=index">
+                                    <td>{{i+1}}</td>
+                                    <td>{{item.fullName}}</td>
+                                    <td>{{item.email}}</td>
+                                    <td>{{item.modifiedDate | date:clientInfo.dateFormat}}</td>
+                                    <td>{{item.menuCaption}}</td>
+                                    <td>{{item.menuName}}</td>
+                                    <td>{{item.pageUrl}}</td>
+                                    <td>{{item.action == 5 ? 'Update':''}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-center">
+                            <pagination-controls id="pagination1" *ngIf="Log_History.length>0"
+                                (pageChange)="pageChangeEventLogHistory($event)">
+                            </pagination-controls>
+                        </div>
+                    </div> -->
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,17 @@
+<div class="modal-header">
+    Reject Refund Request
+</div>
+
+<div class="modal-body" style="font-size:.8rem;">
+    <label>Remarks <span Style="color:red">*</span></label>
+    <input type="text" class="form-control" [(ngModel)]="remarks" placeholder="Remarks" required>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-danger" (click)="decline()">
+        Close
+    </button>&nbsp;
+    <button type="button" class="btn btn-primary" (click)="Delete()"  [disabled]="!remarks">
+        Delete
+    </button>
+</div>

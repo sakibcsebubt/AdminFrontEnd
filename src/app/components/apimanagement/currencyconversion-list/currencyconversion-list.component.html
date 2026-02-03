@@ -1,0 +1,53 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>Currency Conversion List</h5>
+        </div>
+        <div class="card-body">
+            <div class="btn-popup pull-right">
+                <a *ngIf=" _commonService.CheckPermission(_commonService.Create,actionPermission_list)"
+                    class="btn btn-secondary" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+            </div>
+            <div style="overflow-x: auto; max-height: 60vh;overflow-y: auto; margin-top:6vh;" id="auto-height">
+            <table class="table table-hover" style="min-width: 700px; width: 100%">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Currency</th>
+                        <!-- <th>To Currency</th> -->
+                        <th>Buying Rate</th>
+                        <th>Selling Rate</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let item of currencyconversion_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>1 {{ item.currencyCode }}</td>
+                        <!-- <td>{{ item.targetCurrencyName }}</td> -->
+                        <td>{{ item.buyingRate }} ({{currencyName}})</td>
+                        <td>{{ item.rate }} ({{currencyName}})</td>
+                        <td>
+                            <a *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('deleteEvent',item)"><i
+                                    class="fa fa-trash-o"></i></a>
+                            <a *ngIf=" _commonService.CheckPermission(_commonService.Delete,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('editEvent',item)"><i
+                                    class="fa fa-pencil-square-o"></i></a>
+                            <a href="javascript:void(0)" (click)="customEvent('historyEvent',item)"><i
+                                    class="fa fa-history"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls *ngIf="currencyconversion_list.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->

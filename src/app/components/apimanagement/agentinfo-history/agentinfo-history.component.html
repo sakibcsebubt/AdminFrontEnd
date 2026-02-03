@@ -1,0 +1,390 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+  <strong>
+    <h5 *ngIf="subAgent" style="text-align: center;"> History of Agent: {{"("+agent_info.code +") "+ agent_info.name }}
+      Sub-Agent: {{subAgent.fullName}}</h5>
+    <h5 *ngIf="!subAgent" style="text-align: center;"> History of Agent: {{"("+agent_info.code +") "+ agent_info.name }}
+    </h5>
+  </strong>
+  <form [formGroup]="searchControlForm" class="needs-validation">
+    <div class="card">
+      <div class="card-body mx-2">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Address</th>
+              <th>Account Manager</th>
+              <th style="text-align: right;">Current Balance</th>
+              <th>Trade License</th>
+              <th>Civil Aviation Certificate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{"("+agent_info.code +") "+ agent_info.name }}</td>
+              <td>{{ agent_info.address }}</td>
+              <td>{{ agent_info.accountManagerName }}</td>
+              <td style="text-align: right;">{{ agent_info.currentBalance == 0 ? 0.0 : agent_info.currentBalance |
+                number:'1.2-2' }}</td>
+              <!-- <td>
+                      <a *ngIf="agent_info.tradeLicense!==null && agent_info.tradeLicense!==''" href='{{baseApiURL+"agentInfo/GetTradeLicense/"+agent_info.tradeLicense}}'>Trade License</a>
+                    </td> -->
+              <td *ngIf="agent_info.isLicenseS3==true">
+                <a *ngIf="agent_info.tradeLicense!==null && agent_info.tradeLicense!==''"
+                  href='{{clientInfo?.s3URL}}{{agent_info.tradeLicense}}'>Trade License</a>
+              </td>
+              <td *ngIf="agent_info.isLicenseS3==false">
+                <a *ngIf="agent_info.tradeLicense!==null && agent_info.tradeLicense!==''"
+                  href='{{localURL}}{{agent_info.tradeLicense}}'>Trade License</a>
+              </td>
+
+              <!-- <td>
+                <a *ngIf="agent_info.aviationLicense!==null && agent_info.aviationLicense!==''"
+                  href='{{baseApiURL+"agentInfo/GetAviationLicense/"+agent_info.aviationLicense}}'>Civil Aviation License</a>
+              </td> -->
+
+              <td *ngIf="agent_info.isAVLisenseS3==true">
+                <a *ngIf="agent_info.aviationLicense!==null && agent_info.aviationLicense!==''"
+                  href='{{clientInfo?.s3URL}}{{agent_info.aviationLicense}}'>Ministry of Civil Aviation and Tourism Certificate (MOCAT)</a>
+              </td>
+              <td *ngIf="agent_info.isAVLisenseS3==false">
+                <a *ngIf="agent_info.aviationLicense!==null && agent_info.aviationLicense!==''"
+                  href='{{localURL}}{{agent_info.aviationLicense}}'>Ministry of Civil Aviation and Tourism Certificate (MOCAT)</a>
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body d-flex justify-content-between">
+        <div class="form-group col-md-4">
+          <label for="formDate">Form date</label>
+          <input type="date" class="form-control" formControlName="fromDate">
+        </div>
+        <div class="form-group col-md-4">
+          <label for="toDate">To date</label>
+          <input type="date" class="form-control" formControlName="toDate">
+        </div>
+        <div class="form-group col-md-4 mt-3">
+          <a href="javascript:void(0)" title="Search" class="btn btn-primary" (click)="onClickSearchButton()">Search</a>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="card d-flex justify-content-between">
+    <div class="row">
+      <div class="col-12">
+        <h5 class="mx-2">Sub-Agent (User) List</h5>
+        <div class="card">
+          <h5 class="text-center" *ngIf="subAgentList.length <= 0">
+            Currently don't have any sub agent for {{ agent_info.name}}</h5>
+          <div class="card-body">
+            <table *ngIf="subAgentList.length > 0 && pageSize && pageNo && totalSubAgentRecords"
+              class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Full Name</th>
+                  <th>B2B Role ID</th>
+                  <th>Mobile</th>
+                  <th>Email</th>
+                  <th>Created Date</th>
+                  <th class="text-left" style="width: 20%;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let item of subAgentList | paginate: {id:'subAgentList', itemsPerPage: pageSizeSubAgent, currentPage: pageNoSubAgent, totalItems: totalSubAgentRecords } ; let i = index">
+                  <td>{{(pageSizeSubAgent * (pageNoSubAgent - 1)) + (i+1)}}</td>
+                  <td>{{item.fullName}}</td>
+                  <td *ngIf="item.b2BRoleID == 1">Search</td>
+                  <td *ngIf="item.b2BRoleID == 2">Booking</td>
+                  <td *ngIf="item.b2BRoleID == 3">Ticketing</td>
+                  <td *ngIf="item.b2BRoleID == null"></td>
+                  <td>{{item.mobile}}</td>
+                  <td>{{item.email}}</td>
+                  <td>{{item.createdDate | date:clientInfo.dateFormat}}</td>
+                  <td>
+                    <button title='History' class="btn btn-outline-info btn-sm mb-2" href="javascript:void(0)"
+                      (click)="viewSubAgentHistory(item)">H</button>
+                      <button title="Sub-Agent Permission Log History"
+                      class="btn btn-outline-info btn-sm mb-2 ml-1"
+                      (click)="openSubAgentPermissionLogs(item)">PH
+              </button></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="subAgentList" *ngIf="subAgentList.length>0"
+                (pageChange)="pageChangeEventSubAgents(agentId, true, $event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="subAgent" class="col-12">
+        <h5 class="mx-2">Sub Agent Status History</h5>
+        <div class="card">
+          <h5 class="text-center" *ngIf="logHistory.length <= 0">
+            Currently don't have any sub agent log history for {{ agent_info.name}}</h5>
+          <div class="card-body">
+            <table *ngIf="logHistory.length > 0" class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Agent Id</th>
+                  <th>User Id</th>
+                  <th>Balance Limit</th>
+                  <th>Name</th>
+                  <th>Mobile No</th>
+                  <th>B2B Role Id</th>
+                  <th>Created By</th>
+                  <th>Created Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of logHistory; let i = index">
+                  <td>{{i+1}}</td>
+                  <td>{{item.agentId}}</td>
+                  <td>{{item.userId}}</td>
+                  <td>{{item.balanceLimit}}</td>
+                  <td>{{item.name}}</td>
+                  <td>{{item.mobileNo}}</td>
+                  <td>{{item.b2bRole}}</td>
+                  <td>{{item.createdBy}}</td>
+                  <td>{{item.createdDate}}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="pull-right">
+              <pagination-controls *ngIf="agentMarkupList.length>0" (pageChange)="pageChangeEventMarkup($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!subAgent" class="col-12">
+        <h5 class="mx-2">Agent Status History</h5>
+        <div class="card">
+          <h5 class="text-center" *ngIf="logHistory.length <= 0">
+            Currently don't have any admin log history for {{ agent_info.name}}</h5>
+          <div class="card-body">
+            <table *ngIf="logHistory.length > 0" class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Update By</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                  <th>Date & Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of logHistory; let i = index">
+                  <td>{{i+1}}</td>
+                  <td>{{item.statusBy}}</td>
+                  <td>{{item.email}}</td>
+                  <td>{{item.status == 1? 'Active': item.status == 2 ? 'Inactive': item.status == 3 ? 'Approved' :
+                    item.status == 4 ?'Rejected':item.status == 5 ?'Update':'Delete'}}</td>
+                  <td>{{item.statusDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="pull-right">
+              <pagination-controls *ngIf="agentMarkupList.length>0" (pageChange)="pageChangeEventMarkup($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!isShowingSubAgentData" class="col-12">
+        <h5 class="mx-2">Supplier information</h5>
+        <div class="card-body">
+          <div class="card tab2-card">
+            <h5 class="text-center" *ngIf="apiuser_list.length <= 0">
+              This agent has not been associated with any supplier</h5>
+            <table *ngIf="apiuser_list.length > 0" class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Associate Agent</th>
+                  <th>Supplier Name</th>
+                  <th>Status</th>
+                  <th>Created By</th>
+                  <th>Full Name</th>
+                  <th>Associted date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let user of apiuser_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecordsSup };let i=index">
+                  <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                  <td>({{user.agentCode }}) {{ user.agentName }}</td>
+                  <td>{{ user.apiName }}</td>
+                  <td>{{ user.isActive == true ? "Active" : "Inactive"}}</td>
+                  <td>{{user.createdBy}}</td>
+                  <td>{{user.fullName}}</td>
+                  <td>{{user.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                  <!-- <td>
+                              <a href="javascript:void(0)" title="Deactivate" *ngIf="user.isActive" (click)="customEvent('statusEvent',user)"><i class="fa fa-lock"></i></a>
+                              <a href="javascript:void(0)" title="Activate" *ngIf="!user.isActive" (click)="customEvent('statusEvent',user)"><i class="fa fa-check-square-o"></i></a>
+                              <a class="mx-2" href="javascript:void(0)" title="Airline Block" title="Airline block" (click)="AirlineBlock(user)"><i class="fa fa-ban"></i></a>
+                          </td> -->
+                </tr>
+              </tbody>
+            </table>
+            <div class="pull-right">
+              <pagination-controls *ngIf="apiuser_list.length>0" (pageChange)="pageChangeEventSup($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!isShowingSubAgentData" class="col-12">
+        <h5 class="mx-2">Markup details</h5>
+        <div class="card">
+          <h5 class="text-center" *ngIf="agentMarkupList.length <= 0">This agent has not been associated any markup
+          </h5>
+          <div class="card-body">
+            <table *ngIf="agentMarkupList.length > 0" class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Api Type</th>
+                  <th>Api</th>
+                  <th>Markup Type</th>
+                  <th>Markup Value</th>
+                  <th>Discount Type</th>
+                  <th>Discount</th>
+                  <th>Created By</th>
+                  <th>Full Name</th>
+                  <th>Created Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of agentMarkupList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecordsMarkup };let i=index">
+                  <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.apiTypeName }}</td>
+                  <td>{{ data.apiName }}</td>
+                  <td>{{ data.markupTypeName }}</td>
+                  <td>{{ data.markupValue }}</td>
+                  <td>{{ data.commissionTypeName }}</td>
+                  <td>{{ data.commissionValue }}</td>
+                  <td>{{ data.email }}</td>
+                  <td>{{ data.fullName }}</td>
+                  <td>{{ data.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                  <!-- <td>
+                            <a href="javascript:void(0)" (click)="customEvent('editEvent',data)"><i class="fa fa-pencil-square-o"></i></a>
+                            <a href="javascript:void(0)" (click)="customEvent('deleteEvent',data)"><i class="fa fa-trash-o"></i></a>
+                        </td>  -->
+                </tr>
+              </tbody>
+            </table>
+            <div class="pull-right">
+              <pagination-controls *ngIf="agentMarkupList.length>0" (pageChange)="pageChangeEventMarkup($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+  <!-- <div class="row">
+    <div class="col-sm-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Login count</h5>
+          <p class="card-text"><b>{{searchCount.loginCount}}</b></p>
+          <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('Login')">more</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Search count</h5>
+          <p class="card-text"><b>{{searchCount.searchCount}}</b></p>
+          <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('SearchLog')">more</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Booking count</h5>
+          <p class="card-text"><b>{{searchCount.bookingCount}}</b></p>
+          <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('Booking')">more</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Ticket count</h5>
+          <p class="card-text"><b>{{searchCount.ticketCount}}</b></p>
+          <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('Ticket')">more</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Sales</h5>
+          <p class="card-text"><b>{{searchCount.salesAmount}}</b></p>
+          <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('Sales')">more</a>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="!isShowingSubAgentData" class="col-sm-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Topup</h5>
+          <p class="card-text"><b>{{searchCount.topupAmount}}</b></p>
+          <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('Topup')">more</a>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="isShowingSubAgentData" class="col-sm-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Void Ticket</h5>
+          <p class="card-text"><b>{{searchCount.voidTicketCount}}</b></p>
+          <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('Topup')">more</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Cancelled Ticket</h5>
+          <p class="card-text"><b>{{searchCount.cancelledTicketCount}}</b></p>
+          <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('CancelledTicket')">more</a>
+        </div>
+      </div>
+    </div> -->
+    <!-- <div class="col-sm-3">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">Void Ticket</h5>
+                <p class="card-text"><b>{{searchCount.voidTicketCount}}</b></p>
+                <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('VoidTicket')">more</a>
+              </div>
+            </div>
+          </div> command before -->
+    <!-- <div class="col-sm-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Refunded Ticket</h5>
+          <p class="card-text"><b>{{searchCount.refundedTicketCount}}</b></p>
+          <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('RefundedTicket')">more</a>
+        </div>
+      </div>
+    </div>
+  </div> -->
+</div>
+<!-- Container-fluid Ends-->

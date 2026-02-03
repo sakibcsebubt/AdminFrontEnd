@@ -1,0 +1,127 @@
+<div [ngClass]="passengerInfo.length <= 1? 'bg-red':''">
+  <div class="modal-header">
+    <h4 class="modal-title">Split PNR |
+      Booking Id <span style="color:gray">{{ticketInfo.uniqueTransID}}</span> |
+      PNR <span style="color:gray">{{ticketInfo.pnr}}</span> |
+      Agent <span style="color:gray">{{ticketInfo.agentName}} ({{ticketInfo.agentCode}})</span>
+    </h4>
+  </div>
+
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <table class="table" style="font-size: 14px; margin-top: 10px">
+        <tbody>
+        <tr class="text-center">
+          <th colspan="6">
+            Ticket Information
+            <span style="color:darkred;" *ngIf="passengerInfo.length > 1">
+            [Note: Select ticket to split PNR. Selected tickets will get new PNR & Booking Id]
+          </span>
+            <span style="color:darkred;" *ngIf="passengerInfo.length <= 1">
+            [Note: Single Ticket Is Not Eligible For Split]
+          </span>
+          </th>
+        </tr>
+        <tr class="text-center">
+          <th *ngIf="passengerInfo.length > 1"></th>
+          <th style="text-align: left">Name</th>
+          <th>Type</th>
+          <th>E-Ticket Number</th>
+          <th>Booking ID</th>
+          <th>Ticket Issue Date</th>
+        </tr>
+        <ng-container *ngFor="let data of passengerInfo; let i = index">
+          <tr>
+            <td style="width:30px; cursor: pointer; text-align: center" (click)="SelectTicket(data.ticketId)"
+                *ngIf="passengerInfo.length > 1">
+              <i class="fa" [ngClass]="TicketSelected(data.ticketId)?'fa-check-square-o':'fa-square-o'"></i>
+            </td>
+            <td> {{(data?.title + ' ' + data?.first + ' ' + data?.last).toUpperCase()}}</td>
+            <td class="text-center">{{getPassengerType(data?.passengerType)}}</td>
+            <td class="text-center">{{data?.ticketNumbers}}</td>
+            <ng-container *ngIf="i===0">
+              <td class="text-center" style="vertical-align: middle" [attr.rowspan]="passengerInfo.length">
+                {{data?.uniqueTransID}}
+              </td>
+              <td class="text-center" style="vertical-align: middle"
+                  [attr.rowspan]="passengerInfo.length">{{ticketInfo?.issueDate | date: 'EEE, dd MMM,YY'}}
+              </td>
+            </ng-container>
+          </tr>
+        </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="row" style="margin-left: .2rem; margin-right: .2rem" *ngIf="passengerInfo.length > 1">
+      <div class="col-md-4 form-group">
+        <div class="row">
+          <div class="col-12">
+            <label class="pull-left">New Supplier PNR</label>
+            <span class="pull-right">
+            <span [ngStyle]="{color: newSupplierPnr.length<6?'red':newSupplierPnr.length>5?'green':'green'}"
+                  *ngIf="!invalidSupplierPNR || newSupplierPnr.length<6">
+              PNR length: {{newSupplierPnr?.length}}
+            </span>
+            <span *ngIf="invalidSupplierPNR && newSupplierPnr.length>5" style="color: red">{{newSupplierPnr}} Already Exists</span>
+          </span>
+          </div>
+          <div class="col-12">
+            <input
+              [ngStyle]="{background: invalidSupplierPNR && newSupplierPnr.length>5? 'rgb(255,200,200)': 'unset'}"
+              type="text"
+              class="form-control" [(ngModel)]="newSupplierPnr" (keyup)="IfPnrAlreadyExists(2)"
+              placeholder="PNR length should be 6 or more">
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 form-group">
+        <div class="row">
+          <div class="col-12">
+            <label class="pull-left">New Airline PNR</label>
+            <span class="pull-right">
+            <span [ngStyle]="{color: newAirlinePnr.length<6?'red':newAirlinePnr.length===6?'green':'green'}"
+                  *ngIf="!invalidAirlinePNR || newAirlinePnr.length<6">
+              PNR length: {{newAirlinePnr?.length}}
+            </span>
+            <span *ngIf="invalidAirlinePNR && newAirlinePnr.length>5" style="color: red">{{newAirlinePnr}}
+              Already Exists</span>
+          </span>
+          </div>
+          <div class="col-12">
+            <input [ngStyle]="{background: invalidAirlinePNR && newAirlinePnr.length>5? 'rgb(255,200,200)': 'unset'}"
+                   type="text"
+                   class="form-control" [(ngModel)]="newAirlinePnr" (keyup)="IfPnrAlreadyExists(1)"
+                   placeholder="PNR length should be 6 or more">
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="row">
+          <div class="col-12">
+            <label class="pull-left">Admin PIN</label>
+            <span style="color: red" class="pull-right" *ngIf="adminPinWarning">
+            Please Insert Admin PIN
+          </span>
+          </div>
+          <div class="col-12">
+            <input type="password" class="form-control" [(ngModel)]="adminPin"
+                   (keyup)="adminPinWarning=adminPin.length<=0"
+                   placeholder="Admin PIN">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-danger" (click)="decline()">
+      {{ btnCancelText }}
+    </button>
+    <button type="button" class="btn btn-success" (click)="submit()" *ngIf="passengerInfo.length > 1">
+      {{ btnOkText }}
+    </button>
+  </div>
+</div>

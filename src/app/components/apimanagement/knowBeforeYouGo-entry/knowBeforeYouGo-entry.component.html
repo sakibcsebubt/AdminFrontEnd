@@ -1,0 +1,201 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-header">
+          <h5> {{isEdit === false ? "Add" : makeCopy === false ? "Edit" : "Make A New Copy Of"}} Know Before You Go</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="knowbeforeyougoFrom" class="needs-validation user-add">
+            <h5>Required Configuration</h5>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Rule Name</label>
+                    <input type="text" class="form-control col-xl-8 col-md-8" formControlName="ruleName"
+                      placeholder="Rule Name">
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Supplier</label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="apiId" placeholder="Select Supplier"
+                      (change)="getSeconderyApiList($event, true)">
+                      <ng-option *ngFor="let a of apiList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Secondary Supplier</label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="seconderyApiId"
+                      placeholder="Select Secondary Supplier" [readonly]="seconderyApiList?.length<=0">
+                      <ng-option *ngFor="let a of seconderyApiList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+
+                  <div class="form-group row" style="margin-bottom: 0px;">
+                    <label class="col-xl-3 col-md-3"></label>
+                    <div class="col-xl-8 col-md-8">
+                      <input type="radio" formControlName="isExcludeOCountry" [value]="false">
+                      Include &nbsp;
+                      <input type="radio" formControlName="isExcludeOCountry" [value]="true"> Exclude
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Origin Country</label>
+                    <ng-select class="col-xl-8 col-md-8" multiple="true" (change)="loadOriginAirports()"
+                      formControlName="originCountryIds" placeholder="All Origin Country">
+                      <ng-option *ngFor="let a of countryList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-md-3">Origin Airport</label>
+                    <ng-select class="col-md-8" multiple="true" formControlName="originAirportCodes"
+                      placeholder="Select Origin Airport">
+                      <ng-option *ngFor="let a of originAirportList" [value]="a.code">{{a.name}}
+                      </ng-option>
+                    </ng-select>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Valid From (Booking)</label>
+                    <div class="input-group input-grp-p col-xl-8 col-md-8">
+                      <input class="datepicker-here form-control digits" formControlName="validFrom"
+                        (click)="f.toggle()" placeholder="yyyy-mm-dd" ngbDatepicker #f="ngbDatepicker">
+                      <div class="input-group-append">
+                        <button class="btn calendar" (click)="f.toggle()" type="button"><i
+                            class="fa fa-calendar"></i></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Cabin Class</label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="cabinClass" placeholder=" Select Cabin Class">
+                      <ng-option *ngFor="let a of cabinclassList" [value]="a.id">{{a.name}}
+                      </ng-option>
+                    </ng-select>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Zone</label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="zoneIds" multiple="true"
+                      placeholder="Select Zone">
+                      <ng-option *ngFor="let a of zoneList" [value]="a.id">{{a.name}}
+                      </ng-option>
+                    </ng-select>
+
+                  </div>
+
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="container">
+                  <!-- <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Channel <span>*</span></label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="roleName" placeholder="Select Channel">
+                      <ng-option *ngFor="let a of role_List" [value]="a.name">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div> -->
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Airlines</label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="airlineIds" multiple="true"
+                      placeholder="Select Airlines">
+                      <ng-option *ngFor="let a of airlineList" [value]="a.code">{{a.name}}
+                      </ng-option>
+                    </ng-select>
+
+                  </div>
+                  <div class="form-group row" style="margin-bottom: 0px;">
+                    <label class="col-xl-3 col-md-3"></label>
+                    <div class="col-xl-8 col-md-8">
+                      <input type="radio" formControlName="isExcludeDCountry" [value]="false">
+                      Include &nbsp;
+                      <input type="radio" formControlName="isExcludeDCountry" [value]="true"> Exclude
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Destination Country</label>
+                    <ng-select class="col-xl-8 col-md-8" multiple="true" (change)="loadDestinationAirports()"
+                      formControlName="destinationCountryIds" placeholder="All Destination Country">
+                      <ng-option *ngFor="let a of countryList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-md-3">Destination Airport</label>
+                    <ng-select class="col-md-8" multiple="true" formControlName="destinationAirportCodes"
+                      placeholder="Select Destination Airport">
+                      <ng-option *ngFor="let a of destinationAirportList" [value]="a.code">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Valid To (Booking)</label>
+                    <div class="input-group input-grp-p col-xl-8 col-md-8">
+                      <input class="datepicker-here form-control digits" formControlName="validTo" (click)="t.toggle()"
+                        placeholder="yyyy-mm-dd" ngbDatepicker #t="ngbDatepicker">
+                      <div class="input-group-append">
+                        <button class="btn calendar" (click)="t.toggle()" type="button"><i
+                            class="fa fa-calendar"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">RBD</label>
+                    <input type="text" class="form-control col-xl-8 col-md-8" formControlName="rbDs" placeholder="RBD">
+
+                  </div>
+                  <div class="form-group row" style="margin-bottom: 25px;">
+                    <label class="col-xl-3 col-md-3">Is Active?</label>
+                    <input type="radio" formControlName="isActive" [value]="true"> Active
+                    &nbsp;<input type="radio" formControlName="isActive" [value]="false"> Inactive
+                  </div>
+                </div>
+              </div>
+            </div>
+            <hr />
+
+            <!-- <h5>Set For Specific Agent</h5>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="form-group row">
+                    <label class="col-md-3">Agent</label>
+                    <ng-select class="col-xl-8 col-md-8" formControlName="agentId" placeholder="Select Agent">
+                      <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <hr /> -->
+
+            <h5>Message<span >*</span></h5>
+            <div class="row">
+              <div class="col-md-12">
+                <div class="container">
+                  <div class="form-group row">
+                    
+                        <angular-editor class="col-xl-12 col-md-12" aria-placeholder="Body" formControlName="body" [config]="config" style="padding: 0px;"></angular-editor>
+
+                </div>
+                </div>
+              </div>
+            </div>
+            <hr />
+          </form>
+        </div>
+
+        <div class="card-footer">
+          <div class="pull-right">
+            <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+            <button type="button" (click)="onSubmit()" class="btn btn-primary">Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

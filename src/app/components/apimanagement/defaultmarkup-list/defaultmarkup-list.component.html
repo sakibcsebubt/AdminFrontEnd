@@ -1,0 +1,129 @@
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5>Default Markup List</h5>
+        <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                (click)="searchCollapse()">
+          <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+             [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+        </button>
+      </div>
+      <div class="card tab2-card" id="collapseExample" [ngbCollapse]="isCollapsed">
+        <div class="card-body tab2-card">
+          <form [formGroup]="defaultMarkupSearchForm" class="needs-validation user-add">
+            <div class="row">
+              <div class="col-2">
+                <label class="form-label"> Channel <span>*</span></label>
+                <ng-select class="form-select" formControlName="roleName" placeholder="Channel">
+                  <ng-option *ngFor="let a of role_List" [value]="a.name">{{a.name}}
+                  </ng-option>
+                </ng-select>
+              </div>
+              <div class="col-2">
+                <label class="form-label"> Supplier Name</label>
+                <input type="text" class="form-control" formControlName="apiName"
+                       placeholder="Supplier Name">
+              </div>
+              <div class="col-2">
+                <label class="form-label"> Supplier Type</label>
+                <input type="text" class="form-control" formControlName="apiType"
+                       placeholder="Supplier Type">
+              </div>
+              <div class="col-2">
+                <label class="form-label"> Markup Type</label>
+                <input type="text" class="form-control" formControlName="markupType"
+                       placeholder="Markup Type">
+              </div>
+              <div class="col-2">
+                <label class="form-label"> Discount Type</label>
+                <input type="text" class="form-control" formControlName="discountType"
+                       placeholder="Discount Type">
+              </div>
+              <div class="col-12" style="padding-top: 1rem">
+                <div class="pull-left">
+                  <button type="button" (click)="clearForm()"
+                          class="btn btn-warning">Clear
+                  </button>&nbsp;
+                  <button type="button" (click)="defaultmarkupList()"
+                          class="btn btn-primary">Search
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <div class="btn-popup pull-right" style="margin-bottom: 0px;">
+        <a *ngIf=" _commonService.CheckPermission(_commonService.Create,actionPermission_list)"
+           class="btn btn-secondary" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="overflow-x: auto; max-height: 44vh;overflow-y: auto; margin: 1px" id="auto-height">
+        <table class="table table-cart table-bordered" style="min-width: 1500px; width: 100%;">
+          <thead class="headingFixedTop">
+          <tr>
+            <th>SL</th>
+            <th>Channel</th>
+            <th>Supplier Type</th>
+            <th>Supplier Name</th>
+            <th>Secondary Supplier</th>
+            <th>Markup Type</th>
+            <th>Markup Value</th>
+            <th>Discount Type</th>
+            <th>Discount Value</th>
+            <th>Created by</th>
+            <th>Name</th>
+            <th>Created date</th>
+            <th>Action</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr
+            *ngFor="let data of defaultmarkup_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+            <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+            <td>{{ data.roleName }}</td>
+            <td>{{ data.apiTypeName }}</td>
+            <td>{{ data.apiName }}</td>
+            <td>{{ data.seconderyApiName }}</td>
+            <td>{{ data.markupTypeName }}</td>
+            <td>{{ data.markupValue }}</td>
+            <td>{{ data.commissionTypeName }}</td>
+            <td>{{ data.commissionValue }}</td>
+            <td>{{data.email}}</td>
+            <td>{{data.createdByName}}</td>
+            <td>{{data.createdDate | date:'dd-MM-yyyy HH:mm:ss'}}</td>
+            <td>
+              <a *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+                 href="javascript:void(0)" (click)="customEvent('editEvent',data)"><i
+                class="fa fa-pencil-square-o"></i></a>
+              <a *ngIf=" _commonService.CheckPermission(_commonService.Delete,actionPermission_list)"
+                 href="javascript:void(0)" (click)="customEvent('deleteEvent',data)"><i
+                class="fa fa-trash-o"></i></a>
+              <button *ngIf="data.modifiedBy != null" class="btn btn-outline-info btn-sm mb-2"
+                      href="javascript:void(0)" (click)="customEvent('logEvent',data)">H
+              </button>
+            </td>
+          </tr>
+          </tbody>
+          <tfoot class="totalFixedSH">
+          <tr *ngIf="!defaultmarkup_list || defaultmarkup_list.length === 0">
+            <td colspan="24" class="text-danger text-center">No Content Found!!!</td>
+          </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class=" text-center">
+        <pagination-controls *ngIf="defaultmarkup_list.length>0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>

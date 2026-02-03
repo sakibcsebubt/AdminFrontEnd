@@ -1,0 +1,156 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5> {{isEdit===false?"Add":"Edit"}} API user Info</h5>
+                </div>
+                <div class="card-body tab2-card">
+
+                   
+                    <form [formGroup]="agentInfoForm" class="needs-validation user-add" enctype='multipart/form-data'>
+                        <div class="row">
+                            
+                            <div class="col-md-6">
+                                <div class="container">
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> Name<span>*</span></label>
+                                    <input class="form-control col-xl-8 col-md-8" placeholder="API user Name"
+                                        formControlName="name" type="text" maxlength="150">
+
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> API user Mobile<span>*</span></label>
+                                    <input class="form-control col-xl-8 col-md-8" placeholder="API user Mobile"
+                                        formControlName="mobileNo" type="text" maxlength="11">
+
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> API user Email<span>*</span></label>
+                                    <input class="form-control col-xl-8 col-md-8" placeholder="API user Email"
+                                        formControlName="email" type="text" maxlength="50">
+
+                                </div>
+                               
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> Country<span>*</span></label>
+                                    <ng-select class="col-xl-8 col-md-8" placeholder="Country" (change)="loadDropdowns();" formControlName="countryId">
+                                        <ng-option *ngFor="let a of countryList" [value]="a.id">{{a.name}}
+                                        </ng-option>
+                                    </ng-select>
+
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> API user Address<span>*</span></label>
+                                    <input maxlength="45" class="form-control col-xl-8 col-md-8"
+                                        placeholder="API user Address" formControlName="address" type="text"
+                                        maxlength="45">
+
+                                </div>
+                               
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> Account Manager<span>*</span></label>
+                                    <ng-select class="col-xl-8 col-md-8" placeholder="Account Manager"
+                                        formControlName="accountManagerId">
+                                        <ng-option *ngFor="let a of accountmanagerList" [value]="a.id">{{a.name}}
+                                        </ng-option>
+                                    </ng-select>
+
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> Currency<span>*</span></label>
+                                    <ng-select class="col-xl-8 col-md-8" formControlName="currencyId" placeholder="Currency" >
+                                        <ng-option *ngFor="let a of currencyList" [value]="a.id">{{a.name}}</ng-option>
+                                    </ng-select>
+
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> Password</label>
+                                    <input #password class="form-control col-xl-8 col-md-8" placeholder="Password"  formControlName="password" type="password" maxlength="12">
+                                    <span  (click)="password.type=password.type=='password'?'text':'password'" style="font-size: 24px;"><i class="fa fa-eye"></i></span>
+                                </div>
+                                <!-- <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3">Trade License</label>
+                                    <input class="form-control form-control-lg col-xl-3 col-md-3" (change)="onTradeLicenseSelected($event)" type="file" />
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3">Civil Aviation Certificate</label>
+                                    <input class="form-control form-control-lg col-xl-3 col-md-3" (change)="onAviationLicenseSelected($event)" type="file" />
+                                </div> -->
+                            </div>
+                        </div>
+                            <div class="col-md-6">
+                                <div class="container">
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> Category<span>*</span></label>
+                                    <ng-select class="col-xl-8 col-md-8" placeholder="Category" [multiple]="true"
+                                        formControlName="categoryIds">
+                                        <ng-option *ngFor="let a of categoryList" [value]="a.id">{{a.name}}</ng-option>
+                                    </ng-select>
+
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> Postal Code</label>
+                                    <input class="form-control col-xl-8 col-md-8" placeholder="Postal Code"
+                                        formControlName="postalCode" type="text" maxlength="5">
+
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3">Alternative Email</label>
+                                    <input class="form-control col-xl-8 col-md-8" placeholder="Alternative Email"
+                                        formControlName="alternativeEmail" type="text" maxlength="50">
+
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> Zone</label>
+                                    <ng-select class="col-xl-8 col-md-8" placeholder="Zone" formControlName="zoneId">
+                                        <ng-option *ngFor="let a of zoneList" [value]="a.id">{{a.name}}
+                                        </ng-option>
+                                    </ng-select>
+
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> City<span>*</span></label>
+                                    <ng-select class="col-xl-8 col-md-8" placeholder="City" formControlName="cityId">
+                                        <ng-option *ngFor="let a of cityList" [value]="a.id">{{a.name}}
+                                        </ng-option>
+                                    </ng-select>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> Bank Details<span>*</span></label>
+                                    <textarea class="form-control col-xl-8 col-md-8" placeholder="Bank Details"
+                                        formControlName="bankDetails" type="text" rows="3" maxlength="50"></textarea>
+
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3"> Confirm Password</label>
+                                    <input #confirmpassword class="form-control col-xl-8 col-md-8" placeholder="Confirm Password"  formControlName="confirmpassword" type="password" maxlength="12">
+                                    <span  (click)="confirmpassword.type=confirmpassword.type=='password'?'text':'password'" style="font-size: 24px;"><i class="fa fa-eye"></i></span>
+                                      
+                                </div>
+                                <!-- <div class="form-group row">
+                                    <label class="col-xl-3 col-md-3">Agent Logo</label>
+                                     <img id="blah" [src]="imageSrc || '/assets/images/default-logo.jpg'" alt="your image" style="width: 60px;" />
+                                    <input class="form-control form-control-lg col-xl-3 col-md-3" (change)="onLogoSelected($event)" type="file" />
+                                </div> -->
+                               
+                            </div>
+                            </div>
+                        </div>
+
+                    </form>
+
+
+
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                        <button type="submit" (click)="onSubmit()" [disabled]="agentInfoForm.invalid"  class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends [disabled]="!AgentInfoForm.valid" -->
+

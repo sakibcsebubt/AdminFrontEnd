@@ -1,0 +1,18 @@
+Release Date 22-12-2024
+Version: 1.23.0
+
+New Requirement Implementation:
+	1. Auto Void
+	2. Reprice Before Ticketing
+	3. Api Support (OTA Back-end) For Agent Code, Name, Sub Agent Ticket Creation On New CRM Module Added
+	4. Additional Informative Message On Search (e.g., 'Visa Required On Transit')
+	5. Upcoming Booking Cancel Schedule
+
+Bug Fix:
+	1. Agent Balance On Old Refund Interface is Now Visible.
+
+Improvements:
+	1. Log For Auto Refund Auto/Manual Reason.
+	2. New Design On Auto Refund Request, Quotation & History Pages.
+	3. Improved Log For Dynamic Markup Commission.
+	4. Refresh Token For API User

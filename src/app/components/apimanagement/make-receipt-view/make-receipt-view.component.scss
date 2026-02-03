@@ -1,0 +1,29 @@
+.ng-select {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+a:not(.disabled) {
+    cursor: pointer;
+
+    i {
+        color: palevioletred;
+    }
+}
+
+a.disabled {
+    cursor: not-allowed;
+    color: gray;
+    border: gray;
+
+    i {
+        color: gray;
+    }
+}
+
+th,
+tr,
+td {
+    text-align: center;
+    vertical-align: middle !important;
+}

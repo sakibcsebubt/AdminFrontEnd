@@ -1,0 +1,378 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <h5>Employee list</h5>
+    </div>
+    <div class="card-body">
+      <div class="btn-popup pull-right">
+        <a *ngIf=" commonService.CheckPermission( commonService.Create,actionPermission_list)" class="btn btn-secondary"
+          (click)="createEvent()">
+          <i class="fa fa-plus"></i>
+        </a>
+      </div>
+      <form [formGroup]="searchForm" id="search">
+        <div class="row">
+          <div class="form-group col-md-3" style="padding-left: 0">
+            <label>Role</label>
+            <ng-select class="col-xl-10 col-md-10 col-sm-10 " formControlName="roleId"
+              placeholder="{{'Employee'}} Role">
+              <ng-option *ngFor="let a of roleList" [value]="a.id">{{a.name}}
+              </ng-option>
+            </ng-select>
+          </div>
+          <div class="form-group col-md-3" style="padding-left:0 !important ;">
+            <label>Email</label>
+            <input type="text" class="form-control col-xl-10 col-md-10 col-sm-10" formControlName="email"
+              placeholder="Search by Email">
+            <div *ngIf="searchForm.controls.email.invalid && 
+            (searchForm.controls.email.dirty || searchForm.controls.email.touched)" class="text-danger">
+              Please enter a valid email address.
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="float-left">
+            <div class="col-md-12">
+              <button type="button" (click)="clearForm()" class="btn btn-warning">
+                Clear</button>&nbsp;
+              <button type="button" (click)="userList()" class="btn btn-primary" [disabled]="!searchForm.valid">
+                Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div class="container-fluid" style="padding-left: 0 !important;">
+        <div style="margin: 1px">
+          <div class="card" id="auto-height" style="overflow: auto;">
+            <div class="card-body" style="overflow: auto; padding-left: 0 !important;">
+              <div
+                *ngFor="let data of usersList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                <table style="width: 99.5%;" class="unit-box">
+                  <tbody>
+                    <tr>
+                      <th style="width: 50px; text-align: center; color: white"
+                        [ngStyle]="{background: data?.isActive? 'gray':'rgb(255,180,180)'}">
+                        {{((pageNo - 1) * pageSize) + i + 1}}
+                      </th>
+                      <td style="width: auto">
+                        <table style="width: 100%" [ngStyle]="{background: data?.isActive? '':'rgb(255,245,245)'}">
+                          <tr [ngStyle]="{background: data?.isActive? 'lightgray':'rgb(255,230,230)'}">
+                            <td colspan="3" style="border-bottom: 1px solid lightgray;">
+                              <div class="row">
+                                <div class="col-md-6 box-head-left">
+                                  <span style="font-size: 1.2rem;">
+                                    <b>{{data?.fullName?.toUpperCase()}}</b>
+                                  </span><br>
+                                  [{{data?.roleName}}]
+                                  <span *ngIf="data?.employeeId">
+                                    | [Id: {{data?.employeeId }}]
+                                  </span>
+                                  <span [ngStyle]="{color: data?.isActive? 'green':'red'}">
+                                    [{{data?.isActive? 'Active': 'In-Active'}}]
+                                  </span>
+                                </div>
+                                <div class="col-md-6 box-head-right">
+                                  <div>
+                                    <span>
+                                      <i class="fa fa-envelope"></i>
+                                      {{data?.email}}
+                                    </span>
+                                    <span [ngStyle]="{color:data?.emailVerified? 'green': 'red'}">
+                                      [{{data?.emailVerified? 'Verified':
+                                      'Non-Verified'}}
+                                      <i class="fa"
+                                        [ngClass]="data?.emailVerified? 'fa-check-circle': 'fa-times-circle'"></i>
+                                      ]
+                                    </span><br>
+                                    <span>
+                                      <i class="fa fa-phone"></i>
+                                      {{data?.mobile}}
+                                    </span><br>
+                                    <span *ngIf="data?.departmentName">
+                                      [{{data?.departmentName}}]
+                                    </span>
+                                    <span *ngIf="data?.designationName">
+                                      [{{data?.designationName}}]
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="width: 5px;"></td>
+                            <td style="margin: .4rem;">
+                              <div class="row mt-2 mb-2">
+                                <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                  style="text-align: left;">
+                                  <b>2FA </b><br>
+                                  <span [ngStyle]="{color: data?.is2FAActive === true? 'green': 'red'}">
+                                    <a style="text-decoration: underline;" (click)="toggle2FA(data)">
+                                      {{data?.is2FAActive === true ? 'Active' : 'In-Active' }}
+                                    </a>
+                                    <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px"
+                                      (click)="open2FAInfo(data)"></i>
+                                  </span>
+                                </div>
+                                <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                  style="text-align: left;">
+                                  <b style>OTP Method</b> <br>
+                                  {{data?.deliveryMethodToShow }}<br>
+                                </div>
+
+                                <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                  style="text-align: left;">
+                                  <b>Pass Change</b> <br>
+                                  <span [ngStyle]="{color: data?.forcePasswordChange? 'green':'red'}">
+                                    <a style="text-decoration: underline;" (click)="setForcefullyPassword(data)">
+                                      {{data?.forcePasswordChange === true ? 'Active' : 'In-Active' }}
+                                    </a>
+                                  </span>
+                                </div>
+                                <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                  style="text-align: left;">
+                                  <b>Location
+                                  </b><br>
+                                  <span [ngStyle]="{color: data?.isUserLatLongActive? 'green':'red'}">
+                                    <a style="text-decoration: underline;"
+                                      (click)="toggleLatLongRequired(data)">{{data?.isUserLatLongActive
+                                      === true ? 'Active' :
+                                      'In-Active'
+                                      }}</a>
+                                  </span>
+                                  <br>
+                                </div>
+                                <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                  style="text-align: left;">
+                                  <b *ngIf="isIpSettingVisible">
+                                    Allow White IP
+                                  </b> <br>
+                                  <span *ngIf="isIpSettingVisible"
+                                    [ngStyle]="{color: data?.onlyAllowWhiteIp? 'green':'red'}">
+                                    <a style="text-decoration: underline;"
+                                      (click)="toggleWhiteIPRequired(data)">{{data?.onlyAllowWhiteIp
+                                      === true ? 'Active' :
+                                      'In-Active'
+                                      }}</a>
+                                  </span>
+                                  <br>
+                                </div>
+
+                              </div>
+                            </td>
+                            <td style="width: 150px; text-align: center; padding-right: 5px; vertical-align: middle;">
+                              <div class="dropdown">
+                                <button class="btn btn-outline-secondary dropdown-toggle w-100 " type="button"
+                                  id="actionDropdown" data-toggle="dropdown" aria-haspopup="true"
+                                  data-boundary="viewport" aria-expanded="false">
+                                  Actions
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="actionDropdown">
+                                  <a *ngIf="commonService.CheckPermission(commonService.Update, actionPermission_list)"
+                                    class="dropdown-item" (click)="customEvent('editEvent', data)"
+                                    style="color: #e1b12c;">
+                                    <i class="fa fa-pencil-square-o"></i> Edit
+                                  </a>
+
+                                  <a *ngIf="commonService.CheckPermission(commonService.Delete, actionPermission_list)"
+                                    class="dropdown-item" (click)="customEvent('deleteEvent', data)"
+                                    style="color: #eb4d4b;">
+                                    <i class="fa fa-trash-o"></i> Delete
+                                  </a>
+
+                                  <a *ngIf="data.isActive === true && commonService.CheckPermission(commonService.Active, actionPermission_list)"
+                                    class="dropdown-item" (click)="customEvent('statusEvent', data)"
+                                    style="color: #ff3f34;">
+                                    <i class="fa fa-lock"></i> Deactivate
+                                  </a>
+
+                                  <a *ngIf="data.isActive !== true && commonService.CheckPermission(commonService.Active, actionPermission_list)"
+                                    class="dropdown-item" (click)="customEvent('statusEvent', data)"
+                                    style="color: #10ac84;">
+                                    <i class="fa fa-check-square-o"></i>
+                                    Activate
+                                  </a>
+
+                                  <a *ngIf="userRole === 'Super Admin'" title="Send Mail"
+                                    (click)="openUserEmailTemplate(contentEmailUser,data)" class="dropdown-item"
+                                    style="color: #192a56;">
+                                    <i class="fa fa-envelope"></i> Send Mail
+                                  </a>
+
+                                  <a *ngIf="userRole === 'Super Admin'" title="Change Password"
+                                    (click)="changePass(data)" class="dropdown-item" style="color: #ff7f50;">
+                                    <i class="fa fa-key"></i> Password
+                                  </a>
+
+                                  <a *ngIf="userRole === 'Super Admin'" title="OTP Delivery Method"
+                                    (click)="changeOTPDeliveryMethod(data)" class="dropdown-item"
+                                    style="color: #70a1ff;">
+                                    <i class="fa fa-paper-plane" aria-hidden="true"></i> OTP Method
+                                  </a>
+
+                                  <!-- <a title="Log History"
+                                    (click)="openUserInfoStatusLogHistory(contentUserStatusLog, data)"
+                                    class="dropdown-item" style="color: #eb4d4b;">
+                                    <i class="fa fa-paper-plane" aria-hidden="true"></i> Logs
+                                  </a> -->
+
+                                  <a *ngIf="data.is2FAActive === true || data.emailVerified === true"
+                                    (click)="open2FAHistory(data)" class="dropdown-item">
+                                    <i class="fa fa-paper-plane" aria-hidden="true"></i> 2FA
+                                  </a>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td colspan="3" style="border-top: 1px solid lightgray; text-align: right;">
+                              <span style="color:lightgray">
+                                Created By:
+                              </span>
+                              <span style="color:gray">
+                                {{data?.createdByName}}
+                              </span>
+                              <span style="color:lightgray">
+                                ON
+                              </span>
+                              <span style="color:gray">
+                                [{{data?.createdDate |
+                                date:'dd MMM, YYYY hh:mm:ss a'}}]
+                              </span>
+                              &nbsp;
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div *ngIf="usersList?.length<1"
+                style="color: darkred; width: 100%; text-align: center; font-size: 1rem;">
+                No Content
+              </div>
+            </div>
+            <div class="card-footer" style="padding: .5rem; padding-bottom: 0;">
+              <div class="text-center">
+                <pagination-controls *ngIf="usersList.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #contentEmailUser let-modal style="min-width: 70em;">
+        <div class="modal-header">
+          <h5 class="modal-title f-w-600">Mail to agent </h5>
+          <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="container bootstrap snippets bootdey">
+            <div class>
+              <form [formGroup]="SendMailUserForm">
+                <div class="form-group">
+                  <label>Mail To</label>
+                  <label class="form-control">{{sendMailTo}}</label>
+                </div>
+                <div class="form-group">
+                  <label>Subject</label>
+                  <input type="text" class="form-control" formControlName="subject" placeholder="Subject">
+                </div>
+
+                <div class="form-group">
+                  <label for="exampleFormControlTextarea1">Mail Body</label>
+                  <textarea class="form-control" formControlName="mailBody" id="exampleFormControlTextarea1" rows="10"
+                    placeholder="Mail Body"></textarea>
+                </div>
+
+                <div class="text-right">
+                  <button class="btn btn-primary" type="button" (click)="onClickMailSend()"
+                    [disabled]="SendMailUserForm.invalid">
+                    <i class="fa fa-paper-plane-o"></i> Send
+                  </button>
+                </div>
+              </form>
+
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #contentUserStatusLog let-modal style="min-width: 70em;">
+        <div class="modal-header">
+          <h5 class="modal-title f-w-600">User status log History</h5>
+          <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="container bootstrap snippets bootdey">
+            <div class="card">
+              <div class="card-body">
+                <div style="overflow-y: hidden;">
+                  <table class="table cart-table" style="width: 100%;">
+                    <thead>
+                      <tr>
+                        <th>SL</th>
+                        <th>Modified By</th>
+                        <th>Email</th>
+                        <th>Modified Date</th>
+                        <th>Role Name</th>
+                        <th>User FullName</th>
+                        <th>User Email</th>
+                        <th>User Status</th>
+                        <th>EmployeeId</th>
+                        <th>MObile</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        *ngFor="let item of LogHistory| paginate: { itemsPerPage: pageSizeLog, currentPage: pageNoLog, totalItems: totalRecords };let i=index">
+                        <td>{{i + 1}}</td>
+                        <td>{{item.fullName}}</td>
+                        <td>{{item.email}}</td>
+                        <td>{{item.modifiedDate |
+                          date:clientInfo.dateFormat}}</td>
+                        <td>{{item.roleName}}</td>
+                        <td>{{item.userFullName}}</td>
+                        <td>{{item.userEmail}}</td>
+                        <td>{{item.status == 1 ? "Active" : item.status == 0 ?
+                          "Inactive" : ''}}</td>
+                        <td>{{item.employeeId}}</td>
+                        <td>{{item.mobile}}</td>
+                        <td>{{item.department}}</td>
+                        <td>{{item.designation}}</td>
+                        <td>{{item.action == 5 ? 'Update' : item.action == 8 ?
+                          'Change Password' : item.action == 1 ? 'Active'
+                          : item.action == 2 ? 'Inactive' : ''}}</td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr *ngIf="!LogHistory || LogHistory.length === 0">
+                        <td colspan="14" class="text-danger text-center" style="font-size: 1rem; font-style: italic">
+                          No Content Found!!
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                  <div class="text-center">
+                    <pagination-controls *ngIf="LogHistory.length>0" (pageChange)="pageChangeEventLogHistory($event)">
+                    </pagination-controls>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-template>

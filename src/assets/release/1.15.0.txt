@@ -1,0 +1,38 @@
+Release Date: 01-07-2024
+
+Version: 1.15.0
+
+New Requirement Implementation:
+	1. RBD wise cabin class mapping for airlines.
+	2. Account Ledger(API): search filter added PNR, TnxNumber, Ticket Number Field.
+	3. Bcc is enabled for all email.
+	4. Trim (PNR, UniqueTransId, TicketNumber, TnxNumber) for UPDATE & INSERT Operation in Whole Project.
+	5. Manual booking import: PNR, Refundable amount validation.
+	6. B2B Customization : Added Status field for Activated or In Active(Topic Item, Category). 
+	7. Make Receipt & Cancel Ticket: Issue Fixed for Refund Amount ( Validation on Ticket owner and Refund Amount)
+	8. Partial Payment feature introduced for Admin Panel and Balance Deduction Process newly Implement. 
+	9. Manual booking (Create): Date Of Birth validation remove for Domestic flight & Added for International Flight.
+	10. Storing encrypted Device Information. 
+	11. Get User & Date wise User Activity log (Over all DB). 
+	12. Checkboxes for toggling Api-wise passenger report table and excel sheet column visibility.
+	13. Menu search bar for admin panel and auto expansion of menu sidebar on page refresh. 
+	14. Supplier Management Log Implementation.
+	15. File Upload option for NID civil aviation certificate, Trade License & Logo with previous file history
+	16. Passing Error Message If occurred any exception when deducting agent balance.   
+	17. The ability to add Group Fare flights, modify and view group fare passengers.
+	18. Mechanism for viewing release notes of all versions. 
+	19. Unauthorized dashboard access Prevention for Admin Portal.
+	20. Agent can be negative from Admin Panel.
+	21. Drag & Drop & Paste Image in support List.
+	22. Airline Block Re-Work.
+	23. Balance Management: Must be use valid reference for Make Invoice.
+	24. Online Deposit reference will added as a referance Admin.
+
+Bug Fix:
+	1. Various Bug Fix. 
+	2. Sales Report B2B mismatch calculation fix (AIT).
+	3. Flight Date Only showing in Issue Reissue Report List.
+	4. Individual Gross Fare show in B2B Sales Report when multiple pax available.
+
+Improvement: 
+	1. All agent info related excel Updated.  

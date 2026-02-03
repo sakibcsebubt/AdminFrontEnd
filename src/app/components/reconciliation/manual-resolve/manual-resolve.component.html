@@ -1,0 +1,76 @@
+<div class="modal-header">
+    <h5 class="modal-title f-w-600">Manual Resolve Ticket |
+        <!-- <span style="color:teal">[PNR: {{data.pnr}}]</span> -->
+        <span style="color:teal">[Booking Id: {{data.uniqueTransId}}]</span>
+    </h5>
+    <div>        
+        <button type="button" class="close" aria-label="Close" (click)="dismiss()">
+            <span aria-hidden="true">&times;</span>
+        </button>
+        <button class="btn btn-outline-primary float-right" title="Manual Resolve History" (click)="getManualResolveHistory()">H</button>
+    </div>    
+</div>
+<div class="modal-body">    
+    <div class="container bootstrap snippets bootdey">
+        <div>
+            <form [formGroup]="updateTicketInfoForm">
+                <!-- <div class="form-group">
+                    <label><strong>Reissue Status </strong><span style="color: red">*</span></label>
+                    <ng-select formControlName="reissueNo" placeholder="select..." (change)="reissueOnChange($event)">
+                        <ng-option *ngFor="let a of reissueHistoryDropdown"
+                            [value]="a.reissueNo">{{a.title}}</ng-option>
+                    </ng-select>
+                </div> -->
+                <div class="form-group">
+                    <label><strong>PNR</strong><span style="color: red">*</span></label>
+                    <input type="text" class="form-control" formControlName="pnr" placeholder="PNR" [maxlength]="6"
+                        [minLength]="6"
+                        (keyup)="updateTicketInfoForm.controls.pnr.setValue(updateTicketInfoForm.controls.pnr.value?.toUpperCase())" />
+                    <small style="color: red"
+                        *ngIf="updateTicketInfoForm.get('pnr').hasError('maxlength') || updateTicketInfoForm.get('pnr').hasError('minlength')">
+                        PNR must be of 6 digits
+                    </small>
+                </div>
+                <div class="form-group">
+                    <label><strong>Passenger List</strong></label>
+                    <table class="table cart-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>SL</th>
+                                <th>Name</th>
+                                <th>Gender</th>
+                                <th class="text-left">Ticket Number <span style="color: red">*</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let data of passengerInfo; let i = index">
+                                <td>{{i + 1}}</td>
+                                <td>{{data.first + " " + data.middle + " " + data.last}}</td>
+                                <td>{{data.gender}}</td>
+                                <td>
+                                    <input type="text" class="form-control" value="{{data.ticketNumbers}}"
+                                        (change)="onTicketNoChange(i,$event.target.value)">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="form-group">
+                    <label>Remarks <span style="color: red">*</span></label>
+                    <textarea class="form-control" formControlName="remarks" placeholder="Remarks" rows="5"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>PIN <span style="color: red">*</span></label>
+                    <input type="password" class="form-control" formControlName="pin" placeholder="PIN">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <div>
+        <button type="button" class="btn btn-danger mr-2" (click)="decline()">Cancel</button>
+        <button type="button" class="btn btn-success mr-2" (click)="submit()"
+            [disabled]="updateTicketInfoForm.invalid">Save</button>
+    </div>
+</div>

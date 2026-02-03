@@ -1,0 +1,90 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5> {{isEdit===false?"Add":"Edit"}} Notice</h5>
+                </div>
+                <div class="card-body tab2-card">
+
+
+                    <form [formGroup]="noticeForm" class="needs-validation user-add">
+                        <div class="col-md-8">
+                            <div class="form-group row">
+                                <label class="col-xl-4 col-md-4"><span>*</span> Notice Group</label>
+                                <ng-select class="col-xl-8 col-md-8" formControlName="noticeGroupId"
+                                    placeholder="Notice Group">
+                                    <ng-option *ngFor="let a of noticegroupList" [value]="a.id">{{a.name}}</ng-option>
+                                </ng-select>
+
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-xl-4 col-md-4"><span>*</span> Title</label>
+                                <!-- <textarea class="form-control col-xl-8 col-md-8" formControlName="message" placeholder="Message" rows="3"></textarea> -->
+                                <input class="form-control col-xl-8 col-md-8" placeholder="Title"
+                                    formControlName="title" type="text">
+
+
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-xl-4 col-md-4"><span>*</span> Message</label>
+                                <!-- <textarea class="form-control col-xl-8 col-md-8" formControlName="message" placeholder="Message" rows="3"></textarea> -->
+                                <!-- <div class="col-xl-8 col-md-8"> -->
+                                <angular-editor class="col-xl-8 col-md-8" formControlName="message" [config]="config"
+                                    style="padding: 0px;"></angular-editor>
+                                <!-- </div> -->
+
+
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-xl-4 col-md-4"><span>*</span> Publish Date</label>
+                                <!-- <input class="form-control col-xl-8 col-md-8" placeholder="Publish Date" formControlName="publishDate" type="text"> -->
+                                <div class="input-group input-grp-p col-xl-8 col-md-8">
+                                    <input class="datepicker-here form-control digits" (click)="f.toggle()"
+                                        formControlName="publishDate" ngbDatepicker #f="ngbDatepicker" [minDate]=""
+                                        (ngModelChange)="onDateChange()">
+                                    <div class="input-group-append">
+                                        <button class="btn calendar" (click)="f.toggle()" type="button"><i
+                                                class="fa fa-calendar"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-xl-4 col-md-4"><span>*</span> Expire Date</label>
+                                <!-- <input class="form-control col-xl-8 col-md-8" placeholder="Publish Date" formControlName="publishDate" type="text"> -->
+                                <div class="input-group input-grp-p col-xl-8 col-md-8">
+                                    <input class="datepicker-here form-control digits" (click)="t.toggle()"
+                                        formControlName="expireDate" ngbDatepicker #t="ngbDatepicker"
+                                        [minDate]="publishDate" (ngModelChange)="onDateChange()">
+                                    <div class="input-group-append">
+                                        <button class="btn calendar" (click)="t.toggle()" type="button"><i
+                                                class="fa fa-calendar"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-xl-4 col-md-4">Is Active?</label>
+                                <input type="radio" formControlName="isActive" [value]="true"> Active
+                                &nbsp;<input type="radio" formControlName="isActive" [value]="false"> Inactive
+
+                            </div>
+                        </div>
+
+                    </form>
+
+
+
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                        <button type="button" (click)="onSubmit()" [disabled]="noticeForm.invalid"
+                            class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->

@@ -1,0 +1,1435 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <h5>Supplier Wise Reconciliation</h5>
+            <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                (click)="submitFormCollapse()">
+                <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                    [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+            </button>
+        </div>
+        <div class="card-body" *ngIf="!isCollapsed">
+            <div class="row">
+                <div class="col-6">
+                    <label class=""><span style="color: red;">*</span>Supplier</label>
+                    <ng-select class="" placeholder="Supplier" [(ngModel)]="supplierId" (change)="onSupplierChange()">
+                        <ng-option class="form-control" *ngFor="let s of supplierList"
+                            [value]="s.id">{{s.name}}</ng-option>
+                    </ng-select>
+                </div>
+                <div class="col-3">
+                    <label><span style="color: red;">*</span>From</label>
+                    <input type="date" class="form-control" [max]="maxDate" [(ngModel)]="date"
+                        (change)="resetRecordList()">
+                </div>
+                <div class="col-3">
+                    <label><span style="color: red;">*</span>To</label>
+                    <input type="date" class="form-control" [max]="maxDate" [(ngModel)]="dateTo"
+                        (change)="resetRecordList()">
+                </div>
+            </div>
+            <div *ngIf="IsOpenUploadBox" class="row mt-3">
+                <div class="col-3">
+                    <label><span style="color: red;">*</span>Upload Supplier File</label>
+                    <input #fileInput class="form-control" (change)="onFileSelected($event)" type="file" />
+                </div>
+                <div class="col-3"
+                    *ngIf="supplierCode ==='Sabre' || supplierCode ==='Amadeus' || supplierCode ==='UApiGalileo' || supplierCode ==='Verteil' || supplierCode ==='Jazeera' || supplierCode==='EKNDC'">
+                    <label><span style="color: red;">*</span>Upload BSP File</label>
+                    <input #fileInput class="form-control" (change)="onBSPFileSelected($event)" type="file" />
+                </div>
+            </div>
+
+            <div class="row">
+                <button class="btn btn-danger mt-3 ml-3" (click)="clear()">Clear</button>
+                <button *ngIf="IsOpenUploadBox" class="btn btn-primary mt-3 ml-3" (click)="submit()">Submit</button>
+                <button *ngIf="!IsOpenUploadBox" class="btn btn-success mt-3 ml-3" (click)="Search()">Check</button>
+
+                <div *ngIf="!IsOpenUploadBox" class="mt-4 ml-3">
+                    <input type="checkbox" id="uploadFile" [(ngModel)]="uploadFile" (change)="onCheckboxChange()" />
+                    <label for="uploadFile">Upload File</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card" *ngIf="missingGDSTicket?.length>0">
+    <div class="card-header d-flex justify-content-between">
+        <h5>Missing Ticket In GDS</h5>
+    </div>
+    <div class="card-body">
+        <div class="d-flex justify-content-center table-responsive history-table-container" style="height: 300px;">
+            <table class="table table-cart table-bordered">
+                <thead class="headingFixedTop">
+                    <tr>
+                        <th style="width:50px">SL</th>
+                        <th style="width:150px">Supplier Name</th>
+                        <th style="width:150px">Issuer Name</th>
+                        <th style="width: 120px;">Ticket Number</th>
+                        <th style="width: 120px;">Total PriceBuying</th>
+                        <th style="width: 120px;">Total Refund</th>
+                        <th style="width: 120px;">Transaction Type</th>
+                        <th style="width: 120px;">Ticket IssueDate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let data of missingGDSTicket ; let i = index">
+                        <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                        <td>{{ data.supplierName }}</td>
+                        <td>{{ data.issuerName }}</td>
+                        <td>{{ data.ticketNumber }}</td>
+                        <td>{{ data.reconciliationTypeId == 1 ? data.netPrice : 0 }}</td>
+                        <td>{{ data.reconciliationTypeId == 2 ? data.netPrice : 0 }}</td>
+                        <td>{{ data.reconciliationType }}</td>
+                        <td>{{ data.issuingDate | date : "yyyy-MM-dd" }}</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr *ngIf="isFullMatched === true">
+                        <td colspan="14" class="text-danger text-center" style="font-size: 1rem; font-style: italic">
+                            All Data Matched with the System!
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- *ngIf="isSummeryReport === true" -->
+<div>
+    <div class="container-fluid" *ngIf="isSummeryReport === true">
+        <div class="card summary-card">
+            <div class="card-header">
+                <h5>Summary at a glance</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mrb-5">
+                    <div class="col-3 total-price badge rounded-pill bg-secondary mx-1 ml-5">
+                        <h3 class="mt">Purchase {{isPNRWise == true ? 'PNR' : 'Tickets'}}:
+                            <b>{{totalPNR.toLocaleString("en-US")}}</b>
+                        </h3>
+                    </div>
+                    <div class="col-4 total-price badge rounded-pill bg-secondary mx-1">
+                        <h3 class="mt">Matched {{isPNRWise == true ? 'PNR' : 'Tickets'}}:
+                            <b>{{totalTickets.toLocaleString("en-US")}}</b>
+                        </h3>
+                    </div>
+                    <div class="col-4 total-price badge rounded-pill bg-secondary mx-1">
+                        <h3 class="mt">Findings In {{isPNRWise == true ? 'PNR' : 'Tickets'}}:
+                            <b>{{totalMissMatchTickets.toLocaleString("en-US")
+                                }}</b>
+                        </h3>
+                    </div>
+                </div>
+                <div class="row mrb-5">
+                    <div class="col-3 total-price badge rounded-pill bg-primary mx-1 ml-5">
+                        <h3 class="mt">Refund {{isPNRWise == true ? 'PNR' : 'Tickets'}}:
+                            <b>{{totalRefundTicket.toLocaleString("en-US")}}</b>
+                        </h3>
+                    </div>
+                    <div class="col-4 total-price badge rounded-pill bg-primary mx-1">
+                        <h3 class="mt">Matched Refund {{isPNRWise == true ? 'PNR' : 'Tickets'}}:
+                            <b>{{totalMatchedRefundTicket.toLocaleString("en-US")}}</b>
+                        </h3>
+                    </div>
+                    <div class="col-4 total-price badge rounded-pill bg-primary mx-1">
+                        <h3 class="mt">Findings In Refund {{isPNRWise == true ? 'PNR' : 'Tickets'}}:
+                            <b>{{ totalMismatchedRefundTicket.toLocaleString("en-US") }}</b>
+                        </h3>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6 my-3 total-price badge rounded-pill d-flex justify-content-end">
+                        <table class="customTb" style="font-size: 15px;">
+                            <tr>
+                                <td class="al-r">{{supplierName}} Selling Price: </td>
+                                <td>{{ActualTotalBSPSellingAmount | number:'1.2-2' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="al-r">Portal Selling Price: </td>
+                                <td>{{ActualTotalPortalPortalAmount | number:'1.2-2' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="al-r">{{supplierName}} Matched Selling Price: </td>
+                                <td>{{totalBuyingPrice | number:'1.2-2' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="al-r">Portal Matched Selling Price: </td>
+                                <td>{{totalPortalSellingPrice | number:'1.2-2'}}</td>
+                            </tr>
+                            <tr>
+                                <td class="al-r">Profit-Loss: </td>
+                                <td>{{totalPortalSellingPrice - totalBuyingPrice | number:'1.2-2'}}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="col-6 my-3 total-price badge rounded-pill d-flex justify-content-start">
+                        <table class="customTb" style="font-size: 15px;">
+                            <tr>
+                                <td class="al-r">{{supplierName}} Refund Price:</td>
+                                <td>{{ActualTotalBSPRefundAmount | number:'1.2-2' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="al-r">Portal Refund Price: </td>
+                                <td>{{ActualTotalPortalRefundAmount | number:'1.2-2' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="al-r">{{supplierName}} Matched Refund Price: </td>
+                                <td>{{TotalBSPRefundAmount | number:'1.2-2' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="al-r">Portal Matched Refund Price: </td>
+                                <td>{{TotalPoltalRefundAmount | number:'1.2-2'}}</td>
+                            </tr>
+                            <tr>
+                                <td class="al-r">Profit-Loss: </td>
+                                <td>{{TotalBSPRefundAmount - TotalPoltalRefundAmount | number:'1.2-2'}}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12 d-flex justify-content-center"> <button type="button" (click)="detailsView()"
+                            class="btn btn-info mx-1 boro-gol-btn">{{isDetailsViewButtonText==true ?
+                            "VIEW Findings DETAILS" : "HIDE Findings DETAILS" }}
+                        </button>
+                        <button *ngIf="matchedTicketsCount>0" class="btn mx-3 boro-gol-btn pinky"
+                            (click)="reconciliationConfirm()">Confirm
+                            Reconciliation ({{ matchedTicketsCount }})
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- *ngIf="isResultTableOpen == true" -->
+<div class="container-fluid" *ngIf="isResultTableOpen == true">
+    <div class="card">
+        <!-- <div style="overflow-x: auto;;overflow-y: auto;" id="auto-height"> -->
+        <div id="auto-height">
+            <div class="card-header d-flex justify-content-between">
+                <h5>Reconciliation Report Summary ({{supplierName}})</h5>
+                <ng-select class="btn btn-primary" (change)="exportSearch($event)" placeholder="Select download Type">
+                    <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                    </ng-option>
+                </ng-select>
+            </div>
+            <div class="card-body">
+                <nav class="navbar-fixed-top">
+                    <div class="nav nav-tabs d-flex align-items-center" id="nav-tab" role="tablist">
+                        <button (click)="onTabClick(1)" class="nav-link active" id="nav-home-tab" data-toggle="tab"
+                            data-target="#nav-home" type="button" role="tab" aria-controls="nav-home"
+                            aria-selected="true">
+                            Findings Tickets <span class="badge badge-primary" style="margin-left: 5px;">{{
+                                mismatchedTicketsCount }}</span>
+                        </button>
+                        <button (click)="onTabClick(2)" class="nav-link" id="nav-home-carryforward-tab"
+                            data-toggle="tab" data-target="#nav-home-carryforward" type="button" role="tab"
+                            aria-controls="nav-home-carryforward" aria-selected="true">
+                            Carry Forward Tickets <span class="badge badge-primary" style="margin-left: 5px;">{{
+                                carryForwardTicketsCount }}</span>
+                        </button>
+                        <button (click)="onTabClick(3)" class="nav-link" id="nav-profile-tab" data-toggle="tab"
+                            data-target="#nav-profile" type="button" role="tab" aria-controls="nav-profile"
+                            aria-selected="false">
+                            Findings Tickets Fare<span class="badge badge-primary" style="margin-left: 5px;">{{
+                                fareMismatchedTicketsCount
+                                }}</span>
+                        </button>
+                        <button (click)="onTabClick(4)" class="nav-link" id="nav-contact-tab" data-toggle="tab"
+                            data-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact"
+                            aria-selected="false">
+                            Matched / Resolved Tickets <span class="badge badge-primary" style="margin-left: 5px;">{{
+                                matchedTicketsCount }}</span>
+                        </button>
+                        <!-- *ngIf="reconciledTicketsCount > 0" -->
+                        <button (click)="onTabClick(5)" class="nav-link" id="nav-reconciled-tab" data-toggle="tab"
+                            data-target="#nav-reconciled" type="button" role="tab" aria-controls="nav-reconciled"
+                            aria-selected="false">
+                            Reconciled Tickets <span class="badge badge-primary" style="margin-left: 5px;">{{
+                                reconciledTicketsCount }}</span>
+                        </button>
+
+
+                        <div class="ml-auto d-flex align-items-center mb-2">
+                            <button class="btn compact-small-btn btn-primary me-3" (click)="checkPortalMistmatch()"
+                                style="width: 129px;">
+                                Send to Findings
+                                <small>(Portal not Found)</small>
+                            </button>
+                            <button class="btn compact-small-btn btn-secondary ml-2" (click)="checkSupplierMistmatch()"
+                                style="width: 175px;">
+                                Send to Carry Forward
+                                <small>(Supplier not Found)</small>
+                            </button>
+                        </div>
+                    </div>
+                </nav>
+                <div class="tab-content" style="max-height: 60vh; overflow: auto;" id="nav-tabContent">
+                    <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                        <table class="table table-cart table-bordered">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th style="width:50px; background-color: #f0f2f5 !important">SL</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">UniqueTransId</th>
+                                    <th style="width:150px; background-color: #f0f2f5 !important">PNR</th>
+                                    <th style="width:150px; background-color: #f0f2f5 !important">Supplier Name</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">TripType</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Routes</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Passenger Name</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Ticket Number</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Total Purchase</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Total Refund</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Reconciliation Type
+                                    </th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Ticket IssueDate</th>
+                                    <th style="width: auto; background-color: #f0f2f5 !important">Findings</th>
+                                    <th style="width:150px; background-color: #f0f2f5 !important">Comment</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of passengerInfo | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                    <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                                    <td>{{ data.uniqueTransId }}</td>
+                                    <td>{{ data.pnr }}</td>
+                                    <td class="supplier-name-color">{{ data.supplierName }}</td>
+                                    <td>{{ data.tripType }}</td>
+                                    <td class="route-color">{{ data.routes }}</td>
+                                    <td>{{ data.passengerName }}</td>
+                                    <td>{{ data.ticketNumber }}</td>
+                                    <td>{{ data.totalPriceBuying }}</td>
+                                    <td>{{ data.totalRefund }}</td>
+                                    <td>{{ data.ticketStatus }}</td>
+                                    <td>{{ data.tkT_IssueDate | date : "yyyy-MM-dd" }}</td>
+                                    <td>{{ data.commentBySystem }}</td>
+                                    <!-- <td>
+                                        <a target="_blank"
+                                            *ngIf="data.missingType === 1 && data.reconciliationTypeId ===1"
+                                            title="Assign" (click)="reconciliateMissingData(data)">
+                                            <i class="fa fa-pencil-square-o"></i>
+                                        </a>
+                                    </td> -->
+                                    <td>
+                                        {{ data.isSendToFinding === true ? 'Already send to findings list' :
+                                        data.isSendToCarryForward === true ? 'Already send to carry forward list' : ''}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr *ngIf="isFullMatched === true">
+                                    <td colspan="14" class="text-danger text-center"
+                                        style="font-size: 1rem; font-style: italic">
+                                        All Issue Re-Issue Ticket Matched with the System!
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade " id="nav-home-carryforward" role="tabpanel"
+                        aria-labelledby="nav-home-carryforward-tab">
+                        <table class="table table-cart table-bordered">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th style="width:50px; background-color: #f0f2f5 !important">SL</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">UniqueTransId</th>
+                                    <th style="width:150px; background-color: #f0f2f5 !important">PNR</th>
+                                    <th style="width:150px; background-color: #f0f2f5 !important">Supplier Name</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">TripType</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Routes</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Passenger Name</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Ticket Number</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Total Purchase</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Total Refund</th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Reconciliation Type
+                                    </th>
+                                    <th style="width: 120px; background-color: #f0f2f5 !important">Ticket IssueDate</th>
+                                    <th style="width: auto; background-color: #f0f2f5 !important">Findings</th>
+                                    <th style="width:150px; background-color: #f0f2f5 !important">Comment</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of carryForwardTickets | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                    <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                                    <td>{{ data.uniqueTransId }}</td>
+                                    <td>{{ data.pnr }}</td>
+                                    <td class="supplier-name-color">{{ data.supplierName }}</td>
+                                    <td>{{ data.tripType }}</td>
+                                    <td class="route-color">{{ data.routes }}</td>
+                                    <td>{{ data.passengerName }}</td>
+                                    <td>{{ data.ticketNumber }}</td>
+                                    <td>{{ data.totalPriceBuying }}</td>
+                                    <td>{{ data.totalRefund }}</td>
+                                    <td>{{ data.ticketStatus }}</td>
+                                    <td>{{ data.tkT_IssueDate | date : "yyyy-MM-dd" }}</td>
+                                    <td>{{ data.commentBySystem }}</td>
+                                    <!-- <td>
+                                        <a target="_blank"
+                                            *ngIf="data.missingType === 1 && data.reconciliationTypeId ===1"
+                                            title="Assign" (click)="reconciliateMissingData(data)">
+                                            <i class="fa fa-pencil-square-o"></i>
+                                        </a>
+                                    </td> -->
+                                    <td>
+                                        {{ data.isSendToFinding === true ? 'Already send to findings list' :
+                                        data.isSendToCarryForward === true ? 'Already send to carry forward list' : ''}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr *ngIf="isFullMatched === true">
+                                    <td colspan="14" class="text-danger text-center"
+                                        style="font-size: 1rem; font-style: italic">
+                                        All Issue Re-Issue Ticket Matched with the System!
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
+                        <table class="table table-cart table-bordered scroll">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th rowspan="2" class="stc-1 text-center align-middle sticky-column">SL</th>
+                                    <th rowspan="2" class="stc-2 text-left align-middle sticky-column">Booking Id<br>
+                                        PNR
+                                        <br>Ticket Number
+                                    </th>
+                                    <th rowspan="2" class="stc-3 sticky-column text-center align-middle">Passenger Name
+                                    </th>
+                                    <th rowspan="2" class="stc-4 sticky-column text-center align-middle">Routes</th>
+                                    <th rowspan="2" class="stc-5 sticky-column text-center align-middle">Type
+                                        of<br>Ticket</th>
+                                    <th rowspan="2" class="stc-6 sticky-column text-center align-middle">Agent</th>
+                                    <th rowspan="2" class="stc-7 text-center align-middle sticky-column">Ticket Status
+                                    </th>
+                                    <td colspan="8" class="text-center align-middle bg-supplier"><b>Supplier</b></td>
+                                    <td colspan="7" class="text-center align-middle bg-portal"><b>Portal</b></td>
+                                    <td colspan="4" class="text-center align-middle bg-agency"><b>Agency</b></td>
+                                    <td colspan="2" class="text-center align-middle bg-difference"><b>Difference</b>
+                                    </td>
+                                    <td colspan="3" class="text-center align-middle bg-findings"><b>Findings</b></td>
+                                    <th rowspan="2" style="width: 120px;"
+                                        class="priceRight text-center align-middle bg-profit">
+                                        Profit Loss
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Profit/Loss')"></i>
+                                        </div>
+                                    </th>
+                                    <th rowspan="2" style="width: 120px;"
+                                        class="priceRight text-center align-middle bg-portal">
+                                        Remarks
+                                    </th>
+                                    <th rowspan="2" style="width: 120px;"
+                                        class="priceRight text-center align-middle bg-portal">
+                                        Action
+                                    </th>
+                                </tr>
+
+
+                                <tr>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Base Price
+                                        <div *ngIf="supplierCode =='AirArabia'">
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Base Price')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Taxes
+                                        <!-- <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;" (click)="openIconDetails('Supplier Taxes')"></i>
+                                        </div> -->
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Gross Fare
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Gross Fare')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        AIT
+                                        <div *ngIf="supplierCode =='NovoAir'">
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('AIT')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 80px;" class="bg-supplier">
+                                        Commission
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Commission')"></i>
+                                        </div>
+                                    </th>
+
+                                    <!-- <th style="width: 120px;">Without AIT</th> -->
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Penalty
+                                        <!-- <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;" (click)="openIconDetails('Supplier Penalty')"></i>
+                                        </div> -->
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Total Selling
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Total Selling')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Total Refund
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Total Refund')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Discount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Portal Discount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Mark Up
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('MarkUp')"></i>
+                                        </div>
+                                    </th>
+
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Refund Charge
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Ledger Deducted Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Ledger Deducted Amount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Ledger Deductible Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Ledger Deductible Amount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Total Selling
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Total Selling')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Total Refund
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Total Refund')"></i>
+                                        </div>
+                                    </th>
+
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Configurable Discount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Configurable Discount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Configurable Markup
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Configurable Markup')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Invoiceable Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Agency Invoiceable Amount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Refundable Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Refundable Amount')"></i>
+                                        </div>
+                                    </th>
+
+                                    <th style="width: 120px;" class="bg-difference">
+                                        Gross Fare
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Gross Fare Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <!-- <th style="width: 120px;">Sales Price Difference</th> -->
+                                    <th style="width: 120px;" class="bg-difference">
+                                        Net Price
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Net Fare Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-findings">
+                                        Agency Payable
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Agency Payable Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-findings">
+                                        Agency Refundable
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Agency Refundable Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-findings">
+                                        Ledger With Sales
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Ledger With Sales')"></i>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of fareMismatchTicketsInfo | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                    <td class="stc-1 sticky-column">
+                                        {{((pageNo - 1) * pageSize)
+                                        + i + 1}}</td>
+                                    <td class="stc-2 sticky-column">
+                                        <div>
+                                            {{ data.uniqueTransID }}
+                                        </div>
+                                        <div>
+                                            {{ data.pnr }}
+                                        </div>
+                                        <div>
+                                            {{ data.ticketNumbers }}
+                                        </div>
+                                        <div *ngIf="data.isSuspicious == true"
+                                            style="position: absolute; bottom: 5px; right: 5px; color: red; font-size: 18px; cursor: pointer;"
+                                            (click)="openMarkupLogHistory(data)">
+                                            <i class="fa fa-exclamation-triangle"></i>
+                                        </div>
+                                    </td>
+
+                                    <td class="stc-3 sticky-column">{{ data.passengerName }}</td>
+
+
+                                    <td class="stc-4 sticky-column route-color">{{ data.routes }}</td>
+
+                                    <td class="stc-5 sticky-column">
+                                        {{ data.domint === 'International' ? 'INT' : (data.domint === 'Domestic' ? 'DOM'
+                                        : data.domint) }}
+                                    </td>
+
+                                    <td class=" stc-6 sticky-column supplier-agent-color">
+                                        <span>{{ data.agentName }} <br>({{ data.agentCode }})</span>
+                                    </td>
+
+                                    <td class="stc-7 sticky-column">
+                                        <span [ngClass]="{
+                                                'pricePink': data.reconcilationTypeId === 2, 
+                                                'priceBlue': data.reconcilationTypeId !== 2
+                                                }"> {{ data.ticketStatus ==="Confirmed" ? 'Issued' : data.ticketStatus
+                                            =="Adjusted" ? 'Refund': data.ticketStatus }} <br>
+                                            ({{data.ticketType}})
+                                        </span>
+                                    </td>
+
+                                    <td class="bg1 priceRight">{{ data.bsP_BaseSellingPrice | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_TaxSellingPrice | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.grossFare | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.ait | number:'1.2-2'}}</td>
+                                    <!-- <td class="bg1">{{ data.bsP_CommissionPercentage}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_Commission | number:'1.2-2'}}</td> -->
+                                    <td class="bg1 priceRight">
+                                        {{ data.bsP_Commission | number:'1.2-2' }} ({{ data.bsP_CommissionPercentage |
+                                        number:'1.2-2' }}%)
+                                    </td>
+                                    <!-- <td class="bg1 priceRight">{{ data.withoutAIT }}</td> -->
+
+                                    <td class="bg1 priceRight">{{ data.bsP_Penulty | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_TotalSellingAmount | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_RefundAmount | number:'1.2-2'}}</td>
+
+
+                                    <td class="bg2 priceRight">
+                                        {{ data.selling_Discount | number:'1.2-2' }} ({{ data.selling_DiscountPercentage
+                                        | number:'1.2-2' }}%)
+                                    </td>
+
+                                    <td class="bg2 priceRight">
+                                        {{ data.markUp | number:'1.2-2' }} ({{ data.markUpPercentage | number:'1.2-2'
+                                        }}%)
+                                    </td>
+                                    <!-- 
+                                    <td class="bg2">{{ data.selling_DiscountPercentage }}</td> -->
+                                    <!-- <td class="bg2 priceRight">{{ data.selling_Discount | number:'1.2-2'}}</td> -->
+                                    <!-- <td class="bg2">{{ data.markUpPercentage }}</td>
+                                    <td class="bg2 priceRight">{{ data.markUp | number:'1.2-2'}}</td> -->
+                                    <td class="bg2 priceRight">{{ data.adminFee }}</td>
+                                    <td class="bg2 priceRight">{{ data.ledgerAmount | number:'1.2-2' }}</td>
+                                    <td class="bg2 priceRight">{{ data.ledgerInvoiceAbleAmount | number:'1.2-2' }}</td>
+                                    <td class="bg2 priceRight priceBlue">{{ data.selling_Total | number:'1.2-2' }}</td>
+                                    <td class="bg2 priceRight pricePink">{{data.total_RefundAmount | number:'1.2-2'}}
+                                    </td>
+
+                                    <td class="bg3 priceRight ">
+                                        {{ data.configurable_Selling_Discount | number:'1.2-2' }} ({{
+                                        data.configurable_Selling_DiscountRate | number:'1.2-2'
+                                        }}%)
+                                    </td>
+                                    <td class="bg3 priceRight ">
+                                        {{ data.configurable_MarkUp | number:'1.2-2' }} ({{ data.configurable_MarkUpRate
+                                        | number:'1.2-2'
+                                        }}%)
+                                    </td>
+                                    <td class="bg3 priceRight priceBlue">{{ data.invoiceAbleAmount | number:'1.2-2'}}
+                                    </td>
+                                    <td class="bg3 priceRight pricePink">{{ data.refundableAmount | number:'1.2-2'}}
+                                    </td>
+
+                                    <td class="bg4 priceRight">{{ data.grossFareDif | number:'1.2-2'}}</td>
+                                    <!-- <td class="bg4 priceRight">{{ data.salesPriceDif }}</td> -->
+                                    <td class="bg4 priceRight">{{ data.netPriceDif | number:'1.2-2'}}</td>
+                                    <!-- <td class="bg4 priceRight priceRed">{{ data.agencyPayableDif }}</td>
+                                    <td class="bg4 priceRight priceRed">{{ data.agencyRefundableDif }}</td>-->
+                                    <td class="bg5 priceRight"
+                                        [ngClass]="{'priceRed': data?.agencyPayableDif??0 !=0  , 'priceBlack': data.agencyPayableDif === 0}">
+                                        {{ data.agencyPayableDif | number:'1.2-2'}}
+                                    </td>
+                                    <td class="bg5 priceRight"
+                                        [ngClass]="{'priceRed': data?.agencyRefundableDif ?? 0 != 0, 'priceBlack': data.agencyRefundableDif === 0}">
+                                        {{ data.agencyRefundableDif | number:'1.2-2'}}
+                                    </td>
+                                    <td class="bg5 priceRight">{{ data.ledgerDifferent | number:'1.2-2'}}</td>
+                                    <td class=" bg6 priceRight">{{
+                                        data.profitLoss | number:'1.2-2'}}</td>
+                                    <td class="bg5">
+                                        {{data.remarks}}
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-outline-primary btn-sm"
+                                            (click)="onReadyForReconcile(data)">
+                                            <i class="fa fa-rocket" aria-hidden="true"
+                                                style="cursor: pointer; padding: 5px; "></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <!-- <tfoot>
+                                <tr *ngIf="isFullMatched === true">
+                                    <td colspan="14" class="text-danger text-center"
+                                        style="font-size: 1rem; font-style: italic">
+                                        All Issue Re-Issue Ticket Matched with the System!
+                                    </td>
+                                </tr>
+                            </tfoot> -->
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="nav-contact" role="tabpanel" aria-labelledby="nav-contact-tab">
+                        <table class="table table-cart table-bordered scroll">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th rowspan="2" class="stc-1 text-center align-middle sticky-column">SL</th>
+                                    <th rowspan="2" class="stc-2 text-left align-middle sticky-column">Booking Id<br>
+                                        PNR
+                                        <br>Ticket Number
+                                    </th>
+                                    <th rowspan="2" class="stc-3 sticky-column text-center align-middle">Passenger Name
+                                    </th>
+                                    <th rowspan="2" class="stc-4 sticky-column text-center align-middle">Routes</th>
+                                    <th rowspan="2" class="stc-5 sticky-column text-center align-middle">Type
+                                        of<br>Ticket</th>
+                                    <th rowspan="2" class="stc-6 sticky-column text-center align-middle">Agent</th>
+                                    <th rowspan="2" class="stc-7 text-center align-middle sticky-column">Ticket Status
+                                    </th>
+                                    <td colspan="8" class="text-center align-middle bg-supplier"><b>Supplier</b></td>
+                                    <td colspan="7" class="text-center align-middle bg-portal"><b>Portal</b></td>
+                                    <td colspan="4" class="text-center align-middle bg-agency"><b>Agency</b></td>
+                                    <td colspan="2" class="text-center align-middle bg-difference"><b>Difference</b>
+                                    </td>
+                                    <td colspan="3" class="text-center align-middle bg-findings"><b>Findings</b></td>
+                                    <th rowspan="2" style="width: 120px;"
+                                        class="priceRight text-center align-middle bg-profit">
+                                        Profit Loss
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Profit/Loss')"></i>
+                                        </div>
+                                    </th>
+                                    <th rowspan="2" style="width: 120px;"
+                                        class="priceRight text-center align-middle bg-portal">
+                                        Remarks
+                                    </th>
+                                </tr>
+
+
+                                <tr>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Base Price
+                                        <div *ngIf="supplierCode =='AirArabia'">
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Base Price')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Taxes
+                                        <!-- <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;" (click)="openIconDetails('Supplier Taxes')"></i>
+                                        </div> -->
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Gross Fare
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Gross Fare')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        AIT
+                                        <div *ngIf="supplierCode =='NovoAir'">
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('AIT')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 80px;" class="bg-supplier">
+                                        Commission
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Commission')"></i>
+                                        </div>
+                                    </th>
+
+                                    <!-- <th style="width: 120px;">Without AIT</th> -->
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Penalty
+                                        <!-- <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;" (click)="openIconDetails('Supplier Penalty')"></i>
+                                        </div> -->
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Total Selling
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Total Selling')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Total Refund
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Total Refund')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Discount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Portal Discount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Mark Up
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('MarkUp')"></i>
+                                        </div>
+                                    </th>
+
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Refund Charge
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Ledger Deducted Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Ledger Deducted Amount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Ledger Deductible Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Ledger Deductible Amount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Total Selling
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Total Selling')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Total Refund
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Total Refund')"></i>
+                                        </div>
+                                    </th>
+
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Configurable Discount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Configurable Discount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Configurable Markup
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Configurable Markup')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Invoiceable Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Agency Invoiceable Amount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Refundable Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Refundable Amount')"></i>
+                                        </div>
+                                    </th>
+
+                                    <th style="width: 120px;" class="bg-difference">
+                                        Gross Fare
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Gross Fare Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <!-- <th style="width: 120px;">Sales Price Difference</th> -->
+                                    <th style="width: 120px;" class="bg-difference">
+                                        Net Price
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Net Fare Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-findings">
+                                        Agency Payable
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Agency Payable Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-findings">
+                                        Agency Refundable
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Agency Refundable Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-findings">
+                                        Ledger With Sales
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Ledger With Sales')"></i>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of matchedTicketsInfo | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                    <td class="stc-1 sticky-column">
+                                        {{((pageNo - 1) * pageSize)
+                                        + i + 1}}</td>
+                                    <td class="stc-2 sticky-column">
+                                        <div>
+                                            {{ data.uniqueTransID }}
+                                        </div>
+                                        <div>
+                                            {{ data.pnr }}
+                                        </div>
+                                        <div>
+                                            {{ data.ticketNumbers }}
+                                        </div>
+                                        <div *ngIf="data.isSuspicious == true"
+                                            style="position: absolute; bottom: 5px; right: 5px; color: red; font-size: 18px; cursor: pointer;"
+                                            (click)="openMarkupLogHistory(data)">
+                                            <i class="fa fa-exclamation-triangle"></i>
+                                        </div>
+                                    </td>
+
+                                    <td class="stc-3 sticky-column">{{ data.passengerName }}</td>
+
+
+                                    <td class="stc-4 sticky-column route-color">{{ data.routes }}</td>
+
+                                    <td class="stc-5 sticky-column">
+                                        {{ data.domint === 'International' ? 'INT' : (data.domint === 'Domestic' ? 'DOM'
+                                        : data.domint) }}
+                                    </td>
+
+                                    <td class=" stc-6 sticky-column supplier-agent-color">
+                                        <span>{{ data.agentName }} <br>({{ data.agentCode }})</span>
+                                    </td>
+
+                                    <td class="stc-7 sticky-column">
+                                        <span [ngClass]="{
+                                                'pricePink': data.reconcilationTypeId === 2, 
+                                                'priceBlue': data.reconcilationTypeId !== 2
+                                                }"> {{ data.ticketStatus ==="Confirmed" ? 'Issued' : data.ticketStatus
+                                            =="Adjusted" ? 'Refund': data.ticketStatus }} <br>
+                                            ({{data.ticketType}})
+                                        </span>
+                                    </td>
+                                    <td class="bg1 priceRight">{{ data.bsP_BaseSellingPrice | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_TaxSellingPrice | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.grossFare | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.ait | number:'1.2-2'}}</td>
+                                    <!-- <td class="bg1">{{ data.bsP_CommissionPercentage}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_Commission | number:'1.2-2'}}</td> -->
+                                    <td class="bg1 priceRight">
+                                        {{ data.bsP_Commission | number:'1.2-2' }} ({{ data.bsP_CommissionPercentage |
+                                        number:'1.2-2' }}%)
+                                    </td>
+                                    <!-- <td class="bg1 priceRight">{{ data.withoutAIT }}</td> -->
+
+                                    <td class="bg1 priceRight">{{ data.bsP_Penulty | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_TotalSellingAmount | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_RefundAmount | number:'1.2-2'}}</td>
+
+
+                                    <td class="bg2 priceRight">
+                                        {{ data.selling_Discount | number:'1.2-2' }} ({{ data.selling_DiscountPercentage
+                                        | number:'1.2-2' }}%)
+                                    </td>
+
+                                    <td class="bg2 priceRight">
+                                        {{ data.markUp | number:'1.2-2' }} ({{ data.markUpPercentage | number:'1.2-2'
+                                        }}%)
+                                    </td>
+                                    <!-- 
+                                    <td class="bg2">{{ data.selling_DiscountPercentage }}</td> -->
+                                    <!-- <td class="bg2 priceRight">{{ data.selling_Discount | number:'1.2-2'}}</td> -->
+                                    <!-- <td class="bg2">{{ data.markUpPercentage }}</td>
+                                    <td class="bg2 priceRight">{{ data.markUp | number:'1.2-2'}}</td> -->
+                                    <td class="bg2 priceRight">{{ data.adminFee }}</td>
+                                    <td class="bg2 priceRight">{{ data.ledgerAmount | number:'1.2-2' }}</td>
+                                    <td class="bg2 priceRight">{{ data.ledgerInvoiceAbleAmount | number:'1.2-2' }}</td>
+                                    <td class="bg2 priceRight priceBlue">{{ data.selling_Total | number:'1.2-2' }}</td>
+                                    <td class="bg2 priceRight pricePink">{{data.total_RefundAmount | number:'1.2-2'}}
+                                    </td>
+
+                                    <td class="bg3 priceRight ">
+                                        {{ data.configurable_Selling_Discount | number:'1.2-2' }} ({{
+                                        data.configurable_Selling_DiscountRate | number:'1.2-2'
+                                        }}%)
+                                    </td>
+                                    <td class="bg3 priceRight ">
+                                        {{ data.configurable_MarkUp | number:'1.2-2' }} ({{ data.configurable_MarkUpRate
+                                        | number:'1.2-2'
+                                        }}%)
+                                    </td>
+                                    <td class="bg3 priceRight priceBlue">{{ data.invoiceAbleAmount | number:'1.2-2'}}
+                                    </td>
+                                    <td class="bg3 priceRight pricePink">{{ data.refundableAmount | number:'1.2-2'}}
+                                    </td>
+
+                                    <td class="bg4 priceRight">{{ data.grossFareDif | number:'1.2-2'}}</td>
+                                    <!-- <td class="bg4 priceRight">{{ data.salesPriceDif }}</td> -->
+                                    <td class="bg4 priceRight">{{ data.netPriceDif | number:'1.2-2'}}</td>
+                                    <!-- <td class="bg4 priceRight priceRed">{{ data.agencyPayableDif }}</td>
+                                    <td class="bg4 priceRight priceRed">{{ data.agencyRefundableDif }}</td>-->
+                                    <td class="bg5 priceRight"
+                                        [ngClass]="{'priceRed': data?.agencyPayableDif??0 !=0  , 'priceBlack': data.agencyPayableDif === 0}">
+                                        {{ data.agencyPayableDif | number:'1.2-2'}}
+                                    </td>
+                                    <td class="bg5 priceRight"
+                                        [ngClass]="{'priceRed': data?.agencyRefundableDif ?? 0 != 0, 'priceBlack': data.agencyRefundableDif === 0}">
+                                        {{ data.agencyRefundableDif | number:'1.2-2'}}
+                                    </td>
+                                    <td class="bg5 priceRight">{{ data.ledgerDifferent | number:'1.2-2'}}</td>
+                                    <td class=" bg6 priceRight">{{
+                                        data.profitLoss | number:'1.2-2'}}</td>
+                                    <!-- <td class="priceRight" >{{
+                                        data.profitLoss | number:'1.2-2'}}</td> -->
+                                    <td class="bg5">
+                                        {{data.remarks}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <!-- <tfoot>
+                                <tr *ngIf="isFullMatched === true">
+                                    <td colspan="14" class="text-danger text-center"
+                                        style="font-size: 1rem; font-style: italic">
+                                        All Issue Re-Issue Ticket Matched with the System!
+                                    </td>
+                                </tr>
+                            </tfoot> -->
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="nav-reconciled" role="tabpanel" aria-labelledby="nav-reconciled-tab">
+                        <table class="table table-cart table-bordered scroll">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th rowspan="2" class="stc-1 text-center align-middle sticky-column">SL</th>
+                                    <th rowspan="2" class="stc-2 text-left align-middle sticky-column">Booking Id<br>
+                                        PNR
+                                        <br>Ticket Number
+                                    </th>
+                                    <th rowspan="2" class="stc-3 sticky-column text-center align-middle">Passenger Name
+                                    </th>
+                                    <th rowspan="2" class="stc-4 sticky-column text-center align-middle">Routes</th>
+                                    <th rowspan="2" class="stc-5 sticky-column text-center align-middle">Type
+                                        of<br>Ticket</th>
+                                    <th rowspan="2" class="stc-6 sticky-column text-center align-middle">Agent</th>
+                                    <th rowspan="2" class="stc-7 text-center align-middle sticky-column">Ticket Status
+                                    </th>
+                                    <td colspan="8" class="text-center align-middle bg-supplier"><b>Supplier</b></td>
+                                    <td colspan="7" class="text-center align-middle bg-portal"><b>Portal</b></td>
+                                    <td colspan="4" class="text-center align-middle bg-agency"><b>Agency</b></td>
+                                    <td colspan="2" class="text-center align-middle bg-difference"><b>Difference</b>
+                                    </td>
+                                    <td colspan="3" class="text-center align-middle bg-findings"><b>Findings</b></td>
+                                    <th rowspan="2" style="width: 120px;"
+                                        class="priceRight text-center align-middle bg-profit">
+                                        Profit Loss
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Profit/Loss')"></i>
+                                        </div>
+                                    </th>
+                                    <th rowspan="2" style="width: 120px;"
+                                        class="priceRight text-center align-middle bg-portal">
+                                        Remarks
+                                    </th>
+                                </tr>
+
+
+                                <tr>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Base Price
+                                        <div *ngIf="supplierCode =='AirArabia'">
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Base Price')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Taxes
+                                        <!-- <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;" (click)="openIconDetails('Supplier Taxes')"></i>
+                                        </div> -->
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Gross Fare
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Gross Fare')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        AIT
+                                        <div *ngIf="supplierCode =='NovoAir'">
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('AIT')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 80px;" class="bg-supplier">
+                                        Commission
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Commission')"></i>
+                                        </div>
+                                    </th>
+
+                                    <!-- <th style="width: 120px;">Without AIT</th> -->
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Penalty
+                                        <!-- <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;" (click)="openIconDetails('Supplier Penalty')"></i>
+                                        </div> -->
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Total Selling
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Total Selling')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-supplier">
+                                        Total Refund
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Supplier Total Refund')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Discount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Portal Discount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Mark Up
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('MarkUp')"></i>
+                                        </div>
+                                    </th>
+
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Refund Charge
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Ledger Deducted Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Ledger Deducted Amount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Ledger Deductible Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Ledger Deductible Amount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Total Selling
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Total Selling')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-portal">
+                                        Total Refund
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Total Refund')"></i>
+                                        </div>
+                                    </th>
+
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Configurable Discount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Configurable Discount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Configurable Markup
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Configurable Markup')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Invoiceable Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Agency Invoiceable Amount')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-agency">
+                                        Refundable Amount
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Refundable Amount')"></i>
+                                        </div>
+                                    </th>
+
+                                    <th style="width: 120px;" class="bg-difference">
+                                        Gross Fare
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Gross Fare Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <!-- <th style="width: 120px;">Sales Price Difference</th> -->
+                                    <th style="width: 120px;" class="bg-difference">
+                                        Net Price
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Net Fare Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-findings">
+                                        Agency Payable
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Agency Payable Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-findings">
+                                        Agency Refundable
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Agency Refundable Difference')"></i>
+                                        </div>
+                                    </th>
+                                    <th style="width: 120px;" class="bg-findings">
+                                        Ledger With Sales
+                                        <div>
+                                            <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px;"
+                                                (click)="openIconDetails('Ledger With Sales')"></i>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of reconciledTicketList | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                    <td class="stc-1 sticky-column">
+                                        {{((pageNo - 1) * pageSize)
+                                        + i + 1}}</td>
+                                    <td class="stc-2 sticky-column">
+                                        <div>
+                                            {{ data.uniqueTransID }}
+                                        </div>
+                                        <div>
+                                            {{ data.pnr }}
+                                        </div>
+                                        <div>
+                                            {{ data.ticketNumbers }}
+                                        </div>
+                                        <div *ngIf="data.isSuspicious == true"
+                                            style="position: absolute; bottom: 5px; right: 5px; color: red; font-size: 18px; cursor: pointer;"
+                                            (click)="openMarkupLogHistory(data)">
+                                            <i class="fa fa-exclamation-triangle"></i>
+                                        </div>
+                                    </td>
+
+                                    <td class="stc-3 sticky-column">{{ data.passengerName }}</td>
+
+
+                                    <td class="stc-4 sticky-column route-color">{{ data.routes }}</td>
+
+                                    <td class="stc-5 sticky-column">
+                                        {{ data.domint === 'International' ? 'INT' : (data.domint === 'Domestic' ? 'DOM'
+                                        : data.domint) }}
+                                    </td>
+
+                                    <td class=" stc-6 sticky-column supplier-agent-color">
+                                        <span>{{ data.agentName }} <br>({{ data.agentCode }})</span>
+                                    </td>
+
+                                    <td class="stc-7 sticky-column">
+                                        <span [ngClass]="{
+                                                'pricePink': data.reconcilationTypeId === 2, 
+                                                'priceBlue': data.reconcilationTypeId !== 2
+                                                }"> {{ data.ticketStatus ==="Confirmed" ? 'Issued' : data.ticketStatus
+                                            =="Adjusted" ? 'Refund': data.ticketStatus }} <br>
+                                            ({{data.ticketType}})
+                                        </span>
+                                    </td>
+
+                                    <td class="bg1 priceRight">{{ data.bsP_BaseSellingPrice | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_TaxSellingPrice | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.grossFare | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.ait | number:'1.2-2'}}</td>
+                                    <!-- <td class="bg1">{{ data.bsP_CommissionPercentage}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_Commission | number:'1.2-2'}}</td> -->
+                                    <td class="bg1 priceRight">
+                                        {{ data.bsP_Commission | number:'1.2-2' }} ({{ data.bsP_CommissionPercentage |
+                                        number:'1.2-2' }}%)
+                                    </td>
+                                    <!-- <td class="bg1 priceRight">{{ data.withoutAIT }}</td> -->
+
+                                    <td class="bg1 priceRight">{{ data.bsP_Penulty | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_TotalSellingAmount | number:'1.2-2'}}</td>
+                                    <td class="bg1 priceRight">{{ data.bsP_RefundAmount | number:'1.2-2'}}</td>
+
+
+                                    <td class="bg2 priceRight">
+                                        {{ data.selling_Discount | number:'1.2-2' }} ({{ data.selling_DiscountPercentage
+                                        | number:'1.2-2' }}%)
+                                    </td>
+
+                                    <td class="bg2 priceRight">
+                                        {{ data.markUp | number:'1.2-2' }} ({{ data.markUpPercentage | number:'1.2-2'
+                                        }}%)
+                                    </td>
+                                    <!-- 
+                                    <td class="bg2">{{ data.selling_DiscountPercentage }}</td> -->
+                                    <!-- <td class="bg2 priceRight">{{ data.selling_Discount | number:'1.2-2'}}</td> -->
+                                    <!-- <td class="bg2">{{ data.markUpPercentage }}</td>
+                                    <td class="bg2 priceRight">{{ data.markUp | number:'1.2-2'}}</td> -->
+                                    <td class="bg2 priceRight">{{ data.adminFee }}</td>
+                                    <td class="bg2 priceRight">{{ data.ledgerAmount | number:'1.2-2' }}</td>
+                                    <td class="bg2 priceRight">{{ data.ledgerInvoiceAbleAmount | number:'1.2-2' }}</td>
+                                    <td class="bg2 priceRight priceBlue">{{ data.selling_Total | number:'1.2-2' }}</td>
+                                    <td class="bg2 priceRight pricePink">{{data.total_RefundAmount | number:'1.2-2'}}
+                                    </td>
+
+                                    <td class="bg3 priceRight ">
+                                        {{ data.configurable_Selling_Discount | number:'1.2-2' }} ({{
+                                        data.configurable_Selling_DiscountRate | number:'1.2-2'
+                                        }}%)
+                                    </td>
+                                    <td class="bg3 priceRight ">
+                                        {{ data.configurable_MarkUp | number:'1.2-2' }} ({{ data.configurable_MarkUpRate
+                                        | number:'1.2-2'
+                                        }}%)
+                                    </td>
+                                    <td class="bg3 priceRight priceBlue">{{ data.invoiceAbleAmount | number:'1.2-2'}}
+                                    </td>
+                                    <td class="bg3 priceRight pricePink">{{ data.refundableAmount | number:'1.2-2'}}
+                                    </td>
+
+                                    <td class="bg4 priceRight">{{ data.grossFareDif | number:'1.2-2'}}</td>
+                                    <!-- <td class="bg4 priceRight">{{ data.salesPriceDif }}</td> -->
+                                    <td class="bg4 priceRight">{{ data.netPriceDif | number:'1.2-2'}}</td>
+                                    <!-- <td class="bg4 priceRight priceRed">{{ data.agencyPayableDif }}</td>
+                                    <td class="bg4 priceRight priceRed">{{ data.agencyRefundableDif }}</td>-->
+                                    <td class="bg5 priceRight"
+                                        [ngClass]="{'priceRed': data?.agencyPayableDif??0 !=0  , 'priceBlack': data.agencyPayableDif === 0}">
+                                        {{ data.agencyPayableDif | number:'1.2-2'}}
+                                    </td>
+                                    <td class="bg5 priceRight"
+                                        [ngClass]="{'priceRed': data?.agencyRefundableDif ?? 0 != 0, 'priceBlack': data.agencyRefundableDif === 0}">
+                                        {{ data.agencyRefundableDif | number:'1.2-2'}}
+                                    </td>
+                                    <td class="bg5 priceRight">{{ data.ledgerDifferent | number:'1.2-2'}}</td>
+                                    <td class=" bg6 priceRight">{{
+                                        data.profitLoss | number:'1.2-2'}}</td>
+                                    <!-- <td class="priceRight" >{{
+                                        data.profitLoss | number:'1.2-2'}}</td> -->
+                                    <td class="bg5">
+                                        {{data.remarks}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <!-- <tfoot>
+                                <tr *ngIf="isFullMatched === true">
+                                    <td colspan="14" class="text-danger text-center"
+                                        style="font-size: 1rem; font-style: italic">
+                                        All Issue Re-Issue Ticket Matched with the System!
+                                    </td>
+                                </tr>
+                            </tfoot> -->
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-3">
+            <pagination-controls id="main" *ngIf="totalRecords > 0" (pageChange)="pageChangeEvent($event)">
+            </pagination-controls>
+        </div>
+    </div>
+</div>

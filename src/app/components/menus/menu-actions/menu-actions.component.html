@@ -1,0 +1,49 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>Menu Action List</h5>
+        </div>
+        <div class="card-body">
+            <form [formGroup]="searchForm" class="col-xl-9 col-md-10 mb-3" id="search">
+                <div>
+                    <div class="col-md-3" style="padding-left: 0">
+                        <ng-select formControlName="menuId" (change)="getAllMenuList()"
+                            placeholder="Select Menu" [ngClass]="{ 'custom-dropdown': true }">
+                            <ng-option *ngFor="let a of child_menu_list" [value]="a.menuId">{{a.menuCaption}}
+                            </ng-option>
+                        </ng-select>
+                    </div>
+                </div>
+            </form>
+            <div style="overflow-x: auto; max-height: 60vh;overflow-y: auto;" id="auto-height">
+            <table class="table table-hover table-striped" style="min-width: 700px; width: 100%;">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Parent Menu</th>
+                        <th>Menu Name</th>
+                        <th>Action List</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let action of menu_list | paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{action.parentMenu}}</td>
+                        <td>{{action.menuName}}</td>
+                        <td>{{action.actionNames}}</td>
+                        <td>
+                            <a href="javascript:void(0)" (click)="openMenuActionModalForm(action.menuId, action.menuName)"><i class="fa fa-pencil-square-o"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls *ngIf="menu_list.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+
+    </div>
+</div>

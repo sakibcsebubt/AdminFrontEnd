@@ -1,0 +1,91 @@
+<div [ngClass]="approve!==true? 'bg-red':''">
+  <div class="modal-header">
+    <ng-container *ngIf="approve !==null && approve !==undefined">
+      <h4 class="modal-title">
+      <span [ngStyle]="{color: approve === true ? 'green' : 'red'}">
+        {{approve === true ? 'Approve' : 'Reject'}}
+      </span>
+        Partial Payment | Agent:
+        <span [ngStyle]="{color: approve === true ? 'green' : 'red'}">
+        {{data?.agentName}} ({{data?.agentCode}})
+      </span>
+      </h4>
+    </ng-container>
+    <ng-container *ngIf="activate !==null && activate !==undefined">
+      <h4 class="modal-title">
+      <span [ngStyle]="{color: activate === true ? 'green' : 'red'}">
+        {{activate === true ? 'Activate' : 'De-Activate'}}
+      </span>
+        Partial Payment | Agent:
+        <span [ngStyle]="{color: activate === true ? 'green' : 'red'}">
+        {{data?.agentName}} ({{data?.agentCode}})
+      </span>
+      </h4>
+    </ng-container>
+    <ng-container *ngIf="update !==null && update !==undefined">
+      <h4 class="modal-title">
+        Update Partial Payment | Agent:
+        <span [ngStyle]="{color: 'teal'}">
+        {{data?.agentName}} ({{data?.agentCode}})
+      </span>
+      </h4>
+    </ng-container>
+  </div>
+
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div>
+        <table style="font-size: 14px; margin-top: 10px; width: 100%">
+          <tr>
+            <th *ngIf="approve === true || update===true">Active Partial Payment Limit</th>
+            <th>Admin PIN</th>
+          </tr>
+          <tr>
+            <td *ngIf="approve === true || update===true">
+              <input type="number" class="form-control" [(ngModel)]="limit" (keyup)="validateLimit()">
+            </td>
+            <td>
+              <input type="password" class="form-control" [(ngModel)]="adminPin"
+                     (keyup)="adminPinWarning=adminPin.length<=0">
+            </td>
+          </tr>
+          <tr>
+            <td *ngIf="approve === true || update===true">
+              <span style="color: red" class="pull-right" *ngIf="limitWarning">
+                Please Insert A Valid Active Partial Payment Limit
+              </span>
+            </td>
+            <td>
+              <span style="color: red" class="pull-right" *ngIf="adminPinWarning"> Please Insert Admin PIN </span>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-danger" (click)="decline()">
+      {{ btnCancelText }}
+    </button>
+    <ng-container *ngIf="approve !==null && approve !==undefined">
+      <button type="button" class="btn btn-success" *ngIf="approve === true" (click)="approvePP()">
+        {{ btnOkText }}
+      </button>
+      <button type="button" class="btn btn-primary" *ngIf="approve !== true" (click)="rejectPP()">
+        {{ btnOkText }}
+      </button>
+    </ng-container>
+    <ng-container *ngIf="activate !==null && activate !==undefined">
+      <button type="button" class="btn" [ngClass]="activate === true? 'btn-success':'btn btn-primary'"
+              (click)="toggle()">
+        {{ btnOkText }}
+      </button>
+    </ng-container>
+    <ng-container *ngIf="update !==null && update !==undefined">
+      <button type="button" class="btn btn-success" (click)="updatePP()">
+        {{ btnOkText }}
+      </button>
+    </ng-container>
+  </div>
+</div>

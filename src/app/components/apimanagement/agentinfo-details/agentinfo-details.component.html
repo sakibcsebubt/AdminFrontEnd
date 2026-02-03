@@ -1,0 +1,323 @@
+<div  class="container-fluid">
+    <div class="card">
+        <span class="d-flex justify-content-end" style="margin-bottom: -50px; margin-right: 20px;">
+            <h5>Agent Name :<b>({{currentAgent?.code}}) {{currentAgent?.name}}</b></h5> &nbsp;
+            <h5>From date: <b>{{fromDate}}</b></h5> &nbsp;
+            <h5>To date: <b>{{toDate}}</b> </h5> &nbsp;
+        </span>
+        <!--------------------Agent search log details----------------------->
+        <div class="card-body" *ngIf="searchInfo.length > 0">
+            <h3>Search Details</h3>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Reference Id</th>
+                        <th>Journey Type</th>
+                        <th>origin</th>
+                        <th>Destination</th>
+                        <th>Departure Date</th>
+                        <th>Cabin Class</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let data of searchInfo| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ data.uniqueTransID }}</td>
+                        <td>{{ data.journeyType }}</td>
+                        <td>{{ data.routes[0].origin }}</td>
+                        <td>{{ data.routes[0].destination }}</td>
+                        <td>{{ data.routes[0].departureDate | date }}</td>
+                        <td>{{ data.cabinClass==1?"Economy":data.cabinClass==2?"Primary Economy":data.cabinClass==3?"Business":"ALL" }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!--------------------Agent Login count details---------------------->
+        <div class="card-body" *ngIf="loginInfo.length > 0">
+            <h3>Login Details</h3>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Action</th>
+                        <th>Login Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let data of loginInfo| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ data.action }}</td>
+                        <td>{{ data.createdDate | date}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!--------------------Agent Booking count details-------------------->
+        <div class="card-body" *ngIf="bookingInfo.length > 0">
+            <h3>Booking Details</h3>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Pax Name</th>
+                        <th>journey Type</th>
+                        <th>Booking Id</th>
+                        <th>Origin</th>
+                        <th>Destination</th>
+                        <th>Booking Date</th>
+                        <th>PNR</th>
+                        <th>Ticketing Price</th>
+                        <th>Status</th>
+                        <th>Tran Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let data of bookingInfo| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ data.leadPaxName }}</td>
+                        <td>{{ data.journeyType }}</td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.uniqueTransID}}</a> </td>
+                        <td>{{ data.origin }}</td>
+                        <td>{{ data.destination }}</td>
+                        <td>{{ data.bookingDate | date }}</td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.pnr}}</a> </td>
+                        <td>{{ data.ticketingPrice }}</td>
+                        <td>{{ data.status }}</td>
+                        <td>{{ data.transStatus }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!--------------------Agent Ticket count details---------------------->
+        <div class="card-body" *ngIf="ticketInfo.length > 0">
+            <h3>Ticket Details</h3>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Pax Name</th>
+                        <th>journey Type</th>
+                        <th>Booking Id</th>
+                        <th>Origin</th>
+                        <th>Destination</th>
+                        <th>Booking Date</th>
+                        <th>PNR</th>
+                        <th>Ticketing Price</th>
+                        <th>Status</th>
+                        <th>Ticket Number</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let data of ticketInfo| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ data.leadPaxName }}</td>
+                        <td>{{ data.journeyType }}</td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.uniqueTransID}}</a> </td>
+                        <td>{{ data.origin }}</td>
+                        <td>{{ data.destination }}</td>
+                        <td>{{ data.bookingDate | date }}</td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.pnr}}</a> </td>
+                        <td>{{ data.ticketingPrice }}</td>
+                        <td>{{ data.status }}</td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.ticketNumber}}</a> </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!--------------------Agent Sales details---------------------------->
+        <div class="card-body" *ngIf="salesInfo.length > 0">
+            <h3>Sales Details</h3>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th></th>
+                        <th>Booking Id</th>
+                        <th>PNR</th>
+                        <th>Ticket Number</th>
+                        <th>Base Price Buying</th>
+                        <th>Taxes Buying</th>
+                        <th>Price Buying</th>
+                        <th>Base Price Selling</th>
+                        <th>Taxes Selling</th>
+                        <th>Price Selling</th>
+                        <th>Profit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <ng-container *ngFor="let data of salesInfo| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <tr
+                        >
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td (click)="loadRowClick(data)" *ngIf="data.ticketCount>1">
+                            <i *ngIf="!data.isExpand" class="fa fa-plus-circle"></i>
+                            <i *ngIf="data.isExpand" class="fa fa-minus-circle"></i>
+                        </td>
+                        <td *ngIf="data.ticketCount==1"></td>
+                        <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.uniqueTransID}}</a> </td>
+                        <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.pnr}}</a></td>
+                        <td><a href="javascript:void(0)" *ngIf="data.ticketCount==1" (click)="customEvent($event,3,data)">{{data.ticketNumbers}}</a></td>
+                        <td>{{ data.basePriceBuying }}</td>
+                        <td>{{ data.taxesBuying }}</td>
+                        <td>{{ data.priceBuying }}</td>
+                        <td>{{ data.basePriceSelling }}</td>
+                        <td>{{ data.taxesSelling }}</td>
+                        <td>{{ data.priceSelling }}</td>
+                        <td>{{ data.profit }}</td>
+                    </tr>
+                    <tr *ngIf="data.isExpand">
+                        <td colspan="4">
+                          <table class="table table-sm">
+                            <thead>
+                              <th>Pax Name</th>
+                              <th>Ticket Number</th>
+                              <th>Base Price</th>
+                              <th>Tax</th>
+                              <th>Total Price</th>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let data of reportDetailsList">
+                                <td>{{data.paxNames}}</td>
+                                <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.ticketNumbers}}</a></td>
+                                <td>{{data.basePriceSelling}}</td>
+                                <td>{{data.taxesSelling}}</td>
+                                <td>{{data.priceSelling}}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </td>
+                      </tr>
+                    </ng-container>
+                    
+                </tbody>
+            </table>
+        </div>
+        <!--------------------Agent refund details---------------------------->
+        <div class="card-body" *ngIf="topupInfo.length > 0">
+            <h3>Topup Details</h3>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Description</th>
+                        <th>Name</th>
+                        <th>Ticket Number</th>
+                        <th>PNR</th>
+                        <th>Booking Id</th>
+                        <th>Balance ype</th>
+                        <th>Debit Amount</th>
+                        <th>Credit Amount</th>
+                        <th>Balance Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let data of topupInfo| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{data.description}}</td>
+                        <td>{{ data.createdByName }}</td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.ticketNumbers}}</a> </td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.pnr}}</a> </td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.uniqueTransID}}</a> </td>
+                        <td>{{data.balanceTypeName}}</td>
+                        <td>{{data.debitAmount}}</td>
+                        <td>{{data.creditAmount}}</td>
+                        <td>{{data.balanceAmount}}</td>
+                        
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!--------------------Agent Cancel details---------------------------->
+        <div class="card-body" *ngIf="cancelInfo.length > 0">
+            <h3>Cancelled Details</h3>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Pax Name</th>
+                        <th>journey Type</th>
+                        <th>Booking Id</th>
+                        <th>Origin</th>
+                        <th>Destination</th>
+                        <th>Booking Date</th>
+                        <th>PNR</th>
+                        <th>Ticketing Price</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let data of cancelInfo| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ data.leadPaxName }}</td>
+                        <td>{{ data.journeyType }}</td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.uniqueTransID}}</a> </td>
+                        <td>{{ data.origin }}</td>
+                        <td>{{ data.destination }}</td>
+                        <td>{{ data.bookingDate | date }}</td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.pnr}}</a> </td>
+                        <td>{{ data.ticketingPrice }}</td>
+                        <td>{{ data.status }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!--------------------Agent Refund details---------------------------->
+        <div class="card-body" *ngIf="refundInfo.length > 0">
+            <h3>Refund Details</h3>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Pax Name</th>
+                        <th>journey Type</th>
+                        <th>Booking Id</th>
+                        <th>Origin</th>
+                        <th>Destination</th>
+                        <th>Booking Date</th>
+                        <th>PNR</th>
+                        <th>Ticketing Price</th>
+                        <th>Refund Amount</th>
+                        <th>Service Charge</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let data of refundInfo| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ data.leadPaxName }}</td>
+                        <td>{{ data.journeyType }}</td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.uniqueTransID}}</a> </td>
+                        <td>{{ data.origin }}</td>
+                        <td>{{ data.destination }}</td>
+                        <td>{{ data.bookingDate | date }}</td>
+                        <td><a href="javascript:void(0)" (click)="getInvoiceDetails(data)">{{data.pnr}}</a> </td>
+                        <td>{{ data.ticketingPrice }}</td>
+                        <td>{{data.refundAmount}}</td>
+                        <td>{{data.serviceCharge}}</td>
+                        <td>{{ data.status }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-center mt-5">
+            <div class="pull-right">
+                <pagination-controls (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+            <div class="pull-right">
+                <button type="button" (click)="backToList()" class="btn btn-warning mx-5">Back</button>&nbsp;
+            </div>
+        </div>
+
+    </div>
+</div>
+
+

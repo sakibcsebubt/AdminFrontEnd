@@ -1,0 +1,5 @@
+Release Date 15-02-2025
+Version: 1.30.0
+
+New Requirement Implementation: 
+	1. Booking Cancellation Service (Before last ticketing time booking will auto cancel). 

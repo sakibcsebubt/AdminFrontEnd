@@ -1,0 +1,82 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <div class="row">
+        <div class="col-md-6">
+          <h5>Allowed Airlines For B2B PNR Import</h5>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div style="height: 40px;">
+        <div class="float-right">
+          <button *ngIf="entryListActive===false" class="btn btn-outline-primary" style="margin-bottom: .3rem"
+                  (click)="entryListActive=true">
+            Add New
+          </button>
+        </div>
+        <div class="float-right" style="margin-bottom: .3rem" *ngIf="entryListActive===true">
+          <table>
+            <tr>
+              <td *ngIf="selectedAirlineId">
+                <button class="btn btn-outline-primary ml-1" (click)="CancelEntry()">
+                  Cancel
+                </button>
+                <button class="btn btn-outline-success ml-1" (click)="addToList()">
+                  Add To List
+                </button>
+              </td>
+              <td style="width: 250px">
+                <ng-select [(ngModel)]="selectedAirlineId">
+                  <ng-option *ngFor="let a of airlines" [value]="a.id">
+                    {{a.name}}
+                  </ng-option>
+                </ng-select>
+              </td>
+              <td>Select Airline</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <div style="overflow-x: auto; max-height: 60vh;overflow-y: auto;" id="auto-height">
+      <table class="table table-striped text-center" style="min-width: 1000px; width: 100%">
+        <thead>
+        <tr>
+          <th>SL</th>
+          <th>Name</th>
+          <th>Code</th>
+          <th>Status</th>
+          <th>History</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr
+          *ngFor="let item of allowedAirlines | paginate: {id: 'for-main',itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+          <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>
+          <td>{{item.name}}</td>
+          <td>{{item.code}}</td>
+          <td>
+            <button class="btn" [ngClass]="item.activeForB2bImport===true?'btn-outline-success':'btn-outline-primary'"
+                    (click)="toggle(item)">
+              {{item.activeForB2bImport === true ? 'Active' : 'In-Active'}}
+            </button>
+          </td>
+          <td>
+            <button class="btn btn-outline-info" (click)="openHistory(item.id)">
+              Show
+            </button>
+          </td>
+        </tr>
+      </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls id="for-main" *ngIf="allowedAirlines.length > 0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+      <div *ngIf="allowedAirlines?.length<1">
+        <h5 style="text-align: center; color: red; font-style: italic">No Data Found</h5>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,235 @@
+<div class="modal-header">
+    <h4 class="modal-title">Void Request Preview For
+        <span style="color:teal">
+            {{uniqueTransID}}
+        </span>
+    </h4>
+    <button class="btn btn-info" (click)="getVoidData()">
+        Refresh
+    </button>
+</div>
+
+<div class="modal-body">
+    <div class="card" style="font-size: .7rem;">
+        <div class="row">
+            <div class="col-12">
+                <span class="section-head">Basic Information</span>
+            </div>
+            <div class="col-12" style="padding: 0 !important;">
+                <hr />
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4">
+                Original Booking Id:
+                <span class="data"> {{basicData?.uniqueTransIdBooking}} </span>
+            </div>
+            <div class="col-xm-12 col-sm-6 col-md-4">
+                Original PNR:
+                <span class="data"> {{basicData?.pnrBooking}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4">
+                Original Airline PNR:
+                <span class="data"> {{basicData?.airlinePnrBooking}}
+                </span>
+            </div>
+
+            <div class="col-12" style="padding: 0 !important;">
+                <hr />
+            </div>
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Booking Id:
+                <span class="data"> {{basicData?.uniqueTransId}} </span>
+            </div>
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                PNR:
+                <span class="data"> {{basicData?.pnr}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Airline PNR:
+                <span class="data"> {{(basicData?.airlinePnr)?? (basicData?.airlinePnrBooking)}}
+                </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Airline:
+                <span class="data"> {{basicData?.airlineCode}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Flying Date:
+                <span class="data"> {{basicData?.flyDate | date:'dd MMM,yyyy hh:mm a'}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Route:
+                <span class="data"> {{basicData?.route}} </span>
+            </div>
+
+            <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3">
+                Select All Pax:
+                <span class="data"> {{basicData?.selectAllPax ===true? 'Yes':'No'}} </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <div class="col-12">
+                <span class="section-head">Ticket Details</span>
+            </div>
+            <div class="col-12">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Passenger</th>
+                            <th>Ticket Number</th>
+                            <th>Void Status</th>
+                            <th>Can Request</th>
+                            <th>Request Date</th>
+                            <th>Request Date</th>
+                            <th>Quotation Date</th>
+                            <th>Void Date</th>
+                            <th>Adjustment Date</th>
+                            <th>Rule</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngFor="let item of refundData; let i = index">
+                            <tr>
+                                <td>{{i + 1}}</td>
+                                <td>{{item.passengerName}} ({{item.passengerType}})</td>
+                                <td>{{item.ticketNumber}}</td>
+                                <td>{{item.voidStatusAuto}}</td>
+                                <td [ngStyle]="{background: item.canRequest === true? 'green': 'red'}"
+                                    style="color: white">
+                                    {{item.canRequest === true? 'Yes': 'No'}}
+                                </td>
+                                <td>{{item.voidRequestDate|date:'dd-MM-yyyy hh:mm a'}}</td>
+                                <td>{{item.quotationDate|date:'dd-MM-yyyy hh:mm a'}}</td>
+                                <td>{{item.quotationDate|date:'dd-MM-yyyy hh:mm a'}}</td>
+                                <td>{{item.voidCompletionDate|date:'dd-MM-yyyy hh:mm a'}}</td>
+                                <td>{{item.paymentAdjustedDate|date:'dd-MM-yyyy hh:mm a'}}</td>
+                                <td>
+                                    <i class="fa fa-eye fa-2x" *ngIf="item.hasQuotation === true"
+                                        (click)="getRuleID(appliedRule,item.ruleId,item.passengerName,item.ticketNumber)"
+                                        style="color:rgb(0, 128, 13); cursor:pointer;"></i>
+                                </td>
+                                <td>
+                                    <i *ngIf="item.hasQuotation === true" class="fa fa-quote-left fa-2x"
+                                        title="View Quotation" style="cursor: pointer;"
+                                        (click)="openQuotationView(item.groupId, item.editCount)"></i>
+                                </td>
+                            </tr>
+                            <tr *ngIf="item.canRequest !== true">
+                                <td colspan="4" class="text-right">
+                                    Reason
+                                </td>
+                                <td colspan="8">
+                                    {{item.reason}}
+                                </td>
+                            </tr>
+                            </ng-container>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-danger" (click)="decline()">
+        Close
+    </button>
+</div>
+
+<ng-template #appliedRule let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600"> Passenger Name : <span style="color:teal">
+                {{passengerName}}
+            </span><span *ngIf="ticketNumber!=null" style="color:teal">
+                ({{ticketNumber}})
+            </span></h5>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <div class="row">
+                <div class="col-12">
+                    <span class="section-head">
+                        <h4>Applied Rule</h4>
+                    </span>
+                </div>
+                <div class="col-12">
+                    <table class="table table-striped" style="margin:0">
+                        <thead>
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Airline</th>
+                                <th>Journey Type</th>
+                                <th>All Origin</th>
+                                <th>Origin Countries</th>
+                                <th>Origin</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{rule?.supplierCode }}</td>
+                                <td>{{rule?.airlineCode }}</td>
+                                <td>{{rule?.journeyType }}</td>
+                                <td>{{rule?.allOriginAirport === true? 'Yes':''}}</td>
+                                <td>{{rule?.originCountryCode}}</td>
+                                <td>{{rule?.isExcludeOrigin === true? '(Exclude)': '(Include)'}}
+                                    {{rule?.allOriginAirport === true?'All Airports': rule?.origin}}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-striped" style="margin:0">
+                        <thead>
+                            <tr>
+                                <th>All Destination</th>
+                                <th>Destination Countries</th>
+                                <th>Destination</th>
+                                <th>Void</th>
+                                <th>Void ADT Fee</th>
+                                <th>Void Child Fee</th>
+                                <th>Void INF Fee</th>
+                                <th>Status</th>
+                            </tr>
+                        <tbody>
+                            <tr>
+                                <td>{{rule?.allDestinationAirport === true? 'Yes':''}}</td>
+                                <td>{{rule?.destinationCountryCode}}</td>
+                                <td>{{rule?.isExcludeDestination === true? '(Exclude)': '(Include)'}}
+                                    {{rule?.allDestinationAirport === true?'All Airports': rule?.destination}}
+                                </td>
+                                <td>{{rule?.void === true? 'Yes':'No'}}</td>
+                                <td>{{ getVoidFee('adt') | number: '0.2-2' }} {{ rule?.refundFlat ? '(Flat)' : '(%)' }} ({{ this.basicData?.sector }})</td>
+                                <td>{{ getVoidFee('child') | number: '0.2-2' }} {{ rule?.refundFlat ? '(Flat)' : '(%)' }} ({{ this.basicData?.sector }})</td>
+                                <td>{{ getVoidFee('inf') | number: '0.2-2' }} {{ rule?.refundFlat ? '(Flat)' : '(%)' }} ({{ this.basicData?.sector }})</td>
+                                <td>
+                                    <span [ngStyle]="{color: rule?.isActive === true?'green':'red'}"
+                                        *ngIf="rule?.isRemoved !== true">
+                                        {{rule?.isActive === true?'Active':'Inactive'}}
+                                        <br>
+                                    </span>
+                                    <span [ngStyle]="{color: rule?.isRemoved === true?'red':''}">
+                                        {{rule?.isRemoved === true?'Deleted':''}}
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-danger" (click)="close(modal)">
+            Close
+        </button>
+    </div>
+</ng-template>

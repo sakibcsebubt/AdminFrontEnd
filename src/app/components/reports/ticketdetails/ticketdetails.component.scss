@@ -1,0 +1,327 @@
+
+
+table, td, th, tr {
+  border-collapse: collapse;
+  border-spacing: 1px 1px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: white;
+  padding-left: .25rem;
+}
+
+.table1 {
+  width: 100%;
+}
+
+.table1 td, th, tr {
+  border-collapse: collapse;
+  border-spacing: 1px 1px;
+  font-family: 'Ubuntu', sans-serif;
+  background: white;
+}
+
+.notice-table {
+  width: 100%;
+  margin-top: 3px;
+}
+
+.notice-table td, th {
+  border-collapse: collapse;
+  border-spacing: 1px 1px;
+  font-family: 'Ubuntu', sans-serif;
+  background: white;
+  font-size: 13px;
+  padding: .25rem;
+  border: 1px solid #dee2e6 !important;
+}
+
+.table2 {
+  width: 100%;
+  background: transparent;
+}
+
+.table2 td, th, tr {
+  border-collapse: collapse;
+  border-spacing: 1px 1px;
+  font-family: 'Ubuntu', sans-serif;
+  background: transparent;
+}
+
+.table2 th {
+  background: rgba(237, 237, 237, .4);
+  padding: .25rem !important;
+}
+
+.table-head {
+  width: 100%;
+  font-size: 14px;
+  background-color: rgb(195, 194, 194);
+  font-weight: 700 !important;
+  padding-left: .25rem !important;
+  text-align: left !important;
+  padding-bottom: .5rem !important;
+  padding-top: .5rem !important;
+  margin-top: 1rem;
+}
+
+.notice-head {
+  width: 100%;
+  font-size: 13px;
+  background-color: rgb(195, 194, 194);
+  font-weight: 700 !important;
+  padding-left: .25rem !important;
+  text-align: left !important;
+  padding-bottom: .5rem !important;
+  padding-top: .5rem !important;
+  margin-top: 1rem;
+}
+
+.bordered-div {
+  padding: .25rem !important;
+  border: 1px solid #dee2e6 !important;
+  box-sizing: border-box;
+  font-family: 'Ubuntu', sans-serif;
+  margin-top: .15rem !important;
+}
+
+.ser-des {
+  font-size: 18px;
+  margin: 0;
+  padding: 0;
+  font-family: 'Ubuntu', sans-serif;
+  font-weight: 700 !important;
+}
+
+.blur-text {
+  filter: blur(0.75px);
+  -webkit-filter: blur(0.75px);
+}
+
+.ser-des-na-red {
+  font-size: 18px;
+  margin: 0;
+  padding: 0;
+  font-family: 'Ubuntu', sans-serif;
+  font-weight: 700 !important;
+  margin-right: 10px;
+  color: #ff8084 !important;
+  // color: darkred !important;
+}
+.ser-des-na-yellow {
+  font-size: 18px;
+  margin: 0;
+  padding: 0;
+  font-family: 'Ubuntu', sans-serif;
+  font-weight: 700 !important;
+  margin-right: 10px;
+  color: #f6b93b !important;
+  // color: darkred !important;
+}
+
+.fadedRedBox{
+  // background: rgb(222, 226, 230);
+  // background: rgba(255, 231, 231, 0.247);
+  background-image: linear-gradient(to left, #fff2f2, #fff2f2, #fef5f8, #fef9fc, #fefcfe);
+}
+
+.fadedYellowBox{
+  // background: rgb(222, 226, 230);
+  // background: rgba(255, 231, 231, 0.247);
+  background-image: linear-gradient(to left, #fcfdd8, #fcfdd8, #fff7e3, #fff7f6, #fffbff);
+}
+
+.lineThrow {
+  text-decoration-thickness: 2px;
+  background: rgba(255, 0, 0, .1);
+  background-size: 200px 200px;
+}
+
+.airlineName {
+  font-weight: 700 !important;
+  font-size: 14px;
+  font-family: 'Ubuntu', sans-serif;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.airline-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  margin-right: .5rem !important;
+  vertical-align: middle;
+}
+
+.h6-line-height {
+  line-height: 8px !important;
+}
+
+.large-row {
+  font-size: 1.2em; /* Adjust font size as needed */
+  padding: 15px; /* Increase padding for larger rows */
+}
+
+.large-row td {
+  padding: 15px; /* Increase padding for table cells if needed */
+}
+
+
+
+.ticket {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  background-color: transparent; 
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), 0 6px 20px rgba(0, 0, 0, 0.05); 
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border-radius: 25px;
+  border: 1px solid #bbb;
+  padding: 2px;
+}
+
+.ticket:hover  {
+  transform: scale(1.02); 
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15), 0 8px 25px rgba(0, 0, 0, 0.1); /* Stronger shadow */
+  border: 1px solid #888; 
+}
+
+.ticket_left {
+  width: 230px;
+  height: 120px;
+  background-color: #ffcfcf;
+  text-align: center;
+  line-height: 100px;
+  border-top-left-radius: 25px;
+  border-bottom-left-radius: 25px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: left;
+  -webkit-mask-image: radial-gradient(circle at 221px  8px, transparent 8px, red 8.5px), linear-gradient(transparent 25%, red 0, red 75%, transparent 0);
+  -webkit-mask-size: 100%, 2px 7px;
+  -webkit-mask-repeat: repeat, repeat-y;
+  -webkit-mask-position: 0 -8px, 222px;
+  -webkit-mask-composite: source-out;
+          mask-composite: subtract;
+
+  z-index: 1;
+}
+
+.ticket_right {
+  width: 130px;
+  height: 120px;
+  background-color: #b6e0d6;
+  text-align: center;
+  align-items: right;
+  line-height: 100px;
+  border-top-right-radius: 25px;
+  border-bottom-right-radius: 25px;
+  padding: 5px;
+  position: relative;
+  z-index: 0;
+}
+
+.grid {
+  left: 20px;
+  display: grid;
+  max-height: 110px;
+  grid-template-columns: 1fr; 
+  max-width: 90%;
+  gap: 1px; 
+  margin-left: 10px;
+}
+
+.ticket_row {
+  height: 25px;
+  background: transparent;
+  //border: 2px solid;
+  text-align: left;
+  display: flex; 
+  align-items: center; 
+  overflow: hidden; 
+  word-wrap: break-word; 
+}
+
+.ticket_img img {
+  height: 40px;         
+  width: 40px;          
+  object-fit: cover;    
+}
+
+.ticket_data {
+  font-weight: bold;
+  flex-grow: 1; 
+  height: 35px;
+  width: auto;         
+  text-align: left;      
+  font-size: 14px;       
+}
+
+.ticket_data_right {
+  font-weight: bold;
+  flex-grow: 1; 
+  height: 35px;
+  text-align: right;  
+  font-size: 14px;       
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.issue_status {
+  background-color: rgb(255, 105, 105);
+  border: none;
+  color: white;
+  padding: 2px 5px;
+  text-align: center; 
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 25px; 
+  display: inline-block; 
+}
+
+
+.pax_count{
+
+}
+
+.booking_status{
+  font-weight: bold;
+}
+
+
+.prn_info{
+
+}
+
+.route_info{
+
+}
+
+.total_amount{
+  
+}
+
+.table-container {
+  width: 100%;
+  display: flex;
+  justify-content: center; 
+  align-items: center; 
+  position: relative; 
+  top: 0;
+  left: 0;
+  margin: 0;
+}
+
+.selected-item {
+  border: 3px solid #13c9ca;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border-radius: 28px;
+}
+
+.selected-item:hover{
+  transform: scale(1.02); 
+
+}

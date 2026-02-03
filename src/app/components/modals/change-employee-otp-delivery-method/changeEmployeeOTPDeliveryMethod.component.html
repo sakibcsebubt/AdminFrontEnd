@@ -1,0 +1,14 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ title }}
+  </h4>
+</div>
+<div class="modal-body" style="height: 150px;">
+  <p>Select Delivery Method For OTP Bellow</p>
+  <ng-select class="w-100" [(ngModel)]="changedOTPDeliveryMethodId" [clearable]="false">
+    <ng-option *ngFor="let a of otpDeliveryMethod" [value]="a.id">{{a.name}}</ng-option>
+  </ng-select>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+  <button type="button" class="btn btn-success" (click)="onSubmit()">{{ btnOkText }}</button>
+</div>

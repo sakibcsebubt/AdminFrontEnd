@@ -1,0 +1,55 @@
+Release Date: 05-03-2024
+
+Version: 1.11.0
+
+New Requirement Implementation:
+	1. Booking Fail Report
+	2. Ticket Fail Report
+	3. ReConciliation Sales Report
+	4. Logs:
+		a. Employee Management
+			i. Department
+			ii. Designation
+			iii. Role Group 
+		b. Supplier Management
+			i. Supplier Type
+		c. B2B management
+			i. Account Manager
+			ii. Category
+			iii. Zone
+		d. Currency Management
+			i. Currency
+		e. Settings
+			i. Airline Allow
+			ii. Airline Block
+			iii. Airport Block
+	 	f. Agent Email Change Log
+		g. Agent Password Change Log
+		h. Agent Name Change log
+	5.  Excel Download
+		a. Booking Management B2B
+		b. Booking Management API
+		c. Manual Ticket B2B
+		d. ReConciliation Sales Report
+	6. Manual Ticket Filter Option For (Manual, Import)
+	7. Ticket Reissue PNR Change Option
+	8. Menu Wise Action Separation
+	9. Quick Passenger Duplicate Passport
+	10. Reports -> Agent Information -> Account Manager column added to Export File
+	11. Partial Payment -> Denial Logs -> Partial Payment Denial Log History
+	12. Reports -> B2b Sales Report -> Aircraft Model Column Added
+	13. View Receipt Export File -> `Updated By` Column Added
+	14. Reports -> Sales Report Multiple/B2B -> (B2B, API, B2B + API)
+	15. Reports > ReConciliation Sales Report -> New Filter -> Ticket No, Tnx No, Pax Name, Trip Type, Flight No, Flight Type, Partial payment, Booking Date
+
+Bug Fix:
+	1. Same Agent Multiple Approval Prevented.
+	2. Quick Passenger Duplicate Passport Issue Fix
+	3. Settings -> Airline Refundable Configuration Log Issue Fix
+	4. Reports -> Sales Report Details -> Issue Date now showing in Export File
+	5. Reports -> Sales Report B2B -> Ticket Number Issue Fix
+	6. Mail Invoice -> Email Error Fix
+	7. View Receipt Export -> File Name Fix
+
+Improvement: 
+	1. SignalR Notification

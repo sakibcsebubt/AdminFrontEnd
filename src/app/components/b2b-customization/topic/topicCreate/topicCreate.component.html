@@ -1,0 +1,32 @@
+<div class="modal-header">
+    <h4 class="modal-title">{{ title }}</h4>
+</div>
+<div class="modal-body" style="height: auto;">
+    <div class="row">
+        <div class="form-group col-3">
+            <label for="topicLanguage">Language <span style="color: red;">*</span></label>
+            <ng-select (change)="getCategoryListByLanguage()" [(ngModel)]="updateTopicLanguage"
+                placeholder="- - Please Select a Language - -">
+                <ng-option [value]=languages.En>English</ng-option>
+                <ng-option [value]=languages.Bn>বাংলা</ng-option>
+            </ng-select>
+        </div>
+
+        <div class="form-group col">
+            <label for="categoryName">Category </label>
+            <ng-select [(ngModel)]="updateCategoryId" placeholder="- - Please Select a Category - -">
+                <ng-option class="form-control" *ngFor="let c of categoryListByLanguage"
+                    [value]="c.id">{{c.categoryName}}</ng-option>
+            </ng-select>
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="topicName">Topic Description <span style="color: red;">*</span></label>
+        <textarea [(ngModel)]="updateTopicName" class="form-control" id="topicName"
+            rows="5">{{ updateTopicName }}</textarea>
+    </div>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+    <button type="button" class="btn btn-success" (click)="onSubmit()">{{ btnOkText }}</button>
+</div>

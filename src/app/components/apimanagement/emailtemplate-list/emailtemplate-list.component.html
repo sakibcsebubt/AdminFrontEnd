@@ -1,0 +1,117 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>Email Template List</h5>
+        </div>
+        <div class="card-body">
+            <div class="btn-popup pull-right">
+                <a *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+                    class="btn btn-secondary" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+            </div>
+            <div style="overflow-x: auto; max-height: 68vh;overflow-y: auto;" id="auto-height">
+            <table class="table table-hover" style="min-width: 1200px; width: 100%">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Email Type</th>
+                        <th>Name</th>
+                        <th>Code</th>
+                        <th>Subject</th>
+                        <th>Sender</th>
+                        <th>Is Active</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let user of emailtemplate_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ user.emailTypeName }}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.code }}</td>
+                        <td>{{ user.subject }}</td>
+                        <td>{{ user.sender }}</td>
+                        <td>{{ user.isActive == true ? 'Active' : 'In Active'}}</td>
+                        <td>
+                            <a *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('editEvent',user)"><i
+                                    class="fa fa-pencil-square-o"></i></a>
+                            <a *ngIf=" _commonService.CheckPermission(_commonService.Delete,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('deleteEvent',user)"><i
+                                    class="fa fa-trash-o"></i></a>
+                            <button *ngIf="user.modifiedBy != null" class="btn btn-outline-info btn-sm mb-2 mx-1"
+                                href="javascript:void(0)"
+                                (click)="openTempleteStatusLogHistory(contentTempleteStatusLog,user)">H</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls *ngIf="emailtemplate_list.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+
+
+<ng-template #contentTempleteStatusLog let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Email templete status log History</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <!-- <h4>Api info status log history</h4> -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- <div class="card-title">
+                    </div> -->
+                    <div style="overflow-y: hidden;">
+                        <table class="table cart-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>SL</th>
+                                    <th>Modified By</th>
+                                    <th>Email</th>
+                                    <th>Modified Date</th>
+                                    <th>Name</th>
+                                    <th>Code</th>
+                                    <th>Subject</th>
+                                    <th>Sender</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let item of Log_History| paginate: {id: 'pagination1',  itemsPerPage: pageSizeLog, currentPage: pageNoLog, totalItems: totalRecorLog };let i=index">
+                                    <td>{{i+1}}</td>
+                                    <td>{{item.fullName}}</td>
+                                    <td>{{item.email}}</td>
+                                    <td>{{item.modifiedDate | date:clientInfo.dateFormat}}</td>
+                                    <td>{{item.name}}</td>
+                                    <td>{{item.code}}</td>
+                                    <td>{{item.subject}}</td>
+                                    <td>{{item.sender}}</td>
+                                    <td>{{item.isActive == true ? 'Active' :'Inactive'}}</td>
+                                    <td>{{item.action == 5 ? 'Update':''}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-center">
+                            <pagination-controls id="pagination1" *ngIf="Log_History.length>0"
+                                (pageChange)="pageChangeEventLogHistory($event)">
+                            </pagination-controls>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

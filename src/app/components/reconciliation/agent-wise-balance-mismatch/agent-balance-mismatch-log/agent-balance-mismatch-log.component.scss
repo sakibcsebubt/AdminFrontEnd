@@ -1,0 +1,26 @@
+.table{
+    table-layout: fixed;
+    width: 100%;
+}
+.table th,
+.table td {
+  width: 130px; 
+  text-overflow: ellipsis; 
+  white-space: nowrap; 
+  overflow: hidden;
+  padding: 5px; 
+}
+.table-container {
+    height: 300px; 
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+    border: 1px solid #ddd; 
+  }
+  .remarks-wrap {
+    max-width: 350px;
+    word-wrap: break-word !important;
+    text-align: left;
+    white-space: normal; 
+    overflow-y: auto;
+  }

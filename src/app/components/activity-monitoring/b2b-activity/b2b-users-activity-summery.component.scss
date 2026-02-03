@@ -1,0 +1,41 @@
+.my-table {
+  border: 1px solid darkcyan;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.my-table th {
+  background: lightcyan;
+  border: 1px solid darkcyan;
+  border-collapse: collapse;
+  text-align: center;
+  word-wrap: break-word;
+  padding: 0.2rem;
+}
+
+.my-table td {
+  border: 1px dashed darkcyan;
+  border-collapse: collapse;
+  word-wrap: break-word;
+  padding: 0.2rem;
+}
+
+.btn-outline-primary {
+  border: 1px solid darkcyan !important;
+  color: darkcyan !important;
+
+  &:hover, &:focus, &:active, &.active {
+    background: darkcyan !important;
+    color: white !important;
+  }
+}
+
+.my-table-body-support{
+  overflow-y: scroll;
+  max-height: 55vh;
+}
+
+.my-table-head-support{
+  overflow-y: scroll;
+}
+

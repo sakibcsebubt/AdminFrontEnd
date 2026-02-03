@@ -1,0 +1,271 @@
+<div class="container-fluid" id="search">
+    <div class="card" style="margin-bottom: .1rem">
+        <div class="card-body">
+            <div style="margin: 1px">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="toggle-search">
+                            <h5>Reissue List
+                                <span *ngIf="fromDate">[Date:
+                                    <span *ngIf="fromDate===toDate">{{fromDate|date:'dd MMM, yyyy'}}]</span>
+                                    <span *ngIf="fromDate!==toDate">
+                                        {{fromDate|date:'dd MMM, yyyy'}} - {{toDate|date:'dd MMM, yyyy'}}]
+                                    </span>
+                                </span>
+                                <span *ngIf="!fromDate">[Date: Any]</span>
+                                <span *ngIf="agentId">[Agent: {{getAgentName()}}]</span>
+                                <span *ngIf="!agentId">[Agent: Any]</span>
+                            </h5>
+                            <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                                (click)="searchCollapse()">
+                                <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                                    [title]="isCollapsed?'Show Search Options': 'Hide Search Options'"
+                                    style="padding: .1rem;"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="collapseExample" [ngbCollapse]="isCollapsed" style="border-top: 1px solid lightgray;">
+                    <form [formGroup]="reportForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Agent</label>
+                                <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Agent">
+                                    <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Reissue Date From</label>
+                                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Reissue Date To</label>
+                                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Item Per page</label>
+                                <ng-select class="col-xl-10 col-md-10" formControlName="pageSize"
+                                    placeholder="Item Per Page">
+                                    <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-12" style="padding-top: 1rem">
+                                <div class="pull-left">
+                                    <button type="button" class="btn btn-primary" (click)="SetDate(0)">Today
+                                    </button>&nbsp;
+                                    <button type="button" class="btn btn-primary" (click)="SetDate(6)">7
+                                        Days
+                                    </button>&nbsp;
+                                    <button type="button" class="btn btn-primary" (click)="SetDate(29)">30
+                                        Days
+                                    </button>&nbsp;
+                                    <button type="button" (click)="clearForm()" class="btn btn-warning">Clear
+                                    </button>&nbsp;
+                                    <button type="button" (click)="search()" class="btn btn-primary">Search
+                                    </button>
+                                </div>
+                                <div class="float-right col-md-2">
+                                    <ng-select class="col-xl-10 col-md-10 mb-3 btn btn-primary" (change)="exportSearch($event)"
+                                      placeholder="Select Type">
+                                      <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                                      </ng-option>
+                                    </ng-select>
+                                  </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="card" style="margin-bottom: .1rem">
+        <div class="card-body">
+            <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto; margin: 1px;" id="auto-height">
+                <table class="table table-cart table-bordered" style="min-width: 2500px; width: 100%;">
+                    <thead class="headingFixedTop">
+                        <tr class="text-center">
+                            <th colspan="45">
+                                Reissue List
+                                <span *ngIf="fromDate">[Date:
+                                    <span *ngIf="fromDate===toDate">{{fromDate|date:'dd MMM, yyyy'}}]</span>
+                                    <span *ngIf="fromDate!==toDate">
+                                        {{fromDate|date:'dd MMM, yyyy'}} - {{toDate|date:'dd MMM, yyyy'}}]
+                                    </span>
+                                </span>
+                                <span *ngIf="!fromDate">[Date: Any]</span>
+                                <span *ngIf="agentId">[Agent: {{getAgentName()}}]</span>
+                                <span *ngIf="!agentId">[Agent: Any]</span>
+                            </th>
+                          </tr>
+                        <tr style="white-space: nowrap">
+                            <th>SL</th>
+                            <th>Agent Code</th>
+                            <th>Agent Name</th>
+                            <th>Lead Pax</th>
+                            <th>Ticket Number</th>
+                            <th>Booking Date</th>
+                            <th>Issue Date</th>
+                            <th>Flight Date</th>
+                            <th>Route</th>
+                            <th>Trip Type</th>
+                            <th class="text-right">Segment Count</th>
+                            <th>Airline</th>
+                            <th>Booking Id</th>
+                            <th>Supplier</th>
+                            <th>Airline PNR</th>
+                            <th>Supplier PNR</th>
+                            <th class="text-right">Base</th>
+                            <th class="text-right">Tax</th>
+                            <th class="text-right">AIT</th>
+                            <th class="text-right">Gross Fare</th>
+                            <th class="text-right">Discount</th>
+                            <th class="text-right">Net Fare</th>
+                            <th>Ticket Number</th>
+                            <th>Booking Date</th>
+                            <th>Reissue Date</th>
+                            <th>Flight Date</th>
+                            <th>Route</th>
+                            <th>Trip Type</th>
+                            <th class="text-right">Segment Count</th>
+                            <th>Airline</th>
+                            <th>Booking ID</th>
+                            <th>Supplier</th>
+                            <th>Airline PNR</th>
+                            <th>Supplier PNR</th>
+                            <th class="text-right">Base</th>
+                            <th class="text-right">Tax</th>
+                            <th class="text-right">AIT</th>
+                            <th class="text-right">Gross Fare</th>
+                            <th class="text-right">Discount</th>
+                            <th class="text-right">Net Fare</th>
+                            <th class="text-right">Reissue Charge</th>
+                            <th class="text-right">Admin Fee</th>
+                            <th class="text-right">Reissued Amount</th>
+                            <th class="text-right">Reissue Status</th>
+                            <th>Sector</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container
+                            *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                            <tr>
+                                <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                                <td>{{data.agentCode}}</td>
+                                <td>{{data.agentName}}</td>
+                                <td>{{data.leadPax}}</td>
+                                <td>{{data.old_TicketNumber}}</td>
+                                <td>{{data.bookingDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                                <td>{{data.issueDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                                <td>{{data.old_FlightDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                                <td>{{data.old_Route}}</td>
+                                <td>{{data.old_TripType}}</td>
+                                <td class="text-right">{{data.old_SegmentCount}}</td>
+                                <td>{{data.old_Airline}}</td>
+                                <td>{{data.old_BookingId}}</td>
+                                <td>{{data.old_Supplier}}</td>
+                                <td>{{data.old_AirlinePnr}}</td>
+                                <td>{{data.old_SupplierPnr}}</td>
+                                <td class="text-right">{{data.old_Base | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.old_Tax | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.old_Ait | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.old_GrossFare | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.old_Discount | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.old_NetFare | number: '1.2-2'}}</td>
+                                <td>{{data.ticketNumber}}</td>
+                                <td>{{data.bookingDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                                <td>{{data.reissueDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                                <td>{{data.flightDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                                <td>{{data.route}}</td>
+                                <td>{{data.tripType}}</td>
+                                <td class="text-right">{{data.segmentCount}}</td>
+                                <td>{{data.airline}}</td>
+                                <td>{{data.bookingId}}</td>
+                                <td>{{data.supplier}}</td>
+                                <td>{{data.airlinePnr}}</td>
+                                <td>{{data.supplierPnr}}</td>
+                                <td class="text-right">{{data.base | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.tax | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.ait | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.grossFare | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.discount | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.netFare | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.reissueCharge | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.adminFee | number: '1.2-2'}}</td>
+                                <td class="text-right">{{data.reissuedAmount | number: '1.2-2'}}</td>
+                                <td>{{data.reissueStatus}}</td>
+                                <td>{{data.sector}}</td>
+                            </tr>
+                        </ng-container>
+                    </tbody>
+                    <tfoot class="totalFixedSH">
+                        <tr *ngIf="!reportList || reportList.length === 0; else summations">
+                            <td colspan="45" class="text-danger">No Content Found!!</td>
+                        </tr>
+                        <ng-template #summations>
+                            <tr>
+                                <td colspan="10" style="text-align: right;"><strong>Sub Total</strong></td>
+                                <th class="text-right">{{totalOldSegmentCount}}</th>
+                                <td colspan="5"></td>
+                                <th class="text-right">{{totalOldBase | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalOldTax | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalOldAit | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalOldGrossFare | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalOldDiscount | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalOldNetFare | number:'0.2-2'}}</th>
+                                <td colspan="6"></td>
+                                <th class="text-right">{{totalSegmentCount}}</th>
+                                <td colspan="5"></td>
+                                <th class="text-right">{{totalBase | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalTax | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalAit | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalGrossFare | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalDiscount | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalNetFare | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalReissueCharge | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalAdminFee | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalReissuedAmount | number:'0.2-2'}}</th>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="10" style="text-align: right;"><strong>Grand Total</strong></td>
+                                <th class="text-right">{{reissueReportTotal.totalOldSegmentCount}}</th>
+                                <td colspan="5"></td>
+                                <th class="text-right">{{reissueReportTotal.totalOldBase | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalOldTax | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalOldAIT | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalOldGrossFare | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalOldDiscount | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalOldNetFare | number:'0.2-2'}}</th>
+                                <td colspan="6"></td>
+                                <th class="text-right">{{reissueReportTotal.totalSegmentCount}}</th>
+                                <td colspan="5"></td>
+                                <th class="text-right">{{totalBase | number:'0.2-2'}}</th>
+                                <th class="text-right">{{totalTax | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalAIT | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalGrossFare | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalDiscount | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalNetFare | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalReissueCharge | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalAdminFee | number:'0.2-2'}}</th>
+                                <th class="text-right">{{reissueReportTotal.totalReissuedAmount | number:'0.2-2'}}</th>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </ng-template>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>

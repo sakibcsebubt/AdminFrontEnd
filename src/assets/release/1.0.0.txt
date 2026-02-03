@@ -1,0 +1,19 @@
+Release Date: 30-05-23
+Version: 1.0.0 (Major.Minor.patch)
+
+New Requirement Implementation:
+1. Live chat for admin panel.
+2. Locked By Status for chat on (ongoing) screen
+3. New line upon pressing 'Enter' key on support chat screen.
+4. Seperate notification screen and list for Support, Transaction, Booking, Ticketing and All categories.
+5. Import PNR Existing data update.
+	a. New feature added for updating existing imported pnr data like price change, passenger info change etc. 
+	b. It will no longer show the message "This PNR already Exists" rather show an update message.
+
+Bug Fix:
+1. Correction on active credit check to show/hide issue button (B2B)
+2. Account ledger remarks show after make invoice
+2. All Reports (Internal Mechanism) for faster data retrive.
+
+Feature Disabled:
+1. Top-up delete feature temporarily disabled (due to dependency. will be enabled on next release) as we are woking on a better top-up delete option.

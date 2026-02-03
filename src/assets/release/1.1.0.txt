@@ -1,0 +1,44 @@
+Release Date:14-06-2023
+Version: 1.1.0
+
+New Requirement Implementation:
+1. In make receipt when type is 'refund' new fields added 'PNR,Ticket No'.
+2. Previously removed feature 'approved top-up delete' has been re-enabled. (Now any top-up approved after 5th of may 2023 can be deleted).
+3. Parent agent is now able to know that which child agent purchase which ticket. [B2B and Admin portal].
+4. Void ticket auto refund
+5. Halt option for b2b agent so that the user can't able to perform any transaction. This action will have impact on the following area.
+	i. Issue Ticket(B2B)
+	ii. Ticket Ordered(B2B)
+	iii. Make Invoice(Admin)
+	iv. Manual Ticket(Admin)
+	v. Re-Issue(Admin)
+	vi. Import-PNR(Admin)
+	vii. Booking(Admin)
+	viii. Ticketing(Admin)
+	ix. Failed Booking(Admin)
+6.Admin will be able to deduct balance from agent even if agent balance goes to negative state. This action will have impact on the following area.
+	i. Make Invoice
+	ii. Manual Ticket
+	iii. Re-Issue
+	iv. Import-PNR
+	v. Booking
+	vi. Ticketing
+	vii. Failed Booking
+7. Baggage Amount and unit can be edited while importing a pnr
+8. Option to deduct balance at step-1 of manual booking with the following configuration:
+	i. Agent balance will be deducted at manual booking step-1 if 'deduct balance' option is selected.
+	ii. If the price has been deducted at the first step, then there will be no further payment opt in the step 2 of manual booking or vice versa
+9. Reissue charge is now refundable. Refund Adjustment Effect on :
+	i. Canceled Ticket
+	ii. Void Ticket Summary
+	iii. Void Ticket Details
+10. Agent Account Name Can Be Changed Under 'B2B Management -> Reset Agent Password' -> CN Menu
+11. Transaction Number format change Like 'MR2306130000100001' Format(InvoiceTYpe(2)-YYMMDD(6)-AgentCode(5)-Serialno(5))
+12. Cashback Setting Change For Various Rule
+13. Dynamic Ait Value work who can set by User.
+
+Bug Fix:
+1. Agent Balance Summery 'Negative Positive search not working' fixed
+
+Requirement That Was Already Implemented:
+1. Tracking of re-issued ticket on report (B2B)

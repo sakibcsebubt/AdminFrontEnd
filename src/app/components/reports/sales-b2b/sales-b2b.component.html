@@ -1,0 +1,300 @@
+<!-- Container-fluid starts-->
+
+<div class="container-fluied" id="search">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="toggle-search">
+                <h5>Air Sales Report {{status}}
+                    <span *ngIf="oldFromDate">[Date:
+                        <span *ngIf="oldFromDate===oldToDate">{{oldFromDate|date:'dd MMM, yyyy'}}]</span>
+                        <span *ngIf="oldFromDate!==oldToDate">
+                            {{oldFromDate|date:'dd MMM, yyyy'}} - {{oldToDate|date:'dd MMM, yyyy'}}]
+                        </span>
+                    </span>
+                    <span *ngIf="!oldFromDate">[Date: Any]</span>
+                    <span *ngIf="oldAgentId">[Agent: {{getAgentName()}}]</span>
+                    <span *ngIf="!oldAgentId">[Agent: Any]</span>
+                </h5>
+                <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                    (click)="searchCollapse()">
+                    <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                        [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+                </button>
+            </div>
+            <div class="card tab2-card" id="collapseExample" [ngbCollapse]="isCollapsed">
+                <div class="card-body tab2-card">
+                    <form [formGroup]="reportForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div *ngIf="status == 'B2B' || status == 'API'" class="col-md-3">
+                                <label style="padding-top: 5px;">Agent</label>
+                                <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Agent">
+                                    <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div  class="col-md-3">
+                                <label style="padding-top: 5px;">Date Type</label>
+                                <ng-select class="col-xl-10 col-md-10" formControlName="dateType" placeholder="Date Type">
+                                    <ng-option *ngFor="let a of dateTypeList" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+
+                            <div *ngIf="reportForm.value.dateType == 0" class="col-md-3">
+                                <label style="padding-top: 5px;">Booking Date From</label>
+                                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                            </div>
+                            <div *ngIf="reportForm.value.dateType == 0" class="col-md-3">
+                                <label style="padding-top: 5px;">Booking Date To</label>
+                                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                            </div>
+                            <div *ngIf="reportForm.value.dateType == 1" class="col-md-3">
+                                <label style="padding-top: 5px;">Ticket Issue Date From</label>
+                                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                            </div>
+                            <div *ngIf="reportForm.value.dateType == 1" class="col-md-3">
+                                <label style="padding-top: 5px;">Ticket Issue Date To</label>
+                                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                            </div>
+                            <div  class="col-md-3">
+                                <label style="padding-top: 5px;">Booking Type</label>
+                                <ng-select class="col-xl-10 col-md-10" formControlName="bookingType" placeholder="Booking Type">
+                                    <ng-option *ngFor="let a of bookingTypeList" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Booking Id</label>
+                                <input type="text" class="form-control col-xl-10 col-md-10" formControlName="uniqueTransID"/>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Supplier PNR</label>
+                                <input type="text" class="form-control col-xl-10 col-md-10" formControlName="pnr"/>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Airline</label>
+                                <ng-select class="col-xl-10 col-md-10" formControlName="airlineCode" placeholder="Airline">
+                                    <ng-option *ngFor="let airline of airlineList" [value]="airline.code">{{airline.name}}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Zone</label>
+                                <ng-select class="col-xl-10 col-md-10" formControlName="zoneId" placeholder="Zone">
+                                  <ng-option *ngFor="let a of zoneList" [value]="a.id">{{a.name}}</ng-option>
+                                </ng-select>
+                              </div>        
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Item Per page</label>
+                                <ng-select class="col-xl-10 col-md-10" formControlName="pageSize"
+                                    placeholder="Item Per Page">
+                                    <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-12" style="padding-top: 1rem">
+                                <div class="pull-left">
+                                    <button type="button" class="btn btn-primary"
+                                        (click)="SetDate(0)">Today</button>&nbsp;
+                                    <button type="button" class="btn btn-primary" (click)="SetDate(6)">7
+                                        Days</button>&nbsp;
+                                    <button type="button" class="btn btn-primary" (click)="SetDate(29)">30
+                                        Days</button>&nbsp;
+                                    <button type="button" (click)="clearForm()"
+                                        class="btn btn-warning">Clear</button>&nbsp;
+                                    <button type="button" (click)="getReports(this.isPageLoading)"
+                                        class="btn btn-primary">Search</button>
+                                </div>
+                                <div class="pull-right">
+                                    <button type="button" class="btn btn-success mx-1"
+                                        (click)="fileDownloadExcel()">Export To Excel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <div style="overflow-x: auto; max-height: 48vh;overflow-y: auto; margin: 1px;" id="auto-height">
+                <table class="table table-cart table-bordered" style="min-width: 2500px; width: 100%;">
+                    <thead class="headingFixedTop">
+                        <tr>
+                            <th colspan="39">
+                                Air Sales Report {{status}}
+                                <span *ngIf="oldFromDate">[Date:
+                                    <span *ngIf="oldFromDate===oldToDate">{{oldFromDate|date:'dd MMM, yyyy'}}]</span>
+                                    <span *ngIf="oldFromDate!==oldToDate">
+                                        {{oldFromDate|date:'dd MMM, yyyy'}} - {{oldToDate|date:'dd MMM, yyyy'}}]
+                                    </span></span>
+                                <span *ngIf="!oldFromDate">[Date: Any]</span>
+                                <span *ngIf="oldAgentId">[Agent: {{getAgentName()}}]</span>
+                                <span *ngIf="!oldAgentId">[Agent: Any]</span>
+                            </th>
+                        </tr>
+                        <tr style="white-space: nowrap">
+                            <th>SL</th>
+                            <th *ngIf="status == 'B2B' || status == 'API'" rowSpan="2"></th>
+                            <th *ngIf="status == 'B2B' || status == 'API'">Agent Name</th>
+                            <th>Booked Type</th>
+                            <th>Booked Date</th>
+                            <th>Issue Date</th>
+                            <th>Travel Date</th>
+                            <th>Ticket Count</th>
+                            <th>Airline PNR</th>
+                            <th>Supplier PNR</th>
+                            <th>Ticket Number</th>
+                            <th>RBD</th>
+                            <th>Ticket Status</th>
+                            <th>Pax Name</th>
+                            <th>Pax Group</th>
+                            <th>Carrier</th>
+                            <th>Supplier</th>
+                            <th>Routing</th>
+                            <th>Sector</th>
+                            <th>Currency</th>
+                            <th>Base Fare</th>
+                            <th>TAX</th>
+                            <th>AIT</th>
+                            <th>Net Fare</th>
+                            <th>Gross Fare</th>
+                            <th>Sup_Airline tkt Com</th>
+                            <th>Supplier Commission</th>
+                            <th>Total Sup Payable Price</th>
+                            <th>User Ticket Com</th>
+                            <th>User Com </th>
+                            <th>Markup</th>
+                            <th>Service Charge</th>
+                            <th>Discount Code</th>
+                            <th>Discount</th>
+                            <th>Rebate</th>
+                            <th>Total B2B Price</th>
+                            <th>Invoice No</th>
+                            <th>Customer Name</th>
+                            <th>Created By</th>
+                            <th>Aircraft Model</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container
+                            *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                            <tr>
+                                <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                                <td *ngIf="(status == 'B2B'|| status == 'API') && data.ticketCount>1"
+                                    (click)="loadRowClick(data)">
+                                    <i *ngIf="!data.isExpand" class="fa fa-plus-circle"></i>
+                                    <i *ngIf="data.isExpand" class="fa fa-minus-circle"></i>
+                                </td>
+                                <td *ngIf="data.ticketCount==1"></td>
+                                <td *ngIf="status == 'B2B'|| status == 'API'">{{data.agentCode != null &&
+                                    data.agentCode!= "" ? "("+data.agentCode+") "+ data.agentName :""}}</td>
+                                <td>{{data.bookingType }}</td>
+                                <td>{{data.bookingDate }}</td>
+                                <td>{{data.issueDate }}</td>
+                                <td>{{data.depatureDate }}</td>
+                                <td>{{ data.ticketCount }}</td>
+                                <td>{{data.airlinePNR}}</td>
+                                <td>{{data.supplierPNR}}</td>
+                                <td>{{data.ticketNumbers}}</td>
+                                <td>{{data.rbd}}</td>
+                                <td>{{data.ticketStatus}}</td>
+                                <td>{{data.paxName}}</td>
+                                <td>{{data.paxGroup}}</td>
+                                <td>{{data.carrier}}</td>
+                                <td>{{data.interface}}</td>
+                                <td>{{data.routing}}</td>
+                                <td>{{data.flightType}}</td>
+                                <td>{{data.currency}}</td>
+                                <td class="text-right">{{data.baseFareBDT}}</td>
+                                <td class="text-right">{{data.taX1}}</td>
+                                <td class="text-right">{{data.ait}}</td>
+                                <td class="text-right">{{data.netFare}}</td>
+                                <td class="text-right">{{data.grossFare}}</td>
+                                <td class="text-right w-100">{{data.supAirlinetktCom}}</td>
+                                <td class="text-right">{{data.suplierCommissionBDT}}</td>
+                                <td class="text-right">{{data.totalSupPayablePrice}}</td>
+                                <td class="text-right">{{data.b2BTicketCom}}</td>
+                                <td class="text-right">{{data.b2BComBDT}}</td>
+                                <td class="text-right">{{data.markup}}</td>
+                                <td class="text-right">{{data.serviceCharge}}</td>
+                                <td>{{data.discountCode}}</td>
+                                <td class="text-right">{{data.discountBDT}}</td>
+                                <td class="text-right">{{data.rebateBDT}}</td>
+                                <td class="text-right">{{data.totalB2BPrice}}</td>
+                                <td>{{data.invNo}}</td>
+                                <td>{{data.customerName}}</td>
+                                <td title="Date & Time :{{data.issueDate}}">
+                                    {{data.userName}}
+                                </td>
+                                <td>{{ data.aircraftModel }}</td>
+                            </tr>
+                            <tr *ngIf="data.isExpand">
+                                <td colspan="4">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <!-- <th>SL</th> -->
+                                            <th>Pax Name</th>
+                                            <th>Ticket Number</th>
+                                            <th>Base Price</th>
+                                            <th>Tax</th>
+                                            <th>Total Price</th>
+                                        </thead>
+                                        <tbody>
+                                            <tr *ngFor="let data of reportDetailsList">
+                                                <td>{{data.paxNames}}</td>
+                                                <td>{{data.ticketNumbers}}</td>
+                                                <td>{{data.basePriceSelling | number:'0.2-2'}}</td>
+                                                <td>{{data.taxesSelling | number:'0.2-2'}}</td>
+                                                <td>{{data.priceSelling | number:'0.2-2'}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </ng-container>
+                        
+                    </tbody>
+                    <tfoot class="totalFixedSH">
+                        <tr *ngIf="!reportList || reportList.length === 0">
+                            <td colspan="25" class="text-danger">No Content Found!!</td>
+                        </tr>
+                        <tr *ngIf="reportList.length > 0">
+                            <td *ngIf="status == 'B2B' || status == 'API'" class="text-right" colspan="20">
+                                <strong>Grand Total :</strong>
+                            </td>
+                            <td *ngIf="status == 'B2C'" class="text-right" colspan="18"><strong>Grand Total
+                                    :</strong> </td>
+                            <td class="text-right font-weight-bold">{{totalBaseFare |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalTax1 |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalAIT |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalNetFAre |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalGrossFare |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalSupAirlineTktCom |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalAirlineCom |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalSupPayblePrice |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalUserTktComm |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalUserComm |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalMarkup |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalServiceCharge |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold"></td>
+                            <td class="text-right font-weight-bold">{{totalDiscount |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalRabate |number:'1.2-2'}}</td>
+                            <td class="text-right font-weight-bold">{{totalB2BPrice |number:'1.2-2'}}</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>

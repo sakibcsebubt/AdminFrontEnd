@@ -1,0 +1,156 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card tab2-card">
+        <div class="card-header">
+          <h5>{{ isEdit === false ? "Add" : "Edit" }} Email Template</h5>
+        </div>
+        <div class="card-body tab2-card">
+          <form
+            [formGroup]="emailtemplateForm"
+            class="needs-validation user-add"
+          >
+            <div class="row">
+              <div class="col-md-8">
+                <div class="form-group row">
+                  <label class="col-xl-4 col-md-4"
+                    ><span>*</span> Email Type</label
+                  >
+                  <ng-select
+                    class="col-xl-8 col-md-8"
+                    formControlName="emailTypeId"
+                    placeholder="Email Type"
+                  >
+                    <ng-option *ngFor="let a of emailtypeList" [value]="a.id">{{
+                      a.name
+                    }}</ng-option>
+                  </ng-select>
+                </div>
+                <div class="form-group row">
+                  <label class="col-xl-4 col-md-4"><span>*</span> Name</label>
+                  <input
+                    class="form-control col-xl-8 col-md-8"
+                    placeholder="Name"
+                    formControlName="name"
+                    type="text"
+                  />
+                </div>
+                <div class="form-group row" *ngIf="isEdit == false">
+                  <label class="col-xl-4 col-md-4"><span>*</span> Code</label>
+                  <input
+                    class="form-control col-xl-8 col-md-8"
+                    placeholder="Code"
+                    formControlName="code"
+                    type="text"
+                  />
+                </div>
+                <div class="form-group row">
+                  <label class="col-xl-4 col-md-4"
+                    ><span>*</span> Subject</label
+                  >
+                  <input
+                    class="form-control col-xl-8 col-md-8"
+                    placeholder="Subject"
+                    formControlName="subject"
+                    type="text"
+                  />
+                </div>
+                <div class="form-group row">
+                  <label class="col-xl-4 col-md-4"><span>*</span> Body</label>
+                  <angular-editor
+                    class="col-xl-8 col-md-8"
+                    aria-placeholder="Body"
+                    formControlName="body"
+                    [config]="config"
+                    style="padding: 0px"
+                  ></angular-editor>
+                </div>
+                <div *ngIf="this.emailtemplateForm.controls.isSecuritySensitive.value != true" class="form-group row">
+                  <label class="col-xl-4 col-md-4">CC</label>
+                  <input
+                    class="form-control col-xl-8 col-md-8"
+                    placeholder="CC"
+                    formControlName="ccEmails"
+                    type="text"
+                  />
+                </div>
+                <div class="form-group row">
+                  <label class="col-xl-4 col-md-4"><span>*</span> Sender</label>
+                  <input
+                    class="form-control col-xl-8 col-md-8"
+                    placeholder="Sender"
+                    formControlName="sender"
+                    type="text"
+                  />
+                </div>
+
+                <div class="form-group row">
+                  <label class="col-xl-4 col-md-4">Is Active?</label>
+                  <input
+                    type="radio"
+                    formControlName="isActive"
+                    [value]="true"
+                  />
+                  Active &nbsp;<input
+                    type="radio"
+                    formControlName="isActive"
+                    [value]="false"
+                  />
+                  Inactive
+                </div>
+
+                <div class="form-group row security-sensitive-container">
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      id="inp-sensitive"
+                      formControlName="isSecuritySensitive"
+                    />
+                    <label class="form-check-label" for="inp-sensitive">
+                      Is Security Sensitive
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-1"></div>
+              <div class="col-md-3">
+                <h4>Keyword List</h4>
+                <table class="table table-bordered table-hover">
+                  <tr>
+                    <th>Name</th>
+                    <th>Variable</th>
+                  </tr>
+                  <tr *ngFor="let item of emailkeywordList">
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.variable }}</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+          </form>
+
+          <div class="pull-right">
+            <button
+              type="button"
+              (click)="backToList()"
+              class="btn btn-warning"
+            >
+              Back</button
+            >&nbsp;
+            <button
+              type="button"
+              (click)="onSubmit()"
+              [disabled]="emailtemplateForm.invalid"
+              class="btn btn-primary"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Container-fluid Ends-->

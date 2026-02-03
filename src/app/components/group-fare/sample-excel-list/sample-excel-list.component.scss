@@ -1,0 +1,84 @@
+$active-excel-background: #E8F5E9;
+$active-exel-border: #4CAF50;
+$lb-light: #E1F5FE;
+$lb: #03A9F4;
+
+.active-excel-container {
+    background-color: $active-excel-background;
+    border: 2px dotted $active-exel-border;
+    padding: 1.3rem;
+    border-radius: 5px;
+    margin-top: 0.5rem;
+}
+
+.btn-excel-download {
+    text-decoration: none;
+    background-color: whitesmoke;
+    color: $active-exel-border;
+    border: 1px solid $active-exel-border !important;
+    font-size: 4rem;
+    padding: 1rem;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+    transition: color 0.3s;
+
+    &:hover {
+        background-color: $active-exel-border;
+        color: white;
+    }
+}
+
+.btn-prev-excel-download {
+    background-color: whitesmoke;
+    color: $active-exel-border;
+    border: 1px solid $active-exel-border;
+    font-size: 0.9rem;
+    padding: 0.3rem;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+    transition: color 0.3s;
+    text-decoration: none;
+
+    &:hover {
+        background-color: $active-exel-border;
+        color: white;
+    }
+}
+
+.active-details-section {
+    margin-left: 2rem;
+}
+
+.excel-heading {
+    font-size: 1.2rem;
+}
+
+.btn-excel-upload {
+    background-color: white;
+    color: $lb;
+    border-color: $lb;
+    font-size: 0.85rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+    transition: color 0.3s;
+    margin-left: 1rem;
+    margin-bottom: 0.5rem;
+
+    &:hover {
+        background-color: $lb;
+        color: white;
+    }
+}
+
+.previous-excel-container {
+    margin-top: 1rem;
+}
+
+.prev-table {
+    font-size: 0.8rem;
+}
+
+.column-download {
+    padding: 0.3rem !important;
+}

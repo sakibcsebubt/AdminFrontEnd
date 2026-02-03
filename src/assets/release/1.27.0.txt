@@ -1,0 +1,7 @@
+Release Date 26-01-2025
+Version: 1.27.0
+
+New Requirement Implementation: 
+	1. Implement a new process for importing PNR markup and calculating taxable amounts.
+	2. Implement functionality for handling student fares.
+   

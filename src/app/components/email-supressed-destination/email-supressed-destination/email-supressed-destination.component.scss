@@ -1,0 +1,38 @@
+.ng-select {
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+  
+  .ng-dropdown-panel .scroll-host {
+    max-height: 200px;
+  }
+  
+  .partial-border-table {
+    width: 100%;
+    text-align: left;
+    min-width: 1250px;
+  
+    th,
+    td {
+        border-right: 1px solid lightgray;
+    }
+  }
+  
+  .unit-box {
+    padding: .5rem;
+    box-shadow: 5px 5px 5px lightgray;
+    padding: .5rem;
+    border-radius: 10px;
+    margin-bottom: .5rem;
+    margin-left: .3rem;
+    margin-right: .3rem;
+  
+    td {
+        vertical-align: top;
+    }
+  }
+  
+  .table td,
+  th {
+    vertical-align: middle;
+  }

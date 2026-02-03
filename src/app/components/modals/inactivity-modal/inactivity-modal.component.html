@@ -1,0 +1,21 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        You Have Been Inactive For Approximately
+        <strong class="red">
+            {{securityService.inactiveMinuets}}
+        </strong>
+        Minute(s)
+    </h4>
+</div>
+<div class="modal-body">
+    <div class="container bootstrap snippets bootdey rainbow-text" style="font-size: 1rem;">
+        You will Be Logged Out In Approximately
+        <strong class="red">
+            {{calculateRemainingMinuets()}}
+        </strong>
+        Minute(s)
+    </div>
+</div>
+<div class="modal-footer">
+
+</div>

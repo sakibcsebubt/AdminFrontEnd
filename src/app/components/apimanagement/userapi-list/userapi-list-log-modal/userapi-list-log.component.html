@@ -1,0 +1,49 @@
+<div class="modal-header">
+    <h5 class="modal-title f-w-600">Supplier Associate status log History</h5>
+</div>
+<div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+        <div class="card">
+            <div class="card-body">
+                <div style="overflow-y: hidden;">
+                    <table class="table cart-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>SL</th>
+                                <th>Status By</th>
+                                <th>Email</th>
+                                <th>Status Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                *ngFor="let item of supplierLogs| paginate: { id: 'log-pagination', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                                <td>{{i+1}}</td>
+                                <td>{{item.fullName}}</td>
+                                <td>{{item.email}}</td>
+                                <td>{{item.statusDate | date:'dd-MM-yyyy HH:mm:ss'}}</td>
+                                <td>
+                                    {{item.action == 1 ? 'Active': item.action == 2 ?'Inactive' : item.action == 5 ?
+                                    'Update':''}}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="pull-right">
+                        <pagination-controls id="log-pagination" *ngIf="supplierLogs.length > 0" (pageChange)="pageChangeEvent($event)">
+                        </pagination-controls>
+                    </div>
+                    <div *ngIf="supplierLogs?.length < 1">
+                        <h5 style="text-align: center; color: red; font-style: italic">No Data Found</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-danger" (click)="close()">
+        Close
+    </button>
+</div>

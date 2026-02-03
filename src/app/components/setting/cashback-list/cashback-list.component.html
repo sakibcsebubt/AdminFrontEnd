@@ -1,0 +1,94 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <h5>CashBack Config</h5>
+    </div>
+    <div class="card-body">
+      <div id="search" style="width: 100%">
+        <div style="text-align: right;">
+          <a *ngIf=" commonService.CheckPermission( commonService.Create,actionPermission_list)"
+            class="btn btn-secondary" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+        </div>
+      </div>
+      <div style="overflow-x: auto; overflow-y: auto; width: 100%;" id="auto-height">
+        <table class="table table-hover" style="min-width: 1500px; width: 100%">
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th>Code Name</th>
+              <th>Purpose</th>
+              <th>Zone Name</th>
+              <th>Deposit Type</th>
+              <th>Amount Range</th>
+              <th>Cashback Rate</th>
+              <th>Active Date</th>
+              <th>Status</th>
+              <th>Created By</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let data of cashbackList | paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+              <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+              <td>{{ data.code }}</td>
+              <td>{{ data.purpose}}</td>
+              <td>{{
+                data.zoneId === '0' ? 'All' :
+                (data.zoneId === '-1' ? 'No Zone' :
+                (data.zoneName ? data.zoneName : 'Unknown'))
+                }}</td>
+              <td>{{ data.depositTypeName}}</td>
+              <td>{{ data.minimumAmount}} Tk - {{data.maximumAmount}} Tk</td>
+              <td class="text-center">{{ data.cashbackRate }}%</td>
+              <td>
+                <span *ngIf="data.validFrom !== null"> {{ data.validFrom | date:'dd MMM, yyyy hh:mm a'}}</span>
+                <span *ngIf="data.validFrom === null" style="color:gray">Any</span>
+                <span style="color:gray"> To </span>
+                <span *ngIf="data.validTo !== null">{{data.validTo | date:'dd MMM, yyyy hh:mm a'}}</span>
+                <span *ngIf="data.validTo === null" style="color:gray">Any</span>
+              </td>
+              <td style="vertical-align:middle">
+                <span [ngClass]="data.isActive===true && getStatus(data.validFrom,data.validTo)!==3?'green':'red'">{{
+                  data.isActive === true && getStatus(data.validFrom,data.validTo)!==3? 'Active' : 'DeActive'}}</span>
+                <span *ngIf="data.isActive===true"
+                  [ngClass]="getStatus(data.validFrom,data.validTo)===1?'green': getStatus(data.validFrom,data.validTo)===2?'blue':'red'">
+                  {{getStatus(data.validFrom,data.validTo)===1?'In Effect':
+                  getStatus(data.validFrom,data.validTo)===2?'Up Coming':'Expired'}}
+                </span>
+              </td>
+              <td>{{ data.createdName}}</td>
+              <td>
+                <a *ngIf=" commonService.CheckPermission( commonService.Update,actionPermission_list)"
+                  href="javascript:void(0)" title="Edit" (click)="customEvent($event,1,data)"><i
+                    class="fa fa-pencil-square-o"></i></a>
+                <a href="javascript:void(0)" title="Deactivate"
+                  *ngIf="data.isActive && getStatus(data.validFrom,data.validTo)!==3  && commonService.CheckPermission( commonService.Active,actionPermission_list)"
+                  (click)="customEvent($event,2,data)"><i class="fa fa-lock"></i></a>
+                <a href="javascript:void(0)" title="Activate"
+                  *ngIf="!data.isActive  && commonService.CheckPermission( commonService.Active,actionPermission_list)"
+                  (click)="customEvent($event,3,data)"><i class="fa fa-check-square-o "></i></a>
+                <a *ngIf=" commonService.CheckPermission( commonService.Delete,actionPermission_list)"
+                  href="javascript:void(0)" title="Delete" (click)="customEvent($event,0,data)"><i
+                    class="fa fa-trash-o"></i></a>
+                <button *ngIf="data.modifiedBy != null" class="btn btn-outline-info btn-sm mb-2 mx-1"
+                  href="javascript:void(0)" (click)="customEvent($event,4,data)">H</button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr *ngIf="!cashbackList || cashbackList.length === 0">
+              <td colspan="10" class="text-danger text-center">No Content Found!!</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="cashbackList.length > 0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Container-fluid Ends-->

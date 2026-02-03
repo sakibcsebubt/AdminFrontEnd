@@ -1,0 +1,118 @@
+<div class="container-fluid" id="search">
+    <div class="row">
+        <div class="col-12">
+            <div class="toggle-search">
+                <h5>
+                    <h5>Airline & Cabin Class Wise RBD List</h5>
+                </h5>
+                <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                    (click)="searchCollapse()">
+                    <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                        [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+                </button>
+            </div>
+            <div class="card" style="margin-bottom: 5px;" [ngbCollapse]="isCollapsed">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label style="padding-top: 5px;">Select Airline</label>
+                            <ng-select class="col-xl-10 col-md-10" [(ngModel)]="selectedAirlineCode"
+                                placeholder="Select Airline" (change)="filterData()">
+                                <ng-option *ngFor="let a of dropdownAirlineList" [value]="a.code">{{a.name}}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                        <div class="col-12" style="padding-top: 1rem">
+                            <div class="pull-left">
+                                <div class="btn-group">
+                                    <button type="button" (click)="getDataList()" class="btn btn-primary">
+                                        Refresh
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="pull-right">
+                                <button type="button" (click)="localDownload()" class="btn btn-primary"
+                                    title="Click To Download Filtered JSON Object"
+                                    *ngIf="commonService.CheckPermission(commonService.Download,
+                                    actionPermission_list) && (selectedAirlineCode != null && selectedAirlineCode != undefined && selectedAirlineCode != '')">
+                                    Filtered JSON Object <i class="fa fa-download"></i>
+                                </button> &nbsp;
+                                <button type="button" (click)="fileDownloadJson()" class="btn btn-primary"
+                                    title="Click To Download Entire JSON Object"
+                                    *ngIf="commonService.CheckPermission(commonService.Download, actionPermission_list)">
+                                    Entire JSON Object <i class="fa fa-download"></i>
+                                </button> &nbsp;
+                                <button class="btn btn-info" title="Click To Add" (click)="openCreateModal()"
+                                    *ngIf="commonService.CheckPermission(commonService.Create, actionPermission_list)">
+                                    Add <i class="fa fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid" id="search">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="card" id="auto-height" style="overflow: auto;">
+                        <div class="card-body" style="overflow: auto; padding: .2rem !important">
+                            <div *ngFor="let data of filteredDataList; let i = index">
+                                <table style="width: 100%;" class="unit-box">
+                                    <tr>
+                                        <th style="width: 50px; text-align: center; background: gray; color: white">
+                                            {{ i + 1}}
+                                        </th>
+                                        <td style="width: 5px;"> </td>
+                                        <td style="width: auto">
+                                            <div class="row">
+                                                <div class="col-sm-6 col-xs-12" style="text-align: left;">
+                                                    <b>Airline: </b>
+                                                    {{data?.airlineName?? data?.airlineCode}}
+                                                    &nbsp;<span style="color:red">|</span>&nbsp;
+                                                    <b>Cabin Class: </b>
+                                                    {{data?.cabinClassName?? data?.cabinClass}}
+                                                </div>
+                                                <div class="col-12" style="text-align: left;">
+                                                    <b>RBD: </b>
+                                                    <span *ngFor="let rbd of data.rbd; let i = index">
+                                                        <span style="padding: .2rem;">
+                                                            {{rbd}}
+                                                        </span>
+                                                        <span *ngIf="i<data.rbd.length-1" style="color:red">|</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td style="width:100px; text-align: center; padding-right: 5px;">
+                                            <b style="text-decoration: underline;">Actions</b><br>
+                                            <i class="fa fa-pencil-square-o fa-2x p-1"
+                                                style="color: seagreen; cursor: pointer;"
+                                                *ngIf="commonService.CheckPermission(commonService.Update, actionPermission_list)"
+                                                (click)="openCreateModal(data)" title="Click To Edit"></i>
+                                            <i class="fa fa-history fa-2x p-1" style="color: hotpink; cursor: pointer;"
+                                                (click)="openHistory(data)" title="Click To Show History"></i>
+                                            <i class="fa fa-trash fa-2x p-1" style="color: red; cursor: pointer;"
+                                                *ngIf="commonService.CheckPermission(commonService.Delete, actionPermission_list)"
+                                                (click)="deleteData(data)" title="Click To Delete"></i>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div *ngIf="filteredDataList?.length<1"
+                                style="color: darkred; width: 100%; text-align: center; font-size: 1rem;">
+                                No Content
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

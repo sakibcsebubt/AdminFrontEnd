@@ -1,0 +1,87 @@
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5>Code Share Block</h5>
+                </div>
+            </div>
+            <div class=" btn-popup pull-right">
+                <a class="btn btn-secondary" (click)="openModal(content)"><i class="fa fa-plus"></i></a>
+            </div>
+            <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto; margin-top:8vh;" id="auto-height">
+            <table class=" font-size: 15px; table table-hover" style="min-width: 500px; width: 100%">
+                <thead>
+                    <tr>
+                        <th colspan="4" style=" font-size: 20px; text-align: center; size: 50px;">Code Share Block List
+                        </th>
+                    </tr>
+                    <tr>
+                        <th>SL</th>
+                        <th>Air1</th>
+                        <th>Air2</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let csb of codeShareBlockList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ csb.air1 }}</td>
+                        <td>{{ csb.air2 }}</td>
+                        <td>
+                            <a href="javascript:void(0)" (click)="editRow(content, csb)"><i
+                                    class="fa fa-pencil-square-o"></i></a>
+                            <a href="javascript:void(0)" (click)="onDelete(csb.id)"><i class="fa fa-trash-o"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class=" text-center ">
+                <pagination-controls *ngIf="codeShareBlockList.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #content let-modal style="max-width: 500em;">
+
+    <div class="modal-header">
+        <h5 *ngIf="!isEditOn" class="modal-title f-w-600">Add Code Share Block</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <div class="row">
+                <form [formGroup]="codeShareBlockForm" class="needs-validation user-add">
+                    <div class="form-group row">
+                        <label class="col-xl-3 col-md-4"><span>*</span> Air1</label>
+                        <input class="form-control col-xl-8 col-md-7" placeholder="Code" formControlName="Air1"
+                            type="text" required="">
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-xl-3 col-md-4"><span>*</span> Air2</label>
+                        <input class="form-control col-xl-8 col-md-7" placeholder="Code" formControlName="Air2"
+                            type="text" required="">
+                    </div>
+                </form>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <button *ngIf="!isEditOn" type="button" (click)="onSubmit()" [disabled]="codeShareBlockForm.invalid"
+                        class="btn btn-primary pull-right ">Save</button>
+                </div>
+                <div class="col-md-12">
+                    <button *ngIf="isEditOn" type="button" (click)="onEdit(data)"
+                        [disabled]="codeShareBlockForm.invalid" class="btn btn-primary pull-right ">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</ng-template>

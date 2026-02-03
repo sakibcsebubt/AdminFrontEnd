@@ -1,0 +1,44 @@
+.ng-select {
+    padding-left: 0px;
+    padding-right: 0px;
+}
+
+.ng-dropdown-panel .scroll-host {
+    max-height: 200px;
+}
+.fa-lock{
+    color: rgb(214, 147, 110);
+}
+.fa-check-square-o{
+    color: rgb(76, 170, 101);
+}
+.test{
+         padding-left: 0px;
+         margin-left: 50px;
+}
+
+.red{
+    color:red;
+    border:1px solid red; 
+}
+
+.green{
+    color:green;
+    border:1px solid green; 
+}
+
+.blue{
+    color:blue;
+    border:1px solid blue; 
+}
+
+.red,.green,.blue{
+    border-radius:5px; 
+    padding:2px;
+    margin-left:.1rem;
+}
+
+tr,td, th{
+    vertical-align: middle;
+    text-align: center;
+}

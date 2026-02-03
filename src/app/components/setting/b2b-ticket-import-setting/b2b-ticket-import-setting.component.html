@@ -1,0 +1,50 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <div class="pull-left">
+                <h5>B2B Ticket Import Setting
+                    <span>
+                        <button class="btn btn-info btn-sm" (click)="getList()">
+                            Refresh
+                        </button>
+                    </span>
+                </h5>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto;" id="auto-height">
+            <table class="table table-striped" style="min-width: 300px; width: 100%">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Commission (Percentage)</th>
+                        <th>Service Charge (Flat)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of settings; let i = index">
+                        <td>{{i + 1 }}</td>
+                        <td>
+                            {{item?.commission??'Not Set Yet'}}
+                            <i class="fa fa-history fa-2x pull-right" style="color: deeppink; cursor: pointer;"
+                                (click)="openHistory('commission')" title="Open History"></i>
+                            <i class="fa fa-pencil-square-o fa-2x pull-right" style="color: green; cursor: pointer;"
+                                (click)="Add('commission', item?.commission)" title="Edit/Add"></i>
+                        </td>
+                        <td>
+                            {{item?.serviceCharge??'Not Set Yet'}}
+                            <i class="fa fa-history fa-2x pull-right" style="color: deeppink; cursor: pointer;"
+                                (click)="openHistory('serviceCharge')" title="Open History"></i>
+                            <i class="fa fa-pencil-square-o fa-2x pull-right" style="color: green; cursor: pointer;"
+                                (click)="Add('serviceCharge',item?.serviceCharge)" title="Edit/Add"></i>
+                        </td>
+                    </tr>
+            </table>
+            </div>
+            <div *ngIf="settings?.length<1">
+                <h5 style="text-align: center; color: red; font-style: italic">No Data Found</h5>
+            </div>
+        </div>
+    </div>
+</div>

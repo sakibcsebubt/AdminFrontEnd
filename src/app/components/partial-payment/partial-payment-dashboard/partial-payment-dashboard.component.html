@@ -1,0 +1,251 @@
+<div style="border: 1px solid lightblue; padding: .5rem; border-radius: 10px; margin: 1rem; background: white">
+  <div class="row"
+       style="border: 1px solid lightblue; padding: .5rem; border-radius: 10px; margin: 1rem; background: white">
+    <div class="col-12">
+      <div class="toggle-search" style="height: auto !important; margin-bottom: 0">
+        <h5 style="text-align: center; margin-bottom: 0">
+          Up-Coming Payment [Day Limit: {{OldUpcomingDayRange === 800?'All': OldUpcomingDayRange}}]
+          <span *ngIf="oldAgentId">[Agent: {{getAgentName()}}]</span>
+          <span *ngIf="!oldAgentId">[Agent: Any]</span>
+        </h5>
+        <button type="button" class="btn btn-outline-info" style="width: 3rem; padding: 0"
+                (click)="isCollapsed = !isCollapsed">
+          <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+             [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: 0; margin-top: .2rem">
+          </i>
+        </button>
+      </div>
+      <div [ngbCollapse]="isCollapsed"
+           style="margin-bottom: 0; margin-top: .3rem; border: 1px dashed lightblue; padding: .5rem; border-radius: 10px">
+        <div class="row">
+          <div class="col-md-3">
+            <label>Agent</label>
+            <ng-select [(ngModel)]="agentId">
+              <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+            </ng-select>
+          </div>
+
+        <div class="col-12" style="padding-top: 1rem">
+          <div class="float-left">
+            <button type="button" class="btn btn-info" (click)="setUpComingDay(1)">1 Day</button>&nbsp;
+            <button type="button" class="btn btn-info" (click)="setUpComingDay(2)">2 Days</button>&nbsp;
+            <button type="button" class="btn btn-info" (click)="setUpComingDay(3)">3 Days</button>&nbsp;
+            <button type="button" class="btn btn-info" (click)="setUpComingDay(4)">4 Days</button>&nbsp;
+            <button type="button" class="btn btn-info" (click)="setUpComingDay(5)">5 Days</button>&nbsp;
+            <button type="button" class="btn btn-info" (click)="setUpComingDay(6)">6 Days</button>&nbsp;
+            <button type="button" class="btn btn-info" (click)="setUpComingDay(7)">7 Days</button>&nbsp;
+            <button type="button" class="btn btn-info" (click)="setUpComingDay(8)">8 Days</button>&nbsp;
+            <button type="button" class="btn btn-info" (click)="setUpComingDay(800)">All</button>&nbsp;
+          </div>
+
+            <div class="float-right">
+              <div style="text-align: center">
+                <button type="button" (click)="clear()" class="btn btn-primary">Reset</button>&nbsp;
+                <button type="button" (click)="search()" class="btn btn-success">Search</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-xl-3 col-md-6">
+        <div class="card o-hidden widget-cards" style="cursor: pointer" (click)="goToDuePayment('Today')">
+          <div class="bg-info card-body">
+            <div class="media static-top-widget row">
+              <div class="icons-widgets col-4">
+                <div class="align-self-center text-center">
+                  <app-feather-icons [icon]="'box'" class="font-info"></app-feather-icons>
+                </div>
+              </div>
+              <div class="media-body col-8">
+                <span class="m-0">Due Today (Count)</span>
+                <h3 class="mb-0">{{basicInfo?.paymentDueToday ?? 'Loading'}}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="card o-hidden widget-cards" style="cursor: pointer" (click)="goToDuePayment('UpComing')">
+          <div class="bg-info card-body">
+            <div class="media static-top-widget row">
+              <div class="icons-widgets col-4">
+                <div class="align-self-center text-center">
+                  <app-feather-icons [icon]="'box'" class="font-info"></app-feather-icons>
+                </div>
+              </div>
+              <div class="media-body col-8">
+                <span class="m-0">Due Upcoming (Count)</span>
+                <h3 class="mb-0">{{basicInfo?.paymentDueUpcoming ?? 'Loading'}}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="card o-hidden widget-cards" style="cursor: pointer" (click)="goToDuePayment('Expired')">
+          <div class="bg-primary card-body">
+            <div class="media static-top-widget row">
+              <div class="icons-widgets col-4">
+                <div class="align-self-center text-center">
+                  <app-feather-icons [icon]="'box'" class="font-primary"></app-feather-icons>
+                </div>
+              </div>
+              <div class="media-body col-8">
+                <span class="m-0">Due Expired (Count)</span>
+                <h3 class="mb-0">{{basicInfo?.paymentDueExpired ?? 'Loading'}}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <div class="row">
+      <div class="col-xl-3 col-md-6">
+        <div class="card o-hidden widget-cards" style="cursor: pointer" (click)="goToDuePayment('Today')">
+          <div class="bg-info card-body">
+            <div class="media static-top-widget row">
+              <div class="icons-widgets col-4">
+                <div class="align-self-center text-center">
+                  <app-feather-icons [icon]="'box'" class="font-info"></app-feather-icons>
+                </div>
+              </div>
+              <div class="media-body col-8">
+                <span class="m-0">Due Today (Amount)</span>
+                <h3 class="mb-0">{{dueTodayAmount ?? 'Loading'}} {{dueTodayBAmount}}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="card o-hidden widget-cards" style="cursor: pointer" (click)="goToDuePayment('UpComing')">
+          <div class="bg-info card-body">
+            <div class="media static-top-widget row">
+              <div class="icons-widgets col-4">
+                <div class="align-self-center text-center">
+                  <app-feather-icons [icon]="'box'" class="font-info"></app-feather-icons>
+                </div>
+              </div>
+              <div class="media-body col-8">
+                <span class="m-0">Due Upcoming (Amount)</span>
+                <h3 class="mb-0">{{dueUpcomingAmount ?? 'Loading'}} {{dueUpcomingBAmount}}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="card o-hidden widget-cards" style="cursor: pointer" (click)="goToDuePayment('Expired')">
+          <div class="bg-primary card-body">
+            <div class="media static-top-widget row">
+              <div class="icons-widgets col-4">
+                <div class="align-self-center text-center">
+                  <app-feather-icons [icon]="'box'" class="font-primary"></app-feather-icons>
+                </div>
+              </div>
+              <div class="media-body col-8">
+                <span class="m-0">Due Expired (Amount)</span>
+                <h3 class="mb-0">{{dueExpiredAmount ?? 'Loading'}} {{dueExpiredBAmount}}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="border: 1px solid lightblue; padding: .5rem; border-radius: 10px; margin: 1rem; background: white">
+  <div class="row">
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden widget-cards" style="cursor: pointer" (click)="goToDuePayment('All')">
+        <div class="bg-secondary card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-4">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'box'" class="font-secondary"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-8">
+              <span class="m-0">Total Unpaid Count</span>
+              <h3 class="mb-0">
+                {{basicInfo?.totalUnpaid ?? 'Loading'}}
+              </h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden widget-cards" style="cursor: pointer" (click)="goToDuePayment('All')">
+        <div class="bg-secondary card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-4">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'box'" class="font-secondary"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-8">
+              <span class="m-0">Total Unpaid Amount</span>
+              <h3 class="mb-0">
+                {{totalUnpaidAmount ?? 'Loading'}} {{totalUnpaidAmountB}}
+              </h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden widget-cards" style="cursor: pointer" (click)="goToApproveList()">
+        <div class="bg-secondary card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-4">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'box'" class="font-secondary"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-8">
+              <span class="m-0">Approved Agents</span>
+              <h3 class="mb-0">
+                {{basicInfo?.partialAligibleAgentCount ?? 'Loading'}}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden widget-cards"  style="cursor: pointer" (click)="goToApproveList()">
+        <div class="bg-secondary card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-4">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'box'" class="font-secondary"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-8">
+              <span class="m-0">Active Agents</span>
+              <h3 class="mb-0">
+                {{basicInfo?.totalActive ?? 'Loading'}}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

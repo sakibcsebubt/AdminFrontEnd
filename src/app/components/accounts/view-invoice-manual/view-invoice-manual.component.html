@@ -1,0 +1,112 @@
+<!----------------------------------------------------Invoice mail templete------------------------------------------------------>
+<div id="Invoice" class="container mt-3 pb-5 py-2">
+    <div class="d-flex flex-row-reverse bd-highlight mb-2">
+        <button class="btn btn-success me-1" (click)="openPDF()">Download</button>
+        <button (click)="print()" class="btn btn-outline-info btn-sm mr-1">Print</button>
+    </div>
+    <div id="ui-view" data-select2-id="ui-view">
+       
+            <div class="card box-shadow">
+                <div class="card-body">
+                    <div class="line-img" *ngIf="clientInfo?.companyName!=='Travelchamp.'" style="float:right; margin-top: -15px; margin-right: -15px;">
+                        <!-- <img style="height: 20px;" src="https://tcluploaddocument.s3.ap-southeast-1.amazonaws.com/LINE011.png"> -->
+                        <img style="height: 20px;" src="{{lineImageDataURL}}">
+                    </div>
+                    <div style="float: right;" [ngStyle]="{'margin-right': clientInfo?.companyName==='Travelchamp.' ? '-15px':'-410px'}" >
+                        <p style="float: right; margin-top: 30px; border-top-left-radius: 10px; border-bottom-left-radius: 10px; padding: 8px; width: 350px; color: aliceblue; background-color: rgb(38,133,151);">
+                            <b style="margin-left:30px; font-size: large; text-align: center; padding-top: 5px;">Invoice</b></p>
+                    </div>
+
+
+                    <div class="brand-logo" style="float:left; margin-bottom: 5px;">
+                        <!-- <img src="{{clientInfo?.logoName}}" alt="" class="blur-up lazyloaded mx-1"> -->
+                        <!-- <img src="{{clientInfo?.s3LogoLink}}" alt="" id="logo" class="blur-up lazyloaded mx-1"> -->
+                        <img width="200px" height="100px" style="object-fit: contain;" src="{{clientInfo?.logoName}}" alt="" id="logo" class="blur-up lazyloaded mx-1">
+                    </div>
+                    <div>
+                        
+                    </div>
+                    <table style="width:100%; margin-top:80px;">
+                        <tr>
+                            <td style="width: 70%;">
+                                <ul class="list-inline" style="list-style-type: none; float:left">
+                                    <li style="margin-left: 0px; text-align: left;"><b>{{clientInfo?.companyName}}</b></li>
+                                    <li style="margin-left: 0px; text-align: left;">{{clientInfo?.address1}},</li>
+                                    <li style="margin-left: 0px; text-align: left;">{{clientInfo?.address2}}</li>
+                                    <li style="margin-left: 0px; text-align: left;">Contact No : {{clientInfo?.phonNo}}</li>
+                                    <li style="margin-left: 0px; text-align: left;">Email: {{clientInfo?.email}}</li>
+                                </ul>
+                            </td>
+                            <td>
+                                <ul class="list-inline text-right" style="list-style-type: none;">
+                                    <li class="mt-2"><b>Customer Details-</b></li>
+                                </ul>
+                                <ul class="list-inline text-right" style="list-style-type: none;">
+                                    <li>({{invoiceObj?.code}}) {{invoiceObj?.name}}</li>
+                                    <li>{{invoiceObj?.address}}</li>
+                                    <li>{{invoiceObj?.mobileNo}}</li>
+                                    <li>{{invoiceObj?.email}}</li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </table>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-12 text-left">
+                            <table style="width:100%;" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td style="width: 70%;">
+                                        <ul class="list-inline" style="list-style-type: none;">
+                                            <li style="margin-left: 0px; text-align: left;">Invoice Number: {{invoiceObj?.invoiceNo}}</li>
+                                        </ul>
+                                    </td>
+                                    <td>
+                                        <ul class="list-inline" style="list-style-type: none;">
+                                            <li style="margin-left: 0px; text-align: right;">Invoice Date: {{invoiceObj?.createdDate | date}}</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <br />
+                    <table class="table table-cart table-bordered" style="width: 100%;">
+                        <tbody>
+                            <tr>
+                                <th style="background-color: rgb(247,247,247);">Transaction mode</th>
+                                <th style="background-color: rgb(247,247,247);">Details</th>
+                                <th style="text-align: right; background-color: rgb(247,247,247);">Amount</th>
+                            </tr>
+                        </tbody>
+                        <tbody>
+                            <tr style="background-color: rgb(255, 255, 255);">
+                                <td>{{invoiceObj?.tansactionMode}} <br /> </td>
+                                <td>{{invoiceObj?.purpose}} <br /> </td>
+                                <td style="text-align: right;">{{invoiceObj?.amount}}</td>
+                            </tr>
+                            <td colspan="3" style="height: 150px; background-color: rgb(247,247,247);">.</td>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2" style="text-align: right; background-color: rgb(247,247,247)">Total: </td>
+                                <td style="text-align: right; background-color: rgb(247,247,247)">{{invoiceObj?.amount}}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div class="row">
+                        <ul style="padding-left: 15px;">
+                            <br><br>
+                            <li><p><b style="color: rgb(112,62,151);">Terms & Conditions :</b></p></li>
+                            <li> <small>This is a computer generated statement ,hence does not require any
+                                    signature</small></li>
+                            <li><small>Refunds & Cancellations are subject to Airline's approval.</small></li>
+                            <li><small>Kindly check all details carefully to avoid unnecessary complications.</small>
+                            </li>
+                            <!-- <li>CHEQUE : drawn in favour of {{clientInfo?.companyName}}</li> -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+    </div>
+</div>

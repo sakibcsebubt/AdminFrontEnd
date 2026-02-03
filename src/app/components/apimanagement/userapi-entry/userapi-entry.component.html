@@ -1,0 +1,181 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5> {{isEdit===false?"Add":"Edit"}} Supplier Associate</h5>
+                </div>
+                <div class="card-body tab2-card">
+
+
+                    <form [formGroup]="apiUserForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="container">
+                                    <div class="form-group row">
+                                      <input type="radio" formControlName="roleName" [value]="'B2B'" (click)="loadUser('B2B')">
+                                      B2B&nbsp;
+                                      <input type="radio" formControlName="roleName" [value]="'B2C'" (click)="loadUser('B2C')">
+                                      B2C&nbsp;
+                                      <input type="radio" formControlName="roleName" [value]="'API'" (click)="loadUser('API')">
+                                      API&nbsp;&nbsp;
+                                    </div>
+                            </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="container">
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3"> Supplier<span style="color: red;">*</span></label>
+                                        <ng-select #mySelect class="col-xl-8 col-md-8" formControlName="apiId"
+                                            placeholder="Api" (change)='onApiSelected()'>
+                                            <ng-option *ngFor="let a of apiList" [value]="a.id">{{a.name}}</ng-option>
+                                        </ng-select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6" *ngIf="this.apiUserForm.controls.roleName.value=='B2B'
+                                                        || this.apiUserForm.controls.roleName.value==='API'">
+                                <div class="container">
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3"> Agent<span style="color: red;">*</span></label>
+                                        <ng-select class="col-xl-8 col-md-8" formControlName="apiUserId"
+                                            placeholder="Agent">
+                                            <ng-option *ngFor="let a of userList" [value]="a.id">{{a.name}}</ng-option>
+                                        </ng-select>
+
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+
+                    </form>
+
+
+
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                        <button type="button" (click)="onSubmit()" [disabled]="apiUserForm.invalid"
+                            class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card tab2-card" *ngIf="apiUserForm.value.apiId != null">
+                <div class="search-block">
+                    <form [formGroup]="searchForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div class="col-2">
+                                <label for="userName" class="form-label"> Agent Name/Code</label>
+                                <input type="text" class="form-control" formControlName="userName"
+                                    placeholder="Agent Name or code">
+                            </div>
+                            <!-- <div class="col-2">
+                                <label for="supplierName" class="form-label"> Supplier Name/Code</label>
+                                <input type="text" class="form-control" formControlName="supplierName"
+                                    placeholder="Supplier Name or code">
+                            </div> -->
+                            <div class="col-2">
+                                <a class="btn btn-secondary mt-4" (click)="apiuserListBySuplierId()">Search</a>
+                                <a class="btn btn-primary mt-4 mx-2" (click)="onClickClear()">Clear</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <br />
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Channel</th>
+                            <th *ngIf="this.apiUserForm.controls.roleName.value==='B2B'
+                                    || this.apiUserForm.controls.roleName.value==='API'">Agent</th>
+                            <th>Supplier Name</th>
+                            <th>Is Active?</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            *ngFor="let user of apiuser_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                            <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                            <td>{{user.roleName}}</td>
+                            <td *ngIf="this.apiUserForm.controls.roleName.value=='B2B' || this.apiUserForm.controls.roleName.value=='API'">({{user.agentCode }}) {{ user.agentName }}</td>
+                            <td>{{user.apiName }}</td>
+                            <td>{{ user.isActive == true ? "Active" : "Inactive"}}</td>
+                            <td>
+                                <a href="javascript:void(0)" title="Deactivate" *ngIf="user.isActive"
+                                    (click)="customEvent('statusEvent',user)"><i class="fa fa-lock"></i></a>
+                                <a href="javascript:void(0)" title="Activate" *ngIf="!user.isActive"
+                                    (click)="customEvent('statusEvent',user)"><i class="fa fa-check-square-o"></i></a>
+                                <a class="mx-2" href="javascript:void(0)" title="Airline Block" title="Airline block"
+                                    (click)="AirlineBlock(user)"><i class="fa fa-ban"></i></a>
+                                    <button class="btn btn-sm btn-outline-info mb-2" (click)="openApiInfoStatusLogHistory(contentUserApiInfoStatusLog,user)">H </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="text-center">
+                    <pagination-controls *ngIf="apiuser_list.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+
+
+<ng-template #contentUserApiInfoStatusLog let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Supplier Associate status log History</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <!-- <h4>Api info status log history</h4> -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- <div class="card-title">
+                    </div> -->
+                    <div style="overflow-y: hidden;">
+                        <table class="table cart-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>SL</th>
+                                    <th>Status By</th>
+                                    <th>Email</th>
+                                    <th>Status Date</th>
+                                    <th>Api Code</th>
+                                    <th>Api Name</th>
+                                    <th>Agent</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of supplierLog_History| paginate: { itemsPerPage: pageSizeLog, currentPage: pageNoLog, totalItems: totalRecords };let i=index">
+                                    <td>{{i+1}}</td>
+                                    <td>{{item.fullName}}</td>
+                                    <td>{{item.email}}</td>
+                                    <td>{{item.statusDate | date:'dd-MM-yyyy HH:mm:ss'}}</td>
+                                    <td>{{item.apiCode}}</td>
+                                    <td>{{item.apiName}}</td>
+                                    <td>{{'('+item.agentCode+')'}} {{item.agentName}}</td>
+                                    <td>{{item.action == 1 ? 'Active': item.action == 2 ?'Inactive' : item.action == 5 ? 'Update':''}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-center">
+                            <pagination-controls *ngIf="supplierLog_History.length>0" (pageChange)="pageChangeEventLogHistory($event)">
+                            </pagination-controls>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

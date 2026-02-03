@@ -1,0 +1,139 @@
+.custom-gross-color {
+    border: 1px solid #000000;
+    background-color: #f3e7e9 !important;
+    text-align: center;
+}
+
+.custom-purchase-color {
+    border: 1px solid #000000;
+    background-color: #e3f4e3 !important;
+    text-align: center;
+}
+
+.custom-selling-color {
+    border: 1px solid #000000;
+    background-color: #eae3f1 !important;
+    text-align: center;
+}
+
+.custom-danger-text-color {
+    color: red !important;
+    text-align: right;
+}
+
+.custom-success-text-color {
+    color: green !important;
+    text-align: right;
+}
+
+.custom-label-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* Card h4 styling */
+.custom-h4 {
+  font-size: 14px; /* Slightly smaller font size for the title */
+  font-weight: bold;
+  margin-bottom: 10px; /* Space between heading and content */
+  text-align: left;
+}
+
+/* General container styling */
+.card {
+  border: 1px solid #cfcfcf;
+  border-radius: 5px;
+  padding: 15px;
+}
+
+.widget-cards {
+  background-color: #ffffff;
+}
+
+.icons-widgets {
+  font-size: 20px;
+  color: #e72626;
+}
+
+.card-reconciled {
+  background-color: #ffffff;
+  color: #d00000;
+}
+
+.card-not-reconciled {
+  background-color: #e2d0d07a;
+  color: #d00000  ;
+}
+
+.margin-top-bottom {
+  margin-top: 15px;
+  margin-bottom: 15px;
+}
+
+.customTb {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: bold;
+  font-size: 15px;
+  // border-collapse: collapse;
+  // width: 50%;
+}
+
+.customTb td,
+.customTb th {
+  border: 1px solid #90a1af !important;
+  padding: 8px;
+}
+
+.customTb tr:nth-child(odd) {
+  background-color: #e7e7e7;
+}
+
+.text-align-center{
+  text-align: center;
+}
+
+.text-align-right{
+  text-align: right;
+}
+
+.accordion-toggle::after {
+  font-family: "FontAwesome";
+  content: "\f107";
+  padding-left: 5px;
+}
+
+.accordion-toggle[aria-expanded="true"]::after {
+  content: "\f106"; 
+}
+
+.accordion-toggle {
+  position: relative;
+  padding-right: 10px;
+  font-size: 12px;
+}
+
+.collapse {
+  visibility: hidden;
+}
+.collapse.show {
+  visibility: visible;
+  display: block;
+}
+.collapsing {
+  position: relative;
+  height: 0;
+  overflow: hidden;
+  -webkit-transition-property: height, visibility;
+  transition-property: height, visibility;
+  -webkit-transition-duration: 1s;
+  transition-duration: 1s;
+  -webkit-transition-timing-function: ease-in-out;
+  transition-timing-function: ease-in-out;
+}
+.collapsing.width {
+  -webkit-transition-property: width, visibility;
+  transition-property: width, visibility;
+  width: 0;
+  height: auto;
+}

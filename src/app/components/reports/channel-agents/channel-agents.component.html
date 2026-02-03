@@ -1,0 +1,81 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="float-left">
+                Sales Summary |
+                From date: {{dateRange[0] == 'null' ? "All" : dateRange[0]}} |
+                To date: {{dateRange[1] == 'null' ? "All" : dateRange[1]}} |
+                Channel: {{dateRange[2]}}
+            </h4>
+            <div class="float-right">
+                <table>
+                    <Tr>
+                        <td>
+                            <ng-select class="btn btn-primary" (change)="exportSearch($event)" style="margin-right: .3rem;"
+                                placeholder="Select download Type">
+                                <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">
+                                    {{s.name}}
+                                </ng-option>
+                            </ng-select>
+                        </td>
+                        <td>
+                            <button (click)="backToList()" class="btn btn-warning float-right" style="padding: .25rem;">
+                                Back
+                            </button>
+                        </td>
+                    </Tr>
+                </table>
+            </div>
+        </div>
+        <div class="card-body">
+            <div style="overflow-x: scroll;" style="width: 100%;">
+                <table class="table table-cart table-bordered" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th class="text-center">Sl</th>
+                            <th>Agents</th>
+                            <th class="text-right">Total Selling Amount</th>
+                            <th class="text-right">Total Supplier Payable</th>
+                            <th class="text-right">Profit/Loss</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index;">
+                            <td class="text-center">{{((pageNo-1)*pageSize)+i+1}}</td>
+                            <td><a href="javascript:void(0)" (click)="getChannelAgentDetails(data)">{{data.salsFor}}</a>
+                            </td>
+                            <td class="text-right">{{data.totalSellingPrice | number:'0.2-2'}}</td>
+                            <td class="text-right">{{data.totalBuyingPrice | number:'0.2-2'}}</td>
+                            <td class="text-right">{{data.profit | number:'0.2-2'}}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr *ngIf="!reportList || reportList.length === 0">
+                            <td colspan="17" class="text-danger">No Content Found!!</td>
+                        </tr>
+                        <tr *ngIf="reportList.length !== 0">
+                            <td colspan="2" class="text-right"><b>Sub Total:</b></td>
+                            <td class="text-right"><b>{{grandTotalSellingPrice | number:'0.2-2'}}</b></td>
+                            <td class="text-right"><b>{{grandTotalBuingPrice | number:'0.2-2'}}</b></td>
+                            <td class="text-right"><b>{{grandTotalProfitLoss | number:'0.2-2'}}</b></td>
+                        </tr>
+                        <tr *ngIf="reportList.length !== 0">
+                            <td colspan="2" class="text-right"><b>Grand Total:</b></td>
+                            <td class="text-right"><b>{{grandTotal.TotalSellingPrice | number:'0.2-2'}}</b></td>
+                            <td class="text-right"><b>{{grandTotal.TotalBuyingPrice | number:'0.2-2'}}</b></td>
+                            <td class="text-right"><b>{{grandTotal.TotalProfit | number:'0.2-2'}}</b></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div class="d-flex">
+
+                </div>
+                <div class="text-center">
+                    <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

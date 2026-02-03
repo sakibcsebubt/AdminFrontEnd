@@ -1,0 +1,7 @@
+Release Date 22-12-2024
+Version: 1.24.0
+
+New Requirement Implementation:
+	1. Payment gateway module Updated. 
+	2. Reconciliation fare logic implementation & UI Design updated.
+	3. Implementation three new report like (fare finding list, Reconciled ticket list, Matched/resolved ticket List)

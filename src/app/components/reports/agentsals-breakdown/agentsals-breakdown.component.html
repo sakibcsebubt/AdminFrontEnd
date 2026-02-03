@@ -1,0 +1,166 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <h4 class="float-left">
+        Sales Summary Details |
+        From date: {{paramData.split(',')[1] == 'null' ? "All" : paramData.split(',')[1]}} |
+        To date: {{paramData.split(',')[2] == 'null' ? "All" : paramData.split(',')[2]}} |
+        Agent Name: {{paramData.split(',')[4]}}
+      </h4>
+      <div class="float-right">
+        <table>
+          <Tr>
+            <td>
+              <ng-select class="btn btn-primary" (change)="exportSearch($event)" style="margin-right: .3rem;"
+                placeholder="Select download Type">
+                <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">
+                  {{s.name}}
+                </ng-option>
+              </ng-select>
+            </td>
+            <td>
+              <button (click)="backToList()" class="btn btn-warning float-right" style="padding: .25rem;">
+                Back
+              </button>
+            </td>
+          </Tr>
+        </table>
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="overflow-x: scroll;">
+        <table class="table table-cart table-bordered" style="width: 100%;">
+          <thead>
+            <tr>
+              <th rowSpan="2">Sl</th>
+              <th rowSpan="2">TC</th>
+              <th rowSpan="2">Agent Name</th>
+              <th rowSpan="2">Booking Id</th>
+              <th rowSpan="2">Supplier PNR</th>
+              <th rowSpan="2">Airline PNR</th>
+              <th rowSpan="2">Ticket Number</th>
+              <th colSpan="4" class="text-center">Gross</th>
+              <th colSpan="5" class="text-center">Purchase</th>
+              <th colSpan="5" class="text-center">Selling</th>
+            </tr>
+            <tr>
+              <th class="text-right">Base</th>
+              <th class="text-right">Tax</th>
+              <th class="text-right">AIT</th>
+              <th class="text-right">Total</th>
+              <th class="text-right">Base</th>
+              <th class="text-right">Tax</th>
+              <th class="text-right">AIT</th>
+              <th class="text-right">Commission</th>
+              <th class="text-right">Total</th>
+              <th class="text-right">Base</th>
+              <th class="text-right">Tax</th>
+              <th class="text-right">AIT</th>
+              <th class="text-right">Discount</th>
+              <th class="text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container
+              *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index;">
+              <tr>
+                <td>{{((pageNo - 1) * pageSize) + i + 1}} </td>
+                <td (click)="loadRowClick(data)" *ngIf="data.ticketCount>1">
+                  {{data.ticketCount}}
+                  <i *ngIf="!data.isExpand" class="fa fa-plus-circle"></i>
+                  <i *ngIf="data.isExpand" class="fa fa-minus-circle"></i>
+                </td>
+                <td *ngIf="data.ticketCount==1">{{data.ticketCount}}</td>
+                <td>{{data.agentCode != null ? "(" + data.agentCode + ")" : ""}} {{data.agentName}}</td>
+                <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.uniqueTransID}}</a></td>
+                <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.pnr}}</a></td>
+                <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.airlinePnr}}</a></td>
+                <td><a href="javascript:void(0)" *ngIf="data.ticketCount==1"
+                    (click)="customEvent($event,3,data)">{{data.ticketNumbers}}</a></td>
+                <td class="text-right">{{data.basePriceBuying | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.taxesBuying | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.ait | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.priceBuying | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.basePurchasePrice | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.taxesPurchase | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.ait | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.purchaseCommision | number:'1.2-2'}}</td>
+                <td class="text-right">{{data.pricePurchase | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.basePriceSelling | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.taxesSelling | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.ait | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.discount | number:'1.2-2'}}</td>
+                <td class="text-right">{{data.priceSelling | number:'0.2-2'}}</td>
+              </tr>
+              <tr *ngIf="data.isExpand">
+                <td colspan="10">
+                  <table class="table table-sm" style="margin:0">
+                    <thead>
+                      <th>Pax Name</th>
+                      <th>Ticket Number</th>
+                      <th>Base Price</th>
+                      <th>Tax</th>
+                      <th>Total Price</th>
+                      <th>AIT</th>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let data of reportDetailsList">
+                        <td>{{data.paxNames}}</td>
+                        <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.ticketNumbers}}</a>
+                        </td>
+                        <td>{{data.basePriceSelling | number:'0.2-2'}}</td>
+                        <td>{{data.taxesSelling | number:'0.2-2'}}</td>
+                        <td>{{data.priceSelling | number:'0.2-2'}}</td>
+                        <td>{{data.ait | number:'0.2-2'}}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </ng-container>
+
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="7" style="text-align: right;"><strong>Sub Total</strong></td>
+              <td class="text-right"><strong>{{totalBasePriceBuying | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalTaxBuying | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalAit | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalPriceBuying | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalBasePricePurchase | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalTaxesPurchase | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalAit | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalpurchaseCommission | number:'1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalPricePurchase | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalBasePriceSelling | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalTaxSelling | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalAit | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalsDiscount | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalPriceSelling | number:'0.2-2'}}</strong></td>
+            </tr>
+            <tr>
+              <td colspan="7" style="text-align: right;"><strong>Grand Total</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalBasePriceBuying | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalTaxesBuying | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalAIT | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalPriceBuying | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalBasePurchasePrice | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalTaxesPurchase | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalAIT | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalPurchaseCommision | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalPricePurchase | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalBasePriceSelling | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalTaxesSelling | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalAIT | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalDiscount | number:'0.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.totalPriceSelling | number:'0.2-2'}}</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="text-center">
+          <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)"></pagination-controls>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+a {
+  color: mediumvioletred !important;
+  cursor: pointer;
+}
+
+a:hover {
+  color: deeppink !important;
+}
+
+.card {
+  margin-bottom: 10px !important;
+}
+
+.row-btn {
+  cursor: pointer;
+  background: #cfcfe4;
+  font-weight: bold;
+  color: deeppink;
+}
+
+.green {
+  color: green;
+}
+
+.red {
+  color: red;
+}
+
+.no-border-table td {
+  border: none !important;
+}
+
+.right {
+  text-align: right;
+}
+
+.non-button {
+  background: rgba(0, 0, 0, 0.677);
+  border-radius: 5px;
+  padding: 3px;
+  color: white;
+}
+
+.center-align td,
+th {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.gray {
+  text-decoration: line-through;
+}
+
+pp-info {
+  position: relative;
+  z-index: 1;
+}
+
+.blurred {
+  filter: blur(1px);
+  -webkit-filter: blur(1px);
+}

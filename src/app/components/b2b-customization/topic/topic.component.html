@@ -1,0 +1,142 @@
+<div class="container-fluid">
+  <h5>Topic List</h5>
+</div>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-7">
+          <label for="">Topic &nbsp;</label>
+          <input class="form-control" [(ngModel)]="topicStringForSearch" (keyup.enter)="getTopicList()"
+            placeholder="Enter Search Keywords...">
+        </div>
+        <div class="col-2">
+          <label for="">Language &nbsp;</label>
+          <ng-select (change)="getCategoryListByLanguage()" [(ngModel)]="languageStringForSearch">
+            <ng-option [value]=languages.All>All</ng-option>
+            <ng-option [value]=languages.En>En</ng-option>
+            <ng-option [value]=languages.Bn>Bn</ng-option>
+          </ng-select>
+        </div>
+        <div class="col-3">
+          <label for="">Category &nbsp;</label>
+          <ng-select [(ngModel)]="categoryForSearch">
+            <ng-option class="form-control" *ngFor="let c of categoryListByLanguage"
+              [value]="c.id">{{c.categoryName}}</ng-option>
+          </ng-select>
+        </div>
+        <div class="col-12 mt-3">
+          <button class="btn btn-warning mr-3" (click)="clearFilter()">
+            Clear
+          </button>
+          <button class="btn btn-primary mr-3" (click)="getTopicList()">
+            Search
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div>
+        <div class="float-right mb-2">
+          <button *ngIf="entryListActive===false && nowUpdating === null" class="btn btn-outline-primary float-right"
+            (click)="openCreateModal()">
+            Add New
+          </button>
+        </div>
+        <div class="float-right" *ngIf="entryListActive === true">            
+          <table>
+            <tr>
+              <td>
+                <button class="btn btn-outline-primary ml-2" (click)="CancelEntry()" style="margin-top: .8rem">
+                  Cancel
+                </button>
+              <td *ngIf="selectedLanguage">
+                <button class="btn btn-outline-success ml-2" (click)="addTopic()" style="margin-top: .8rem">
+                  Add To List
+                </button>
+              </td>
+              <td class="pl-2">
+                Topic
+                <input class="form-control" [(ngModel)]="topicName">
+              </td>
+              <td class="pl-2">
+                Language
+                <ng-select [(ngModel)]="selectedCategory">
+                  <ng-option (click)="getCategoryListByLanguage()" [value]=languages.En>English</ng-option>
+                </ng-select>
+              </td>
+              <td>
+                Category
+                <!-- <input class="form-control" [(ngModel)]="categoryName"> -->
+                <ng-select class="w-100" [(ngModel)]="categoryId" placeholder="- - Please Select a Category - -">
+                  <ng-option class="form-control" *ngFor="let c of categoryListByLanguage"
+                    [value]="c.id">{{c.categoryName}}</ng-option>
+                </ng-select>
+              </td>
+              <td>
+                Code
+                <input class="form-control" [(ngModel)]="topicCode">
+              </td>
+
+            </tr>
+          </table>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 50px">SL</th>
+              <th style="width: auto">Topics</th>
+              <th style="width: 300px">Category</th>
+              <th style="width: 120px;">Status</th>
+              <th style="width: 50px">Language</th>
+              <th style="width: 100px">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let item of allowedTopics | paginate: {id: 'for-main',itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+              <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>
+              <td>
+                <a href="javascript:void(0)" (click)="openItemsList(item)">{{ item.topicName }}</a>
+              </td>
+              <td> {{item.categoryName}} </td>
+              <td>
+                <button class="btn btn" (click)="changeIsActiveStatus(item)"
+                  [title]="item.isActive ? 'Activated': 'Click To Active'"
+                  [ngClass]="item.isActive ? 'btn-success w-100 disabled':'btn-outline-success w-100'">
+                  {{ item.isActive ? 'Activated' : 'Click To Active'}}
+                </button>
+              </td>
+
+              <td> {{item.language}} </td>
+              <td>
+                <a class="mx-1 topic_css" title="Delete" (click)="openDeleteModal(item)">
+                  <i class="fa fa-trash-o"></i>
+                </a>
+                <a class="mx-1 topic_css" title="Update" (click)="openUpdateModal(item)">
+                  <i class="fa fa-pencil-square-o"></i>
+                </a>
+                <button class="btn btn-outline-info mx-1" title="Log Hostory" (click)="openLogHistory(item)"
+                  title="Log History">
+                  H
+                </button>
+              </td>
+            </tr>
+        </table>
+        <div class="pull-right">
+          <pagination-controls id="for-main" *ngIf="allowedTopics.length > 0" (pageChange)="pageChangeEvent($event)">
+          </pagination-controls>
+        </div>
+        <div *ngIf="allowedTopics.length < 1">
+          <h5 style="text-align: center; color: red; font-style: italic;">No Data Found</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

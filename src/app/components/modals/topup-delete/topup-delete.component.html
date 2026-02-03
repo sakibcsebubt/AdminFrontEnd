@@ -1,0 +1,99 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{title}}</h4>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+    <form [formGroup]="modalForm">
+      <div class="form-group">
+
+        <table class="table table-cart table-bordered" style="width: 100%;">
+          <thead>
+          <tr>
+            <th colspan="12" style="text-align: center">Original TopUp</th>
+          </tr>
+          <tr>
+            <th>Agent Code</th>
+            <th>Agent Name</th>
+            <th>Tnx Number</th>
+            <th>Created Date</th>
+            <th>Type</th>
+            <th>Remarks/Route</th>
+            <th class="text-right">Debit Amount</th>
+            <th class="text-right">Credit Amount</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td>{{parentTransaction.agentCode}}</td>
+            <td>{{parentTransaction.agentName}}</td>
+            <td>{{parentTransaction.tnxNumber}}</td>
+            <td>{{parentTransaction.createdDate | date:clientInfo.dateFormat + ' ' + clientInfo.timeFormat}}</td>
+            <td>{{parentTransaction.transactionType }}</td>
+            <td>{{parentTransaction.description }}</td>
+            <td class="text-right">{{parentTransaction.debitAmount | number:'1.2-2'}}</td>
+            <td class="text-right">{{parentTransaction.creditAmount | number:'1.2-2'}}</td>
+
+          </tr>
+          </tbody>
+        </table>
+
+        <table *ngIf="childTransactions.length > 0" class="table table-cart table-bordered" style="width: 100%;">
+          <thead>
+          <th colspan="14" style="text-align: center">
+            Child Transactions (Select To Delete)
+            <span *ngIf="childDeletable !== true" style="color: darkred">
+              [Non Deletable For Online Deposit]
+            </span>
+          </th>
+          <tr>
+            <th></th>
+            <th>SL</th>
+            <th>Agent Code</th>
+            <th>Agent Name</th>
+            <th>Tnx Number</th>
+            <th>Created Date</th>
+            <th>Type</th>
+            <th>Remarks/Route</th>
+            <th class="text-right">Debit Amount</th>
+            <th class="text-right">Credit Amount</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of childTransactions;let i=index">
+            <td style="cursor: pointer;" (click)="toggle(data.id)" *ngIf="childDeletable === true">
+              <i *ngIf="ifChecked(data.id) === true" class="fa fa-check-square-o"></i>
+              <i *ngIf="ifChecked(data.id) !== true" class="fa fa-square-o"></i>
+            </td>
+            <td *ngIf="childDeletable !== true">
+              <i class="fa fa-square" style="color: red"></i>
+            </td>
+            <td>{{i + 1}}</td>
+            <td>{{data.agentCode}}</td>
+            <td>{{data.agentName}}</td>
+            <td>{{data.tnxNumber}}</td>
+            <td>{{data.createdDate | date:clientInfo.dateFormat + ' ' + clientInfo.timeFormat}}</td>
+            <td>{{data.transactionType }}</td>
+            <td>{{data.description }}</td>
+            <td class="text-right">{{data.debitAmount | number:'1.2-2'}}</td>
+            <td class="text-right">{{data.creditAmount | number:'1.2-2'}}</td>
+
+          </tr>
+          </tbody>
+        </table>
+
+        <div class="form-group">
+          <label>Admin Pin</label>
+          <input type="password" class="form-control" formControlName="adminPin">
+          <small style="color: red;"
+                 *ngIf="modalForm.get('adminPin').hasError('required') && (this.modalForm.get('adminPin').touched)">
+            Please Insert Admin PIN
+          </small>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+  <button type="button" class="btn btn-success" (click)="onSubmit()">{{ btnOkText }}</button>
+</div>

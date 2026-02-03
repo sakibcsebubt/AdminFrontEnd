@@ -1,0 +1,353 @@
+<div class="page-main-header" [class.open]="open">
+  <div class="main-header-right row">
+    <div class="main-header-left d-lg-none">
+      <div class="logo-wrapper">
+        <a [routerLink]="['/', 'dashboard', 'default']">
+          <img class="blur-up lazyloaded" src="{{clientInfo?.logoName}}" alt=""
+            style="height: 70px; width: 230px; object-fit: contain;">
+        </a>
+      </div>
+    </div>
+
+    <div class="mobile-sidebar">
+      <div class="media-body text-right switch-sm">
+        <label class="switch">
+          <a>
+            <app-feather-icons id="sidebar-toggle" [icon]="'align-left'" (click)="collapseSidebar()">
+            </app-feather-icons>
+          </a>
+        </label>
+      </div>
+    </div>
+    <div class="nav-right" style="margin-right: 0; margin-left: auto;">
+      <ul class="nav-menus" [ngClass]="{'open' : openNav}">
+        <li style="padding-top: 5px;"
+          *ngIf="userRole === 'Super Admin' || userRole === 'Admin' || userRole === 'Revenue Manager' || userRole === 'Product Owner' || userRole === 'Audit'">
+          <button class="btn btn-outline-secondary" id="api-user-balance"
+            [ngClass]="lowApiBalanceForCss?'lowBalance':''" style="width: 150px; font-size: .7rem; height: 1.7rem"
+            (click)="GetApiUserBalance(1)">Api Balance (TL)
+          </button>
+        </li>
+        <li>
+          <div class="input-group mt-1 input-search">
+            <input type="text" class=" form-control" [(ngModel)]="searchText" placeholder="BookingId / PNR / TicketNo"
+              aria-label="Search" aria-describedby="basic-addon2" (keyup)="searchText = searchText.toUpperCase()">
+            <div class="input-group-append">
+              <button class="btn btn-outline-secondary" (click)="search()" type="button">
+                <i class="fa fa-search" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </li>
+
+        <li [ngStyle]="{color: commonService.locAllowed === true? '#ff8084': 'gray'}">
+          <i class="fa fa-map-marker fa-2x"></i>
+        </li>
+
+        <li>
+          <a href="javascript:void(0)" class="text-dark" toggleFullscreen>
+            <app-feather-icons [icon]="'maximize-2'"></app-feather-icons>
+          </a>
+        </li>
+
+        <li style="position: relative;" id="notification" title="All Notifications">
+          <span style="cursor: pointer" (click)="ToggleNotification()">
+            <span class="badge badge-pill badge-primary pull-right notification-badge">
+              {{signalRService.NotificationCount}}
+            </span>
+            <app-feather-icons [icon]="'bell'"></app-feather-icons>
+            <span class="dot"></span>
+          </span>
+          <div *ngIf="signalRService.showPushNotificationList"
+            style="position: absolute; box-shadow: 2px 2px 2px darkcyan; background: rgb(240,240,240); margin-left: -300px;margin-top:20px; border: 1px solid darkcyan">
+            <div class="notification-dropdown" style="overflow-y:auto; width: 400px; max-height: 50vh;">
+              <ng-container *ngFor="let item of signalRService.unreadNotificationsForPopup">
+                <ul>
+                  <li
+                    style="padding-top: 0.2rem;padding-bottom: 0.2rem;padding-left: 0.4rem;border-bottom: 1px darkcyan dashed; width: 100%; background: rgb(255, 255, 255); cursor: pointer"
+                    (click)="signalRService.RedirectToPage(item)">
+                    <p style="margin: 0; font-size: 0.8rem; text-align: left"
+                      [class]="signalRService.GetTextColor(item.noticeType)"><span>
+                        <i style="margin-right: 0.7rem" [class]="signalRService.GetClass(item.noticeType)"></i>
+                      </span>{{item.title}}
+                    </p>
+                    <p style="margin: 0; font-size: 0.7rem; text-align: left">{{item.message}}</p>
+                    <p style="font-size: .5rem;padding: 0; margin: 0; color: lightseagreen; text-align: left">
+                      <i class="fa fa-clock-o"></i>
+                      {{item.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}
+                    </p>
+                  </li>
+                </ul>
+              </ng-container>
+            </div>
+            <div class="text-info"
+              style="border: 1px solid darkcyan; width: 100%; text-align: center; cursor: pointer; font-size: 0.8rem"
+              (click)="openList(CategoryAll)">
+              Show All Notifications ({{signalRService.OriginalNotificationCount}})
+            </div>
+          </div>
+        </li>
+
+        <li style="position: relative;" id="support-notification" title="Support Notifications">
+          <span style="cursor: pointer" (click)="ToggleSupportNotification()">
+            <span class="badge badge-pill badge-primary pull-right notification-badge">
+              {{signalRService.supportNotificationCount}}
+            </span>
+            <app-feather-icons [icon]="'plus-square'"></app-feather-icons>
+            <span class="dot"></span>
+          </span>
+          <div *ngIf="signalRService.showSupportNotificationList"
+            style="position: absolute; box-shadow: 2px 2px 2px darkcyan; background: rgb(240,240,240); margin-left: -300px;margin-top:20px; border: 1px solid darkcyan">
+            <div class="notification-dropdown" style="overflow-y:auto; width: 400px; max-height: 50vh;">
+              <ng-container *ngFor="let item of signalRService.last20SupportNotification">
+                <ul>
+                  <li
+                    style="padding-top: 0.2rem;padding-bottom: 0.2rem;padding-left: 0.4rem;border-bottom: 1px darkcyan dashed; width: 100%; background: rgb(255, 255, 255); cursor: pointer"
+                    (click)="signalRService.RedirectToPage(item)">
+                    <p style="margin: 0; font-size: 0.8rem; text-align: left"
+                      [class]="signalRService.GetTextColor(item.noticeType)"><span>
+                        <i style="margin-right: 0.7rem" [class]="signalRService.GetClass(item.noticeType)"></i>
+                      </span>{{item.title}}
+                    </p>
+                    <p style="margin: 0; font-size: 0.7rem; text-align: left">{{item.message}}</p>
+                    <p style="font-size: .5rem;padding: 0; margin: 0; color: lightseagreen; text-align: left">
+                      <i class="fa fa-clock-o"></i>
+                      {{item.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}
+                    </p>
+                  </li>
+                </ul>
+              </ng-container>
+            </div>
+            <div class="text-info"
+              style="border: 1px solid darkcyan; width: 100%; text-align: center; cursor: pointer; font-size: 0.8rem"
+              (click)="openList(CategorySupport)">
+              Show All Support Notifications ({{signalRService.OriginalSupportNotificationCount}})
+            </div>
+          </div>
+        </li>
+
+        <li style="position: relative;" id="transaction-notification" title="Transaction Notifications">
+          <span style="cursor: pointer" (click)="ToggleTransactionNotification()">
+            <span class="badge badge-pill badge-primary pull-right notification-badge">
+              {{signalRService.TransactionNotificationCount}}
+            </span>
+            <app-feather-icons [icon]="'dollar-sign'"></app-feather-icons>
+            <span class="dot"></span>
+          </span>
+          <div *ngIf="signalRService.showTransactionNotificationList"
+            style="position: absolute; box-shadow: 2px 2px 2px darkcyan; background: rgb(240,240,240); margin-left: -300px;margin-top:20px; border: 1px solid darkcyan">
+            <div class="notification-dropdown" style="overflow-y:auto; width: 400px; max-height: 50vh;">
+              <ng-container *ngFor="let item of signalRService.last20TransactionNotification">
+                <ul>
+                  <li
+                    style="padding-top: 0.2rem;padding-bottom: 0.2rem;padding-left: 0.4rem;border-bottom: 1px darkcyan dashed; width: 100%; background: rgb(255, 255, 255); cursor: pointer"
+                    (click)="signalRService.RedirectToPage(item)">
+                    <p style="margin: 0; font-size: 0.8rem; text-align: left"
+                      [class]="signalRService.GetTextColor(item.noticeType)"><span>
+                        <i style="margin-right: 0.7rem" [class]="signalRService.GetClass(item.noticeType)"></i>
+                      </span>{{item.title}}
+                    </p>
+                    <p style="margin: 0; font-size: 0.7rem; text-align: left">{{item.message}}</p>
+                    <p style="font-size: .5rem;padding: 0; margin: 0; color: lightseagreen; text-align: left">
+                      <i class="fa fa-clock-o"></i>
+                      {{item.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}
+                    </p>
+                  </li>
+                </ul>
+              </ng-container>
+            </div>
+            <div class="text-info"
+              style="border: 1px solid darkcyan; width: 100%; text-align: center; cursor: pointer; font-size: 0.8rem"
+              (click)="openList(CategoryTransaction)">
+              Show All Transaction Notifications ({{signalRService.OriginalTransactionNotificationCount}})
+            </div>
+          </div>
+        </li>
+
+        <!-- booking notifications -->
+        <li style="position: relative;" id="booking-notification" title="Booking Notifications">
+          <span style="cursor: pointer" (click)="ToggleBookingNotification()">
+            <span class="badge badge-pill badge-primary pull-right notification-badge">
+              {{signalRService.BookingNotificationCount}}
+            </span>
+            <app-feather-icons [icon]="'bookmark'"></app-feather-icons>
+            <span class="dot"></span>
+          </span>
+          <div *ngIf="signalRService.showBookingNotificationList"
+            style="position: absolute; box-shadow: 2px 2px 2px darkcyan; background: rgb(240,240,240); margin-left: -300px;margin-top:20px; border: 1px solid darkcyan">
+            <div class="notification-dropdown" style="overflow-y:auto; width: 400px; max-height: 50vh;">
+              <ng-container *ngFor="let item of signalRService.last20BookingNotification">
+                <ul>
+                  <li
+                    style="padding-top: 0.2rem;padding-bottom: 0.2rem;padding-left: 0.4rem;border-bottom: 1px darkcyan dashed; width: 100%; background: rgb(255, 255, 255); cursor: pointer"
+                    (click)="signalRService.RedirectToPage(item)">
+                    <p style="margin: 0; font-size: 0.8rem; text-align: left"
+                      [class]="signalRService.GetTextColor(item.noticeType)"><span>
+                        <i style="margin-right: 0.7rem" [class]="signalRService.GetClass(item.noticeType)"></i>
+                      </span>{{item.title}}
+                    </p>
+                    <p style="margin: 0; font-size: 0.7rem; text-align: left">{{item.message}}</p>
+                    <p style="font-size: .5rem;padding: 0; margin: 0; color: lightseagreen; text-align: left">
+                      <i class="fa fa-clock-o"></i>
+                      {{item.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}
+                    </p>
+                  </li>
+                </ul>
+              </ng-container>
+            </div>
+            <div class="text-info"
+              style="border: 1px solid darkcyan; width: 100%; text-align: center; cursor: pointer; font-size: 0.8rem"
+              (click)="openList(CategoryBooking)">
+              Show All Booking Notifications ({{signalRService.OriginalBookingNotificationCount}})
+            </div>
+          </div>
+        </li>
+
+        <li style="position: relative;" id="ticketing-notification" title="Ticketing Notifications">
+          <span style="cursor: pointer" (click)="ToggleTicketingNotification()">
+            <span class="badge badge-pill badge-primary pull-right notification-badge">
+              {{signalRService.TicketingNotificationCount}}
+            </span>
+            <app-feather-icons [icon]="'layers'"></app-feather-icons>
+            <span class="dot"></span>
+          </span>
+          <div *ngIf="signalRService.showTicketingNotificationList"
+            style="position: absolute; box-shadow: 2px 2px 2px darkcyan; background: rgb(240,240,240); margin-left: -300px;margin-top:20px; border: 1px solid darkcyan">
+            <div class="notification-dropdown" style="overflow-y:auto; width: 400px; max-height: 50vh;">
+              <ng-container *ngFor="let item of signalRService.last20TicketingNotification">
+                <ul>
+                  <li
+                    style="padding-top: 0.2rem;padding-bottom: 0.2rem;padding-left: 0.4rem;border-bottom: 1px darkcyan dashed; width: 100%; background: rgb(255, 255, 255); cursor: pointer"
+                    (click)="signalRService.RedirectToPage(item)">
+                    <p style="margin: 0; font-size: 0.8rem; text-align: left"
+                      [class]="signalRService.GetTextColor(item.noticeType)"><span>
+                        <i style="margin-right: 0.7rem" [class]="signalRService.GetClass(item.noticeType)"></i>
+                      </span>{{item.title}}
+                    </p>
+                    <p style="margin: 0; font-size: 0.7rem; text-align: left">{{item.message}}</p>
+                    <p style="font-size: .5rem;padding: 0; margin: 0; color: lightseagreen; text-align: left">
+                      <i class="fa fa-clock-o"></i>
+                      {{item.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}
+                    </p>
+                  </li>
+                </ul>
+              </ng-container>
+            </div>
+            <div class="text-info"
+              style="border: 1px solid darkcyan; width: 100%; text-align: center; cursor: pointer; font-size: 0.8rem"
+              (click)="openList(CategoryTicketing)">
+              Show All Ticketing Notifications ({{signalRService.OriginalTicketingNotificationCount}})
+            </div>
+          </div>
+        </li>
+
+        <li style="position: relative;" id="suspicious-activity-notification" title="Suspicious Activity Notifications">
+          <span style="cursor: pointer" (click)="ToggleSuspiciousActivityNotification()">
+            <span class="badge badge-pill badge-primary pull-right notification-badge">
+              {{signalRService.SuspiciousActivityNotificationCount}}
+            </span>
+            <app-feather-icons [icon]="'alert-triangle'"></app-feather-icons>
+            <span class="dot"></span>
+          </span>
+          <div *ngIf="signalRService.showSuspiciousActivityNotificationList"
+            style="position: absolute; box-shadow: 2px 2px 2px darkcyan; background: rgb(240,240,240); margin-left: -300px;margin-top:20px; border: 1px solid darkcyan">
+            <div class="notification-dropdown" style="overflow-y:auto; width: 400px; max-height: 50vh;">
+              <ng-container *ngFor="let item of signalRService.last20SuspiciousActivityNotification">
+                <ul>
+                  <li
+                    style="padding-top: 0.2rem;padding-bottom: 0.2rem;padding-left: 0.4rem;border-bottom: 1px darkcyan dashed; width: 100%; background: rgb(255, 255, 255); cursor: pointer"
+                    (click)="signalRService.RedirectToPage(item)">
+                    <p style="margin: 0; font-size: 0.8rem; text-align: left"
+                      [class]="signalRService.GetTextColor(item.noticeType)"><span>
+                        <i style="margin-right: 0.7rem" [class]="signalRService.GetClass(item.noticeType)"></i>
+                      </span>{{item.title}}
+                    </p>
+                    <p style="margin: 0; font-size: 0.7rem; text-align: left">{{item.message}}</p>
+                    <p style="font-size: .5rem;padding: 0; margin: 0; color: lightseagreen; text-align: left">
+                      <i class="fa fa-clock-o"></i>
+                      {{item.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}
+                    </p>
+                  </li>
+                </ul>
+              </ng-container>
+            </div>
+            <div class="text-info"
+              style="border: 1px solid darkcyan; width: 100%; text-align: center; cursor: pointer; font-size: 0.8rem"
+              (click)="openList(CategorySuspiciousActivity)">
+              Show All Suspicious Activity Notification ({{signalRService.OriginalSuspiciousActivityNotificationCount}})
+            </div>
+          </div>
+        </li>
+
+        <!-- reconciliation notification -->
+        <li style="position: relative;" id="reconciliation-notification" title="Reconciliation Notifications">
+          <span style="cursor: pointer" (click)="ToggleReconciliationNotification()">
+            <span class="badge badge-pill badge-primary pull-right notification-badge">
+              {{signalRService.ReconciliationNotificationCount}}
+            </span>
+            <app-feather-icons [icon]="'file-text'"></app-feather-icons>
+            <span class="dot"></span>
+          </span>
+          <div *ngIf="signalRService.showReconciliationNotificationList"
+            style="position: absolute; box-shadow: 2px 2px 2px darkcyan; background: rgb(240,240,240); margin-left: -300px;margin-top:20px; border: 1px solid darkcyan">
+            <div class="notification-dropdown" style="overflow-y:auto; width: 400px; max-height: 50vh;">
+              <ng-container *ngFor="let item of signalRService.last20ReconciliationNotification">
+                <ul>
+                  <li
+                    style="padding-top: 0.2rem;padding-bottom: 0.2rem;padding-left: 0.4rem;border-bottom: 1px darkcyan dashed; width: 100%; background: rgb(255, 255, 255); cursor: pointer"
+                    (click)="signalRService.RedirectToPage(item)">
+                    <p style="margin: 0; font-size: 0.8rem; text-align: left"
+                      [class]="signalRService.GetTextColor(item.noticeType)"><span>
+                        <i style="margin-right: 0.7rem" [class]="signalRService.GetClass(item.noticeType)"></i>
+                      </span>{{item.title}}
+                    </p>
+                    <p style="margin: 0; font-size: 0.7rem; text-align: left">{{item.message}}</p>
+                    <p style="font-size: .5rem;padding: 0; margin: 0; color: lightseagreen; text-align: left">
+                      <i class="fa fa-clock-o"></i>
+                      {{item.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}
+                    </p>
+                  </li>
+                </ul>
+              </ng-container>
+            </div>
+            <div class="text-info"
+              style="border: 1px solid darkcyan; width: 100%; text-align: center; cursor: pointer; font-size: 0.8rem"
+              (click)="openList(CategoryReconciliation)">
+              Show Reconciliation Notifications ({{signalRService.OriginalReconciliationNotificationCount}})
+            </div>
+          </div>
+        </li>
+        <!--  -->
+        <li style="position: relative;" id="settings" title="Settings">
+          <span style="cursor: pointer" (click)="OpenSettings()">
+            <i class="fa fa-cog fa-2x" style="color: rgba(255,0,0,.5)"></i>
+          </span>
+        </li>
+
+        <li class="onhover-dropdown">
+          <div class="media align-items-center">
+            <img class="align-self-center pull-right img-50 rounded-circle" src="assets/images/user.png"
+              alt="header-user">
+          </div>
+          <ul class="profile-dropdown onhover-show-div p-20 profile-dropdown-hover">
+            <li style="display:none;"><a [routerLink]="'/settings/profile'">
+                <app-feather-icons [icon]="'user'"></app-feather-icons>
+                Edit Profile
+              </a></li>
+            <li><a (click)="ChangePassword()">
+                <app-feather-icons [icon]="'lock'"></app-feather-icons>
+                Change Password
+              </a></li>
+            <li><a (click)="logOut()">
+                <app-feather-icons [icon]="'log-out'"></app-feather-icons>
+                Logout
+              </a></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="d-lg-none mobile-toggle pull-right" (click)="openMobileNav()">
+        <app-feather-icons [icon]="'more-horizontal'"></app-feather-icons>
+      </div>
+    </div>
+  </div>
+</div>

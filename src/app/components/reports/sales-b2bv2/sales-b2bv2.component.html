@@ -1,0 +1,745 @@
+<!-- Container-fluid starts-->
+
+<div class="container-fluied" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5>
+          Air Sales Report {{ status }}
+          <span *ngIf="oldFromDate"
+            >[Date:
+            <span *ngIf="oldFromDate === oldToDate"
+              >{{ oldFromDate | date : "dd MMM, yyyy" }}]</span
+            >
+            <span *ngIf="oldFromDate !== oldToDate">
+              {{ oldFromDate | date : "dd MMM, yyyy" }} -
+              {{ oldToDate | date : "dd MMM, yyyy" }}]
+            </span>
+          </span>
+          <span *ngIf="!oldFromDate">[Date: Any]</span>
+          <span *ngIf="oldAgentId">[Agent: {{ getAgentName() }}]</span>
+          <span *ngIf="!oldAgentId">[Agent: Any]</span>
+          <span *ngIf="airlineInitial !== null && airlineInitial.trim() !== ''"
+            >[AirLine: {{ airlineInitial }}]</span
+          >
+          <span *ngIf="bookingId !== null && bookingId.trim() !== ''"
+            >[Booking Id: {{ bookingId }}]</span
+          >
+          <span *ngIf="supplierPNR !== null && supplierPNR.trim() !== ''"
+            >[PNR: {{ supplierPNR }}]</span
+          >
+        </h5>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          style="width: 3rem; padding: 0"
+          (click)="searchCollapse()"
+        >
+          <i
+            [class]="
+              isCollapsed
+                ? 'fa fa-angle-double-down fa-2x'
+                : 'fa fa-angle-double-up fa-2x'
+            "
+            [title]="
+              isCollapsed ? 'Show Search Options' : 'Hide Search Options'
+            "
+            style="padding: 0.1rem"
+          ></i>
+        </button>
+      </div>
+      <div
+        class="card tab2-card"
+        id="collapseExample"
+        [ngbCollapse]="isCollapsed"
+      >
+        <div class="card-body tab2-card">
+          <form [formGroup]="reportForm" class="needs-validation user-add">
+            <div class="row">
+              <div *ngIf="status == 'B2B' || status == 'API'" class="col-md-3">
+                <label style="padding-top: 5px">Agent</label>
+                <ng-select
+                  class="col-xl-10 col-md-10"
+                  formControlName="agentId"
+                  placeholder="Agent"
+                >
+                  <ng-option *ngFor="let a of agentList" [value]="a.id"
+                    >{{ a.name }}
+                  </ng-option>
+                </ng-select>
+              </div>
+              <div class="col-md-3">
+                <label style="padding-top: 5px">Date Type</label>
+                <ng-select
+                  class="col-xl-10 col-md-10"
+                  formControlName="dateType"
+                  placeholder="Date Type"
+                >
+                  <ng-option *ngFor="let a of dateTypeList" [value]="a.id"
+                    >{{ a.name }}
+                  </ng-option>
+                </ng-select>
+              </div>
+
+              <div *ngIf="reportForm.value.dateType == 0" class="col-md-3">
+                <label style="padding-top: 5px">Booking Date From</label>
+                <input
+                  type="date"
+                  class="form-control col-xl-10 col-md-10"
+                  formControlName="fromDate"
+                />
+              </div>
+              <div *ngIf="reportForm.value.dateType == 0" class="col-md-3">
+                <label style="padding-top: 5px">Booking Date To</label>
+                <input
+                  type="date"
+                  class="form-control col-xl-10 col-md-10"
+                  formControlName="toDate"
+                />
+              </div>
+              <div *ngIf="reportForm.value.dateType == 1" class="col-md-3">
+                <label style="padding-top: 5px">Ticket Issue Date From</label>
+                <input
+                  type="date"
+                  class="form-control col-xl-10 col-md-10"
+                  formControlName="fromDate"
+                />
+              </div>
+              <div *ngIf="reportForm.value.dateType == 1" class="col-md-3">
+                <label style="padding-top: 5px">Ticket Issue Date To</label>
+                <input
+                  type="date"
+                  class="form-control col-xl-10 col-md-10"
+                  formControlName="toDate"
+                />
+              </div>
+
+              <!-- <div class="col-md-3">
+                                <label style="padding-top: 5px;">Issue Date From</label>
+                                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Issue Date To</label>
+                                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                            </div> -->
+              <div class="col-md-3">
+                <label style="padding-top: 5px">Booking Type</label>
+                <ng-select
+                  class="col-xl-10 col-md-10"
+                  formControlName="bookingType"
+                  placeholder="Booking Type"
+                >
+                  <ng-option *ngFor="let a of bookingTypeList" [value]="a.id"
+                    >{{ a.name }}
+                  </ng-option>
+                </ng-select>
+              </div>
+              <div class="col-md-3">
+                <label style="padding-top: 5px">Item Per page</label>
+                <ng-select
+                  class="col-xl-10 col-md-10"
+                  formControlName="pageSize"
+                  placeholder="Item Per Page"
+                >
+                  <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{
+                    a.name
+                  }}</ng-option>
+                </ng-select>
+              </div>
+              <div class="col-md-3">
+                <label style="padding-top: 5px">Airline</label>
+                <ng-select
+                  class="col-xl-10 col-md-10"
+                  formControlName="airlineCode"
+                  placeholder="Airline"
+                >
+                  <ng-option
+                    *ngFor="let airline of airlineList"
+                    [value]="airline.code"
+                    >{{ airline.name }}</ng-option
+                  >
+                </ng-select>
+              </div>
+              <div class="col-md-3">
+                <label style="padding-top: 5px">Booking Id</label>
+                <input
+                  type="text"
+                  class="form-control col-xl-10 col-md-10"
+                  formControlName="uniqueTransID"
+                />
+              </div>
+              <div class="col-md-3">
+                <label style="padding-top: 5px">Supplier PNR</label>
+                <input
+                  type="text"
+                  class="form-control col-xl-10 col-md-10"
+                  formControlName="pnr"
+                />
+              </div>
+              <div class="col-md-3">
+                <label style="padding-top: 5px">Zone</label>
+                <ng-select
+                  class="col-xl-10 col-md-10"
+                  formControlName="zoneId"
+                  placeholder="Zone"
+                >
+                  <ng-option *ngFor="let a of zoneList" [value]="a.id">{{
+                    a.name
+                  }}</ng-option>
+                </ng-select>
+              </div>
+
+              <div class="col-12" style="padding-top: 1rem">
+                <div class="pull-left">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    (click)="SetDate(0)"
+                  >
+                    Today</button
+                  >&nbsp;
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    (click)="SetDate(6)"
+                  >
+                    7 Days</button
+                  >&nbsp;
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    (click)="SetDate(29)"
+                  >
+                    30 Days</button
+                  >&nbsp;
+                  <button
+                    type="button"
+                    (click)="clearForm()"
+                    class="btn btn-warning"
+                  >
+                    Clear</button
+                  >&nbsp;
+                  <button
+                    type="button"
+                    (click)="getReports(this.isPageLoading)"
+                    class="btn btn-primary"
+                  >
+                    Search
+                  </button>
+                </div>
+                <div class="float-right col-2" style="padding-right: 55px">
+                  <ng-select
+                    class="btn btn-primary"
+                    (change)="exportSearch($event)"
+                    placeholder="Select download Type"
+                  >
+                    <ng-option
+                      class="bg-warning"
+                      *ngFor="let s of exportTypeList"
+                      [value]="s.id"
+                      >{{ s.name }}
+                    </ng-option>
+                  </ng-select>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div class="visibility-checkbox-container">
+        <div class="row">
+          <div class="col-1">
+            <div class="form-check">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="vch-all-visible"
+                [(ngModel)]="allColumnsVisible"
+                (change)="onChangeAllColumnVisibilityCheckbox()"
+              />
+              <label class="form-check-label mt-1 big-label" for="vch-all-visible">
+                Show All
+              </label>
+            </div>
+          </div>
+          <div class="form-group col-5 row">
+            <label class="col-3 mb-0 pb-0 mt-1 big-label" for="inp-column-filter">
+              Filter Columns
+            </label>
+            <div class="col-6">
+              <ngx-select-dropdown
+                id="inp-column-filter"
+                [(ngModel)]="columFilterDropdownModel"
+                [config]="ngxSelectConfig"
+                [multiple]="true"
+                [options]="tableColumns"
+                (change)="onChangeColumnFilterDropdown($event)"
+              >
+              </ngx-select-dropdown>
+            </div>
+          </div>
+        </div>
+        <!-- <div
+          class="form-check-inline mt-3"
+          *ngFor="let column of tableColumns; index as i"
+        >
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="vch-{{ i }}"
+            [(ngModel)]="tableColumns[i].isVisible"
+            (change)="onChangeColumnVisibilityCheckbox()"
+          />
+          <label class="form-check-label" for="vch-{{ i }}">
+            {{ column.headerName }}
+          </label>
+        </div> -->
+      </div>
+
+      <div
+        style="
+          overflow-x: auto;
+          max-height: 48vh;
+          overflow-y: auto;
+          margin: 1px;
+        "
+        id="auto-height"
+      >
+        <!-- min-width: 2500px -->
+        <table
+          class="table table-cart table-bordered"
+          style="min-width: 1000px; width: 100%"
+        >
+          <thead class="headingFixedTop">
+            <tr class="text-center">
+              <th [attr.colspan]="totalVisibleColumns">
+                Air Sales Report {{ status }}
+                <span *ngIf="oldFromDate"
+                  >[Date:
+                  <span *ngIf="oldFromDate === oldToDate"
+                    >{{ oldFromDate | date : "dd MMM, yyyy" }}]</span
+                  >
+                  <span *ngIf="oldFromDate !== oldToDate">
+                    {{ oldFromDate | date : "dd MMM, yyyy" }} -
+                    {{ oldToDate | date : "dd MMM, yyyy" }}]
+                  </span>
+                </span>
+                <span *ngIf="!oldFromDate">[Date: Any]</span>
+                <span *ngIf="oldAgentId">[Agent: {{ getAgentName() }}]</span>
+                <span *ngIf="!oldAgentId">[Agent: Any]</span>
+              </th>
+            </tr>
+            <tr style="white-space: nowrap">
+              <th>SL</th>
+              <ng-container *ngFor="let column of tableColumns">
+                <th *ngIf="column.isVisible">{{ column.headerName }}</th>
+              </ng-container>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container
+              *ngFor="
+                let data of reportList
+                  | paginate
+                    : {
+                        itemsPerPage: pageSize,
+                        currentPage: pageNo,
+                        totalItems: totalRecords
+                      };
+                let i = index
+              "
+            >
+              <tr>
+                <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>
+                <td
+                  *ngIf="tableColumns[0].isVisible && tableColumns[0].include"
+                >
+                  {{
+                    data.agentCode != null && data.agentCode != ""
+                      ? "(" + data.agentCode + ") " + data.agentName
+                      : ""
+                  }}
+                </td>
+                <td *ngIf="tableColumns[1].isVisible">
+                  {{ data.bookingType }}
+                </td>
+                <td *ngIf="tableColumns[2].isVisible">
+                  <a
+                    href="javascript:void(0)"
+                    (click)="customEvent($event, 3, data)"
+                    >{{ data.uniqueTransID }}</a
+                  >
+                </td>
+                <td *ngIf="tableColumns[3].isVisible">{{ data.region }}</td>
+                <td *ngIf="tableColumns[4].isVisible">{{ data.zoneName }}</td>
+                <td *ngIf="tableColumns[5].isVisible">{{ data.paxName }}</td>
+                <td *ngIf="tableColumns[6].isVisible">
+                  {{ getPassengerType(data.passengerType) }}
+                </td>
+                <td *ngIf="tableColumns[7].isVisible">
+                  <span *ngIf="data.bookingDate != '01/01/1900 00:00:00'">{{
+                    data.bookingDate
+                      | date
+                        : clientInfo.dateFormat + " " + clientInfo.timeFormat
+                  }}</span>
+                </td>
+                <td *ngIf="tableColumns[8].isVisible">
+                  {{
+                    data.issueDate
+                      | date
+                        : clientInfo.dateFormat + " " + clientInfo.timeFormat
+                  }}
+                </td>
+                <td *ngIf="tableColumns[9].isVisible">
+                  <span *ngIf="data.depatureDate != '01/01/1900 00:00:00'">
+                    {{
+                      data.depatureDate
+                        | date
+                          : clientInfo.dateFormat + " " + clientInfo.timeFormat
+                    }}</span
+                  >
+                </td>
+                <td *ngIf="tableColumns[10].isVisible">
+                  <span *ngIf="data.returnDate != '01/01/1900 00:00:00'">{{
+                    data.returnDate
+                      | date
+                        : clientInfo.dateFormat + " " + clientInfo.timeFormat
+                  }}</span>
+                </td>
+                <td
+                  *ngIf="data.ticketCount > 1 && tableColumns[11].isVisible"
+                  (click)="loadRowClick(data)"
+                  class="text-center"
+                >
+                  <span class="ticket-count">{{ data.ticketCount }}</span>
+                  <i *ngIf="!data.isExpand" class="fa fa-plus-circle"></i>
+                  <i *ngIf="data.isExpand" class="fa fa-minus-circle"></i>
+                </td>
+                <td
+                  *ngIf="data.ticketCount == 1 && tableColumns[11].isVisible"
+                  class="text-center"
+                >
+                  {{ data.ticketCount }}
+                </td>
+                <td *ngIf="tableColumns[12].isVisible">{{ data.route }}</td>
+                <td *ngIf="tableColumns[13].isVisible">
+                  {{ data.journeyType }}
+                </td>
+
+                <td *ngIf="tableColumns[14].isVisible" class="text-center">
+                  {{ data.totalSegment }}
+                </td>
+                <td *ngIf="tableColumns[15].isVisible">
+                  {{ data.inRouteStop }}
+                </td>
+                <td *ngIf="tableColumns[16].isVisible">
+                  {{ data.supplierName }}
+                </td>
+                <td *ngIf="tableColumns[17].isVisible">
+                  {{ data.platingCarrier }}
+                </td>
+                <td *ngIf="tableColumns[18].isVisible">
+                  {{ data.airlinePNRs }}
+                </td>
+                <td *ngIf="tableColumns[19].isVisible">{{ data.pnr }}</td>
+                <td *ngIf="tableColumns[20].isVisible">
+                  {{ data.ticketNumber }}
+                </td>
+                <td *ngIf="tableColumns[21].isVisible">
+                  {{ data.cabinClass }}
+                </td>
+                <th *ngIf="tableColumns[22].isVisible">{{ data.rbd }}</th>
+                <td *ngIf="tableColumns[23].isVisible">
+                  {{ data.ticketStatus }}
+                </td>
+                <td *ngIf="tableColumns[24].isVisible">{{ data.sector }}</td>
+                <td *ngIf="tableColumns[25].isVisible">{{ data.currency }}</td>
+
+                <td *ngIf="tableColumns[26].isVisible" class="text-right">
+                  {{ data.issuedAmount | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[27].isVisible" class="text-right">
+                  {{ data.rateOfexchange | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[28].isVisible">
+                  {{ data.baseCurrency }}
+                </td>
+                <td *ngIf="tableColumns[29].isVisible" class="text-right">
+                  {{ data.basePurchasePrice | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[30].isVisible" class="text-right">
+                  {{ data.tax | number : "1.2-2" }}
+                </td>
+                <!-- <td class="text-right">{{data.basePurchasePrice + data.tax | number : "1.2-2"}}</td> -->
+                <td *ngIf="tableColumns[31].isVisible" class="text-right">
+                  {{ data.ait | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[32].isVisible" class="text-right">
+                  {{ data.grossFare | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[33].isVisible" class="text-right">
+                  {{ data.discountPercent | number : "1.2-2" }}
+                </td>
+                <!-- <td class="text-right"></td> -->
+                <td *ngIf="tableColumns[34].isVisible" class="text-right">
+                  {{ data.discount | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[35].isVisible" class="text-right">
+                  {{ data.grossFare + data.discount | number : "1.2-2" }}
+                </td>
+                <!--received amount-->
+
+                <td *ngIf="tableColumns[36].isVisible">
+                  {{ data.paymentGetaway | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[37].isVisible" class="text-right">
+                  {{ data.claimedCommission | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[38].isVisible" class="text-right">
+                  {{ data.suplierCommission | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[39].isVisible" class="text-right">
+                  {{
+                    data.basePurchasePrice + data.tax - data.suplierCommission
+                      | number : "1.2-2"
+                  }}
+                </td>
+                <td *ngIf="tableColumns[40].isVisible" class="text-right">
+                  {{ data.markup | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[41].isVisible" class="text-right">
+                  {{ data.serviceCharge | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[42].isVisible" class="text-right">
+                  {{ data.rebate | number : "1.2-2" }}
+                </td>
+                <td *ngIf="tableColumns[43].isVisible"></td>
+                <td *ngIf="tableColumns[44].isVisible"></td>
+                <td *ngIf="tableColumns[45].isVisible"></td>
+                <td *ngIf="tableColumns[46].isVisible"></td>
+                <td *ngIf="tableColumns[47].isVisible"></td>
+                <td *ngIf="tableColumns[48].isVisible"></td>
+                <td *ngIf="tableColumns[49].isVisible"></td>
+                <td *ngIf="tableColumns[50].isVisible"></td>
+              </tr>
+              <tr *ngIf="data.isExpand">
+                <td colspan="12">
+                  <table
+                    class="table table-sm"
+                    style="margin: 0; margin-left: 25%"
+                  >
+                    <thead>
+                      <th colspan="3"></th>
+                      <th>SL</th>
+                      <th>Pax Name</th>
+                      <th>Ticket Number</th>
+                      <th>Base Price</th>
+                      <th>Tax</th>
+                      <th>AIT</th>
+                      <th>Total Price</th>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let data of reportDetailsList; let j = index">
+                        <th colspan="3"></th>
+                        <td>{{ j + 1 }}</td>
+                        <td>{{ data.paxNames }}</td>
+                        <td>{{ data.ticketNumbers }}</td>
+                        <td>{{ data.basePriceSelling | number : "0.2-2" }}</td>
+                        <td>{{ data.taxesSelling | number : "0.2-2" }}</td>
+                        <td>{{ data.ait | number : "0.2-2" }}</td>
+                        <td>{{ data.priceSelling | number : "0.2-2" }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+          <tfoot class="totalFixedSH">
+            <tr *ngIf="!reportList || reportList.length === 0">
+              <td [attr.colspan]="totalVisibleColumns" class="text-danger">
+                No Content Found!!
+              </td>
+            </tr>
+            <tr *ngIf="this.allColumnsVisible && reportList.length > 0">
+              <td
+                *ngIf="status == 'B2B' || status == 'API'"
+                class="text-right"
+                colspan="12"
+              >
+                <strong>Sub Total :</strong>
+              </td>
+              <td
+                *ngIf="tableColumns[12].isVisible"
+                class="text-center font-weight-bold"
+              >
+                {{ totalTicketCount }}
+              </td>
+              <td colspan="2"></td>
+              <td
+                *ngIf="tableColumns[15].isVisible"
+                class="text-center font-weight-bold"
+              >
+                {{ totalSegmentCount }}
+              </td>
+              <td colspan="11"></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <!-- <td *ngIf="status == 'B2C'" class="text-right" colspan="17"><strong>Grand Total
+                                    :</strong> </td> -->
+              <td
+                *ngIf="tableColumns[30].isVisible"
+                class="text-right font-weight-bold"
+              >
+                {{ totalBaseFare | number : "1.2-2" }}
+              </td>
+              <td
+                *ngIf="tableColumns[31].isVisible"
+                class="text-right font-weight-bold"
+              >
+                {{ totalTax1 | number : "1.2-2" }}
+              </td>
+              <td
+                *ngIf="tableColumns[32].isVisible"
+                class="text-right font-weight-bold"
+              >
+                {{ totalAIT | number : "1.2-2" }}
+              </td>
+              <td
+                *ngIf="tableColumns[33].isVisible"
+                class="text-right font-weight-bold"
+              >
+                {{ totalGrossFare | number : "1.2-2" }}
+              </td>
+              <td
+                *ngIf="tableColumns[34].isVisible"
+                class="text-right font-weight-bold"
+              ></td>
+              <td
+                *ngIf="tableColumns[35].isVisible"
+                class="text-right font-weight-bold"
+              >
+                {{ totalDiscount | number : "1.2-2" }}
+              </td>
+              <td
+                *ngIf="tableColumns[36].isVisible"
+                class="text-right font-weight-bold"
+              >
+                {{ totalReceivedAmount | number : "1.2-2" }}
+              </td>
+              <td class="text-right font-weight-bold"></td>
+              <td class="text-right font-weight-bold"></td>
+              <td
+                *ngIf="tableColumns[39].isVisible"
+                class="text-right font-weight-bold"
+              >
+                {{ totalSupplierComm | number : "1.2-2" }}
+              </td>
+              <td
+                *ngIf="tableColumns[40].isVisible"
+                class="text-right font-weight-bold"
+              >
+                {{ totalSupplierPayble | number : "1.2-2" }}
+              </td>
+              <td
+                *ngIf="tableColumns[41].isVisible"
+                class="text-right font-weight-bold"
+              >
+                {{ totalMarkup | number : "1.2-2" }}
+              </td>
+              <td class="text-right font-weight-bold">
+                {{ totalRabate | number : "1.2-2" }}
+              </td>
+              <td class="text-right font-weight-bold">
+                {{ totalRabate | number : "1.2-2" }}
+              </td>
+              <td colspan="8"></td>
+            </tr>
+            <tr *ngIf="this.allColumnsVisible && reportList.length > 0">
+              <td
+                *ngIf="status == 'B2B' || status == 'API'"
+                class="text-right"
+                colspan="12"
+              >
+                <strong>Grand Total :</strong>
+              </td>
+              <td class="text-center font-weight-bold">
+                {{ gTotal?.gTotalTicketCount }}
+              </td>
+              <td colspan="2"></td>
+              <td class="text-center font-weight-bold">
+                {{ gTotal?.gTotalSegmentCount }}
+              </td>
+              <td colspan="11"></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <!-- <td *ngIf="status == 'B2C'" class="text-right" colspan="17"><strong>Grand Total
+                                    :</strong> </td> -->
+              <td class="text-right font-weight-bold">
+                {{ gTotal?.gTotalBaseFare | number : "1.2-2" }}
+              </td>
+              <td class="text-right font-weight-bold">
+                {{ gTotal?.gTotalTax | number : "1.2-2" }}
+              </td>
+              <td class="text-right font-weight-bold">
+                {{ gTotal?.gTotalAIT | number : "1.2-2" }}
+              </td>
+              <td class="text-right font-weight-bold">
+                {{
+                  gTotal?.gTotalBaseFare + gTotal?.gTotalTax + gTotal?.gTotalAIT
+                    | number : "1.2-2"
+                }}
+              </td>
+              <td class="text-right font-weight-bold"></td>
+              <td class="text-right font-weight-bold">
+                {{ gTotal?.gTotalDiscount | number : "1.2-2" }}
+              </td>
+              <td class="text-right font-weight-bold">
+                {{ gTotal?.gTotalReceivedAmount | number : "1.2-2" }}
+              </td>
+              <td class="text-right font-weight-bold"></td>
+              <td class="text-right font-weight-bold"></td>
+              <td class="text-right font-weight-bold">
+                {{ gTotal?.gTotalSuplierCommission | number : "1.2-2" }}
+              </td>
+              <!-- <td class="text-right font-weight-bold">{{(gTotal?.gTotalBaseFare +gTotal?.gTotalTax+
+                                gTotal?.gTotalAIT) - gTotal?.gTotalSuplierCommission |number:'1.2-2'}}</td> -->
+              <td class="text-right font-weight-bold">
+                {{
+                  gTotal?.gTotalBaseFare +
+                    gTotal?.gTotalTax -
+                    gTotal?.gTotalSuplierCommission | number : "1.2-2"
+                }}
+              </td>
+              <td class="text-right font-weight-bold">
+                {{ gTotal?.gTotalMarkup | number : "1.2-2" }}
+              </td>
+              <td class="text-right font-weight-bold">
+                {{ gTotal?.gtotalRabate | number : "1.2-2" }}
+              </td>
+              <td class="text-right font-weight-bold">
+                {{ gTotal?.gtotalRabate | number : "1.2-2" }}
+              </td>
+              <td colspan="9"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls
+          *ngIf="reportList.length > 0"
+          (pageChange)="pageChangeEvent($event)"
+        >
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>

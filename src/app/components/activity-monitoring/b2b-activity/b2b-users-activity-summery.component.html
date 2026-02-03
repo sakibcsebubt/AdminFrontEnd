@@ -1,0 +1,154 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card" style="border: 1px solid darkcyan; border-radius: 32px 4px  4px 4px;">
+        <div class="card-head" style="padding: .1rem; border-bottom: 1px dashed darkcyan; margin-bottom: 0">
+          <div class="container-fluid" style="padding: .5rem">
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="toggle-search">
+                  <h5 style="text-align: center;">
+                    B2B Agent Activity</h5>
+                  <button type="button" class="btn btn-outline-primary" (click)="isCollapsed = !isCollapsed"
+                          [attr.aria-expanded]="!isCollapsed" aria-controls="collapseExample">
+                    Search Option
+                  </button>
+                </div>
+                <div [ngbCollapse]="isCollapsed" style="margin-bottom: 0">
+                  <div class="row">
+                    <div class="col-md-3">
+                      <label style="padding-top: 5px;">From</label>
+                      <input type="date" class="form-control col-xl-10 col-md-10" [(ngModel)]="fromDate"
+                             (change)="Search()">
+                    </div>
+
+                    <div class="col-md-3">
+                      <label style="padding-top: 5px;">To</label>
+                      <input type="date" class="form-control col-xl-10 col-md-10" [(ngModel)]="toDate"
+                             (change)="Search()">
+                    </div>
+
+                    <div class="col-md-3">
+                      <label>Item Per Page</label>
+                      <ng-select class="col-xl-10 col-md-10" style="padding: 0" [(ngModel)]="pageSize"
+                                 (change)="ResetPageNumber()">
+                        <ng-option *ngFor="let a of PageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                      </ng-select>
+                    </div>
+
+                    <div class="col-md-3" style="text-align: center; vertical-align: middle">
+                      <div style="text-align: right; padding-top: 1.5rem">
+                        <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                        <!--                        <button type="button" (click)="Search()" class="btn btn-primary">Search</button>-->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body" style="padding: .1rem !important; margin: 0 !important;">
+          <div class="row" style="padding: .5rem">
+            <div class="col-lg-6" style="margin-top: .2rem">
+              <div class="my-table-head-support">
+                <table class="my-table">
+                  <thead>
+                  <tr>
+                    <th colspan="7" style="font-size: .8rem">
+                      Number Of Currently Active B2B Agent : {{signalRService.numberOfCurrentlyActiveB2bAgent}}
+                    </th>
+                  </tr>
+                  <tr>
+                    <th style="width: 50px">#</th>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th>Zone</th>
+                  </tr>
+                  </thead>
+                </table>
+              </div>
+              <div class="my-table-body-support">
+                <table class="my-table">
+                  <tbody>
+                  <ng-container id="caa" *ngFor="let item of signalRService.currentlyActiveB2bAgents; let i=index">
+                    <tr>
+                      <td>{{i + 1}}</td>
+                      <td>{{item.code}}</td>
+                      <td>{{item.name}}</td>
+                      <td>{{item.mobileNo}}</td>
+                      <td>{{item.email}}</td>
+                      <td>{{item.address}}</td>
+                      <td>{{item.zone}}</td>
+                    </tr>
+                  </ng-container>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+
+            <div class="col-lg-6" style="margin-top: .2rem;">
+              <div class="my-table-head-support">
+                <table class="my-table">
+                  <thead>
+                  <tr>
+                    <th colspan="7" style="font-size: .8rem">
+                      Total Logged-in B2B Agent : {{totalRecordLoggedInB2BAgent}} || Date:
+                      <ng-container *ngIf="toDate === fromDate">
+                        {{toDate | date:'dd MMM, yyyy'}}
+                      </ng-container>
+                      <ng-container *ngIf="toDate !== fromDate">
+                        {{toDate | date:'dd MMM, yyyy'}} - {{fromDate | date:'dd MMM, yyyy'}}
+                      </ng-container>
+                    </th>
+                  </tr>
+                  <tr>
+                    <th>#</th>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th>Zone</th>
+                  </tr>
+                  </thead>
+                </table>
+              </div>
+              <div class="my-table-body-support">
+                <table class="my-table">
+                  <tbody>
+                  <ng-container id="lib2bal"
+                                *ngFor="let item of loggedInB2BAgentList| paginate: { itemsPerPage: pageSize, currentPage: currentPageLoggedInB2BAgent, totalItems: totalRecordLoggedInB2BAgent }; let i=index">
+                    <tr>
+                      <td>{{(currentPageLoggedInB2BAgent - 1) * pageSize + i + 1}}</td>
+                      <td>{{item.code}}</td>
+                      <td>{{item.name}}</td>
+                      <td>{{item.mobileNo}}</td>
+                      <td>{{item.email}}</td>
+                      <td>{{item.address}}</td>
+                      <td>{{item.zone}}</td>
+                    </tr>
+                  </ng-container>
+                  </tbody>
+                </table>
+              </div>
+              <div class="text-center">
+                <pagination-controls *ngIf="loggedInB2BAgentList.length>0"
+                                     (pageChange)="LoggedInB2BAgentPageChange($event)">
+                </pagination-controls>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

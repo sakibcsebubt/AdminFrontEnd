@@ -1,0 +1,55 @@
+<div class="container-fluid">
+    <h4>Dynamic markup log history</h4>
+    <div class="card">
+        <div class="card-body">
+            <!-- <div class="card-title">
+                <ul>
+                    <li><b>Created By Email :</b> {{historyData.email}}</li>
+                    <li><b>Created Name :</b> {{historyData.createdByName}}</li>
+                    <li><b>Created Date :</b> {{historyData.createdDate | date:clientInfo.dateFormat}}</li>
+                    <li><b>Supplier :</b> {{historyData.apiName}}</li>
+                    <li><b>Comission Apply :</b> {{historyData.commissionApplyOn}}</li>
+                    <li><b>Commission Value :</b> {{historyData.commissionValue}}</li>
+                    <li><b>Markup Apply :</b> {{historyData.markupApplyOn}}</li>
+                    <li><b>Markup Value:</b> {{historyData.markupValue}}</li>
+                    <li><b>Origin Airport Code:</b> {{historyData.originAirportCodes}}</li>
+                    <li><b>Destination Airport Code:</b> {{historyData.destinationAirportCodes}}</li>
+                </ul>
+                
+            </div> -->
+            <div style="overflow-y: hidden;">
+                <table class="table cart-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Update By</th>
+                            <th>Email</th>
+                            <th>Markup Type</th>
+                            <th>Markup Value</th>
+                            <th>Commission Type</th>
+                            <th>Commission Value</th>
+                            <th>Modified date</th>
+                            <th>Valid from</th>
+                            <th>Valid to</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of logHistory; let i = index">
+                            <td>{{i+1}}</td>
+                            <td>{{item.fullName}}</td>
+                            <td>{{item.email}}</td>
+                            <td>{{item.markupTypeId == 1 ? 'Percent':'Flat'}}</td>
+                            <td>{{item.markupValue}}</td>
+                            <td>{{item.commissionTypeId == 1 ? 'Percent':'Flat'}}</td>
+                            <td>{{item.commissionValue}}</td>
+                            <td>{{item.modifiedDate | date:clientInfo.dateFormat}}</td>
+                            <td>{{item.validFrom =='1753-01-01T00:00:00'? '': item.validFrom | date:clientInfo.dateFormat}}</td>
+                            <td>{{item.validTo  =='1753-01-01T00:00:00'? '': item.validTo | date:clientInfo.dateFormat}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

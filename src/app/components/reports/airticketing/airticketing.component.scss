@@ -1,0 +1,18 @@
+.ng-select {
+  padding-left: 0px;
+  padding-right: 0px;
+}
+
+.required:after {
+  content: " *";
+  color: red;
+}
+
+th, tr, td{
+  vertical-align: middle;
+  text-align: center;
+}
+
+button{
+  margin: 0 2px !important;
+}

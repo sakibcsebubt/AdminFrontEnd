@@ -1,0 +1,264 @@
+$color-approve: #2e7d32;
+$color-requested: #1a237e;
+$color-pending: #E65100;
+$color-reject: #b71c1c;
+$color-link: #c2185b;
+$color-link-hg: #f06292;
+
+.ng-select {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+a:not(.disabled) {
+  cursor: pointer;
+
+  i {
+    color: palevioletred;
+  }
+}
+
+a.disabled {
+  cursor: not-allowed;
+  color: gray;
+  border: gray;
+
+  i {
+    color: gray;
+  }
+}
+
+th,
+tr,
+td {
+  text-align: center;
+  vertical-align: middle !important;
+}
+
+.ng-dropdown-panel .scroll-host {
+  max-height: 100px;
+}
+
+.partial-border-table {
+  width: 100%;
+  text-align: left;
+  min-width: 1250px;
+
+  th,
+  td {
+    border-right: 1px solid lightgray;
+  }
+}
+
+.unit-box {
+  padding: 0.5rem;
+  box-shadow: 5px 5px 5px gray;
+  padding: 0.5rem;
+  border-radius: 10px;
+  margin-bottom: 0.5rem;
+  margin-left: 0.3rem;
+  margin-right: 0.3rem;
+
+  td {
+    vertical-align: top;
+  }
+}
+
+.label-lg {
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  @media (max-width: 1199px) {
+    font-size: 0.6rem !important;
+  }
+}
+
+.input-lg {
+  font-size: 0.9rem !important;
+
+  @media (max-width: 1199px) {
+    font-size: 0.6rem !important;
+  }
+}
+
+.amount {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: black;
+}
+
+.animated-amount {
+  background: linear-gradient(to left,
+      #d32f2f 20%,
+      #ff9800 30%,
+      #f57c00 70%,
+      #d32f2f 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 500% auto;
+  animation: textShine 2s ease-in-out infinite;
+}
+
+@keyframes textShine {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+.chk-lg {
+  font-size: 0.9rem;
+}
+
+.btn-submit {
+  font-size: 0.9rem;
+  padding: 0.3rem 0.5rem;
+}
+
+.reasonHeader {
+  font-weight: bold;
+  font-size: 1rem;
+  color: rgb(211, 211, 114);
+}
+
+.mrt-5 {
+  margin-top: 10px;
+}
+
+@mixin modal-button {
+  font-size: 1rem;
+  padding: 0.5rem 0.5rem;
+  color: white;
+  margin-left: 0.3rem;
+}
+
+.btn-reject {
+  @include modal-button();
+
+  background-color: $color-reject;
+
+  &:hover {
+    background-color: darken($color-reject, 10%);
+  }
+}
+
+.btn-pending {
+  @include modal-button();
+
+  background-color: $color-pending;
+
+  &:hover {
+    background-color: darken($color-pending, 10%);
+  }
+}
+
+.btn-approve {
+  @include modal-button();
+
+  background-color: $color-approve;
+
+  &:hover {
+    background-color: darken($color-approve, 10%);
+  }
+}
+
+.sub-section {
+  background-color: #c8e6c9;
+  border-radius: 5px;
+  padding: 0.3rem;
+  margin: 0.2rem;
+  margin-bottom: 0.5rem;
+
+  p {
+    color: black;
+    margin-bottom: 0;
+  }
+}
+
+.ml-5 {
+  margin-left: 1;
+}
+
+.link {
+  color: $color-link;
+
+  &:hover {
+    color: $color-link-hg;
+  }
+}
+
+@mixin status-txt {
+  border-radius: 5px;
+  padding: 0.1rem 0.3rem;
+  margin: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+
+.txt-reject {
+  @include status-txt();
+
+  background-color: lighten($color-reject, 50%);
+  color: $color-reject;
+}
+
+.txt-pending {
+  @include status-txt();
+
+  background-color: lighten($color-pending, 45%);
+  color: $color-pending;
+}
+
+.txt-requested {
+  @include status-txt();
+
+  background-color: lighten($color-requested, 60%);
+  color: $color-requested;
+}
+
+.txt-approve {
+  @include status-txt();
+
+  background-color: lighten($color-approve, 55%);
+  color: $color-approve;
+}
+
+input[type="checkbox"] {
+  transform: scale(1.5);
+}
+
+.txt-match {
+  @include status-txt();
+
+  background-color: lighten($color-approve, 55%);
+  color: $color-approve;
+}
+
+.txt-mismatch {
+  @include status-txt();
+
+  background-color: lighten($color-reject, 50%);
+  color: $color-reject;
+}
+
+.apm-reject {
+  background-color: #FFCDD2;
+}
+
+.apm-pending {
+  background-color: #FFE0B2;
+}
+
+.apm-approve {
+  background-color: #C8E6C9;
+}
+
+.btn-apm-save {
+  background-color: #D32F2F;
+  color: white;
+}
+

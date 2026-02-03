@@ -1,0 +1,14 @@
+th, tr, td{
+    vertical-align: middle;
+    text-align: center;
+}
+
+th:nth-child(2), 
+td:nth-child(2){
+    text-align: left !important;
+}
+
+.item_css{
+    cursor: pointer;
+    vertical-align: middle;
+}

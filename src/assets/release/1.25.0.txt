@@ -1,0 +1,8 @@
+Release Date 31-12-2024
+Version: 1.25.0
+
+New Requirement Implementation: 
+	1. Reissue (Manual) Implemented 
+
+Improvement:  
+	1. Optimize the report module for faster Excel downloads. (08-01-2025)

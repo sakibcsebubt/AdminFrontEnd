@@ -1,0 +1,233 @@
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5> Air Ticketing Report B2B [{{status == '' ? 'Issued' : status}}]</h5>
+        <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+          (click)="searchCollapse()">
+          <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+            [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+        </button>
+      </div>
+      <div [ngbCollapse]="isCollapsed">
+        <div class="card tab2-card" [ngbCollapse]="isCollapsed">
+          <div class="card-body tab2-card">
+            <form [formGroup]="reportForm" class="needs-validation user-add">
+              <div class="row">
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Agent</label>
+                  <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Agent"
+                    (change)="AgentChange()">
+                    <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Sub Agent</label>
+                  <ng-select class="col-xl-10 col-md-10" formControlName="subAgentId" placeholder="Sub Agent">
+                    <ng-option *ngFor="let a of subAgentList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Date From</label>
+                  <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Date To</label>
+                  <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">GDS PNR</label>
+                  <input type="text" class="form-control col-xl-10 col-md-10" placeholder="PNR" formControlName="pnr">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Booking Id</label>
+                  <input type="text" class="form-control col-xl-10 col-md-10" placeholder="Booking Id"
+                    formControlName="uniqueTransId">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Ticket Status</label>
+                  <ng-select class="col-xl-10 col-md-10" formControlName="status" placeholder="Ticket status"
+                    (change)='onOptionsSelected($event)'>
+                    <ng-option *ngFor="let a of ticketStatusList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Item Per page</label>
+                  <ng-select class="col-xl-10 col-md-10" formControlName="pageSize" placeholder="Item Per Page">
+                    <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-9" style="padding-top: 1rem">
+                  <div class="pull-left">
+                    <button type="button" class="btn btn-primary" (click)="setDate(0)">Today</button>&nbsp;
+                    <button type="button" class="btn btn-primary" (click)="setDate(6)">7
+                      Days
+                    </button>&nbsp;
+                    <button type="button" class="btn btn-primary" (click)="setDate(29)">30
+                      Days
+                    </button>&nbsp;
+                    <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                    <button type="button" (click)="search()" class="btn btn-primary">Search</button>
+                  </div>
+
+                </div>
+                <!-- <div class="float-right col-md-3" style="padding-top: 1rem">
+                  <ng-select class=" col-xl-10 col-md-10 mb-3 btn btn-primary" (change)="exportSearch($event)"
+                    placeholder="Select Type">
+                    <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                    </ng-option>
+                  </ng-select>
+                </div> -->
+                <div class="pull-right " style="padding-top: 1rem; padding-left: 10rem">
+                  <div class="btn-group">
+                      <button class="btn btn-success" (click)="fileDownloadExcel('CSV')">CSV
+                      </button>
+                      <button class="btn btn-info" (click)="fileDownloadExcel('EXCEL')">EXCEL
+                      </button>
+                  </div>
+              </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto; margin: 1px;" id="auto-height">
+        <table class="table table-cart table-bordered" style="min-width: 2500px; width: 100%;">
+          <thead class="headingFixedTop">
+            <tr>
+              <th>SL</th>
+              <th>Agent</th>
+              <th>Pax Name</th>
+              <th>Booking Type</th>
+              <th>Created By</th>
+              <th>Booking Date</th>
+              <th>Issue Date</th>
+              <th>Departure Date Time</th>
+              <th>Arrival Date Time</th>
+              <th>Route</th>
+              <th>Airline</th>
+              <th>Total Price</th>
+              <th>Base Fare</th>
+              <th>TAX</th>
+              <th>AIT</th>
+              <th>Gross Fare</th>
+              <th>Supplier PNR</th>
+              <th>Airline PNR</th>
+              <th>Booking Id</th>
+              <th>Ticket Number</th>
+              <th>Sector</th>
+              <th>Status</th>
+              <th *ngIf="status=='Manual' || status== 'Import'">Created By</th>
+              <th *ngIf="status=='Manual' ||  status=='Import'">Full Name</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+              <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+              <td><span title="{{data.agentName}}">{{data.agentCode}}</span></td>
+              <td>{{data.leadPaxName}}</td>
+              <td>{{data.bookingType}}</td>
+              <td>{{data.createdByName}}</td>
+              <td>{{data.bookingDate | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+              <td>{{data.issueDate | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+
+              <td>
+                <ng-container *ngFor="let item of data.segmentInfoes">
+                  {{item.departure.includes('1900')? '' : item.departure | date: clientInfo.dateFormat +' '+
+                  clientInfo.timeFormat }} <br />
+                </ng-container>
+              </td>
+              <td>
+                <ng-container *ngFor="let item of data.segmentInfoes">
+                  {{item.arrival.includes('1900')? '' : item.arrival | date: clientInfo.dateFormat +' '+
+                  clientInfo.timeFormat }} <br />
+                </ng-container>
+              </td>
+              <td title="{{data.routes}}">{{data.routes?.length > 7 ? data.routes?.substring(0, 7) + "..." :
+                data.routes}}</td>
+              <td>{{data.platingCarrier}}</td>
+              <td *ngIf="data.status === 'Ticket Cancelled'" class="text-right"> {{data.ticketingPrice | number:
+                '1.2-2'}}</td>
+              <td *ngIf="data.status !== 'Ticket Cancelled'" class="text-right">
+                {{(data.ticketingPrice + data.reissueCharge) | number: '1.2-2'}}
+              </td>
+              <td>{{data.baseFare | number: '1.2-2'}}</td>
+              <td>{{data.tax | number: '1.2-2'}}</td>
+              <td>{{data.ait | number: '1.2-2'}}</td>
+              <td>{{data.grossFare | number: '1.2-2'}}</td>
+              <td>{{data.pnr}}</td>
+              <td>{{data.airlinePNRs}}</td>
+              <td>{{data.uniqueTransID}}</td>
+              <td>{{data.ticketNumber}}</td>
+              <td>{{data.sector}}</td>
+
+
+              <td>
+                <span *ngIf="data.isReissued == 1">
+                  <span *ngIf="data.status == 'Issued'">Re-{{data.status}}</span>
+                  <span *ngIf="data.status != 'Issued'">{{data.status}}</span>
+                </span>
+                <span *ngIf="data.isReissued != 1">
+                  {{data.status}}
+                </span>
+                <br /> {{data.refundStatus == null ? "" : "Refund " + data.refundStatus}}
+              </td>
+              <td *ngIf="status =='Manual' || status== 'Import'">{{data.createdBy}}</td>
+              <td *ngIf="status =='Manual' || status== 'Import'">{{data.fullName}}</td>
+
+            </tr>
+            <tr *ngIf="reportList.length !== 0">
+              <td colspan="11" style="text-align: right;"><strong>Sub Total</strong></td>
+              <td class="text-right"><strong>{{subTotalPrice | number: '1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalBasefare | number: '1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalTax | number: '1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalAit | number: '1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{totalGrossFare | number: '1.2-2'}}</strong></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td *ngIf="status =='Manual' || status== 'Import'"></td>
+              <td *ngIf="status =='Manual' || status== 'Import'"></td>
+            </tr>
+            <tr *ngIf="reportList.length !== 0">
+              <td class="text-right" colspan="11"><strong>Grand Total</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.grandTotal | number: '1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.gTotalBaseFare | number: '1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.gTotalTax | number: '1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.gTotalAIT | number: '1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{grandTotal?.gTotalGross | number: '1.2-2'}}</strong></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td *ngIf="status =='Manual' || status== 'Import'"></td>
+              <td *ngIf="status =='Manual' || status== 'Import'"></td>
+            </tr>
+          </tbody>
+          <tfoot class="totalFixedSH">
+            <tr *ngIf="!reportList || reportList.length === 0">
+              <td colspan="20" class="text-danger text-center">No Content Found!!</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>

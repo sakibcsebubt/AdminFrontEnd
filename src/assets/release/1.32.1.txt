@@ -1,0 +1,13 @@
+Release Date: 17-03-2025
+Version 1.32.1
+
+New Requirement Implementation:
+
+	1. Audit Reconciliation:
+		Added functionality to compare audit data with existing reconciliation records.
+
+	2. Separate Lists for Carry Forward and Finding Tickets:
+		Introduced separate lists to display carry-forward tickets and finding tickets for better organization and clarity.
+
+	3. BSP Finding Ticket Resolution:
+		For reconciliation processing, PNR (Passenger Name Record) and passenger name will now be added to untraced tickets to assist in resolving BSP finding tickets.

@@ -1,0 +1,51 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5> Assign Menu to Role</h5>
+                </div>
+                <div class="card-body tab2-card">
+
+
+                    <div class="tab-pane fade active show" id="account" role="tabpanel" aria-labelledby="account-tab">
+                        <form [formGroup]="menuAssignForm" class="needs-validation user-add">
+
+                            <div class="form-group row">
+                                <label class="col-xl-3 col-md-4"><span>*</span> Role</label>
+                                <ng-select class="col-xl-8 col-md-7" formControlName="roleId" placeholder="Role">
+                                    <ng-option *ngFor="let a of role_List" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-xl-3 col-md-4"><span>*</span> Menu</label>
+                                <ng-select class="col-xl-8 col-md-7" formControlName="menuId" placeholder="Menu">
+                                    <ng-option *ngFor="let a of allMenus" [value]="a.MenuId">{{a.MenuCaption}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-xl-3 col-md-4"><span>*</span> Permissions</label>
+                                <ng-select class="col-xl-8 col-md-7" formControlName="" placeholder="Permissions" [multiple]="true">
+                                    <ng-option *ngFor="let a of menuPermissions" [value]="a.id">{{a.ActionName}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+
+                        </form>
+                    </div>
+
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                        <button type="button" (click)="onSubmit()" [disabled]="menuAssignForm.invalid" class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->

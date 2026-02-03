@@ -1,0 +1,187 @@
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5>Partial Payment Adjusted Payment List
+          <span *ngIf="oldFromDate">[Date:
+            <span *ngIf="oldFromDate===oldToDate">{{oldFromDate|date:'dd MMM, yyyy'}}]</span>
+            <span *ngIf="oldFromDate!==oldToDate">
+              {{oldFromDate|date:'dd MMM, yyyy'}} - {{oldToDate|date:'dd MMM, yyyy'}}]
+            </span></span>
+          <span *ngIf="!oldFromDate">[Date: Any]</span>
+          <span *ngIf="oldAgentId">[Agent: {{getAgentName()}}]</span>
+          <span *ngIf="!oldAgentId">[Agent: Any]</span>
+        </h5>
+        <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+          (click)="searchCollapse()">
+          <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+            [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+        </button>
+      </div>
+      <div class="card tab2-card" id="collapseExample" [ngbCollapse]="isCollapsed">
+        <div class="card-body tab2-card">
+          <div class="row">
+            <div class="col-md-3">
+              <label>Agent</label>
+              <ng-select [(ngModel)]="agentId" (change)="pageNoToSend=1">
+                <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-3">
+              <label>Airline</label>
+              <ng-select [(ngModel)]="airlineCode" (change)="pageNoToSend=1">
+                <ng-option *ngFor="let a of airlineList" [value]="a.code">{{a.name}}</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-3">
+              <label>Booking Id</label>
+              <input type="text" class="form-control" [(ngModel)]="uniqueTransId" (change)="pageNoToSend=1">
+            </div>
+            <div class="col-md-3">
+              <label>Account manager</label>
+              <ng-select  [(ngModel)]="accountManagerId" placeholder="Account Manager" (change)="pageNoToSend=1">
+                <ng-option *ngFor="let a of accountManagerList" [value]="a.id">{{a.name}}</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-3">
+              <label>Settlement Date From</label>
+              <input type="date" class="form-control" [(ngModel)]="fromDate" (change)="pageNoToSend=1">
+            </div>
+            <div class="col-md-3">
+              <label>Settlement Date To</label>
+              <input type="date" class="form-control" [(ngModel)]="toDate" (change)="pageNoToSend=1">
+            </div>
+            <div class="col-12" style="padding-top: 1rem">
+              <div class="pull-left">
+                <button type="button" (click)="clear()" class="btn btn-warning">Clear</button>&nbsp;
+                <button type="button" (click)="getAdjustedPayments()" class="btn btn-primary">Search</button>
+              </div>
+              <div>
+                <div class="float-right col-md-2">
+                  <ng-select class="col-xl-10 col-md-10 mb-3 btn btn-primary" (change)="exportSearch($event)"
+                    placeholder="Select Type">
+                    <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                    </ng-option>
+                  </ng-select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div style="overflow-x: auto; max-height: 42vh; overflow-y: auto; margin: 1px;" id="auto-height">
+        <table class="table table-cart table-bordered text-center" style="min-width: 1800px; width: 100%;">
+          <thead class="headingFixedTop">
+            <tr class="text-center">
+              <th colspan="15">
+                Partial Payment Adjusted Payment List
+                <span *ngIf="oldFromDate">[Date:
+                  <span *ngIf="oldFromDate===oldToDate">{{oldFromDate|date:'dd MMM, yyyy'}}]</span>
+                  <span *ngIf="oldFromDate!==oldToDate">
+                    {{oldFromDate|date:'dd MMM, yyyy'}} - {{oldToDate|date:'dd MMM, yyyy'}}]
+                  </span></span>
+                <span *ngIf="!oldFromDate">[Date: Any]</span>
+                <span *ngIf="oldAgentId">[Agent: {{getAgentName()}}]</span>
+                <span *ngIf="!oldAgentId">[Agent: Any]</span>
+              </th>
+            </tr>
+            <tr>
+              <th>SL</th>
+              <th>Agent name</th>
+              <th>Agent Code</th>
+              <th class="text-center">Account Manager</th>
+              <th class="text-center">Booking Id</th>
+              <th class="text-center">PNR</th>
+              <th class="text-center">Booking Date</th>
+              <th class="text-center">Flight Date</th>
+              <th class="text-center">Airline</th>
+              <th class="text-right">Paid Amount</th>
+              <th class="text-right">Due Amount</th>
+              <th class="text-center">Settlement Date</th>
+              <th class="text-center">Settled Before</th>
+              <th class="text-center">Auto Deducted</th>
+              <th>History</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let data of adjustedList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+              <td>{{((pageNo - 1) * pageSize) + i + 1 }}</td>
+              <td>{{ data.agentName }}</td>
+              <td>{{ data.agentCode }}</td>
+              <td class="text-center">{{data.accountManager}}</td>
+              <td class="text-center">
+                <a href="javascript:void(0)" (click)="openTicket(data)">
+                  {{data.uniqueTransId}}
+                </a>
+              </td>
+              <td class="text-center">
+                <a href="javascript:void(0)" (click)="openTicket(data)">
+                  {{data.pnr}}
+                </a>
+              </td>
+              <td class="text-center">
+                {{data.createdDate | date: clientInfo.dateFormat}}
+                {{data.createdDate | date: clientInfo.timeFormat}}
+              </td>
+              <td class="text-center">
+                {{ data.flightDate !== '0001-01-01T00:00:00' ? (data.flightDate | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat) : 'N/A' }}
+              </td>
+              <td class="text-center">{{ data.airlineCode}}</td>
+              <td class="text-right">{{ data.paidAmount | number:'1.2-2' }}</td>
+              <td class="text-right">{{ data.dueAmount ?? 0 | number:'1.2-2' }}</td>
+              <td class="text-center">
+                {{data.fullPaymentDate | date: clientInfo.dateFormat}}
+                {{data.fullPaymentDate | date: clientInfo.timeFormat}}
+              </td>
+              <td style="color: darkred" class="text-center">
+                {{remainingTime(data.fullPaymentDate)}}
+              </td>
+              <td [ngStyle]="{color: data.autoDeduct===true?'red':'green'}" class="text-center">
+                {{data.autoDeduct === true ? 'Yes' : 'No'}}
+              </td>
+              <td>
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="openHistory(data)"
+                  title="Show History">
+                  <i class="fa fa-history"></i>
+                </button>
+              </td>
+            </tr>
+
+          </tbody>
+          <tfoot class="totalFixedSH">
+            <tr *ngIf="!adjustedList || adjustedList.length === 0">
+              <td colspan="15" class="text-danger text-center" style="font-size: 1rem; font-style: italic">
+                No Content Found!!
+              </td>
+            </tr>
+            <tr *ngIf="adjustedList.length !== 0">
+              <td colspan="9" style="text-align: right;"><strong>Sub Total</strong></td>
+              <td class="text-right"><strong>{{paidAmountSubTotal | number:'1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{0 | number:'1.2-2'}}</strong></td>
+              <td colspan="4"></td>
+            </tr>
+            <tr *ngIf="adjustedList.length !== 0">
+              <td colspan="9" style="text-align: right;"><strong>Grand Total</strong></td>
+              <td class="text-right"><strong>{{ grandTotal.grandTotalPaid| number:'1.2-2'}}</strong></td>
+              <td class="text-right"><strong>{{ 0| number:'1.2-2'}}</strong></td>
+              <td colspan="4"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="adjustedList.length>0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>
+<!--<pre>{{dueList|json}}</pre>-->

@@ -1,0 +1,55 @@
+<!-- <ng-template #contentUserStatusLog let-modal style="min-width: 70em;"> -->
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">{{title}} for <b style="color:blue;">[{{data.name??data.apiUserName}}]</b> </h5>
+        <button type="button" class="close" aria-label="Close" (click)="decline()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+          <div class="card">
+            <div class="card-body">
+              <div >
+                  <table class="table cart-table" style="width: 100%;">
+                      <thead>
+                        <tr>
+                          <th>SL</th>
+                          <th>Created By</th>
+                          <th>Action</th>
+                          <th>Action Details</th>
+                          <th>Action Date</th>
+                        </tr>
+                      </thead>
+                      <tbody *ngIf="actionList && actionList.length > 0; else noDataMessage">
+                        <tr *ngFor="let item of actionList | paginate: {id: 'for-modal',itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                          <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>
+                          <td>{{ item.CreatedBy }}</td>
+                          <td>{{ item.Action }}</td>
+                          <td>{{ item.ActionDetails }}</td>
+                          <td>{{ item.CreatedDate | date:actionList.dateFormat}}</td>
+                        </tr>
+                      </tbody>
+                      <ng-template #noDataMessage>
+                        <tbody>
+                          <tr>
+                            <td colspan="5" style="color:red;text-align: center;">Log History Not Found..</td>
+                          </tr>
+                        </tbody>
+                      </ng-template>
+                    </table>
+                    <div class="text-center ">
+                      <pagination-controls  id="for-modal" *ngIf="actionList.length > 0" (pageChange)="pageChangeEvent($event)">
+                      </pagination-controls>
+                    </div>
+                    
+                <!-- <div class="text-center">
+                  <pagination-controls *ngIf="LogHistory.length>0" (pageChange)="pageChangeEventLogHistory($event)">
+                  </pagination-controls>
+                </div> -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <!-- </ng-template> -->
+  

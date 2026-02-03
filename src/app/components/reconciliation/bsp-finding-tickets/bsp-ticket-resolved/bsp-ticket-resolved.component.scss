@@ -1,0 +1,26 @@
+.fa-check-square-o{
+    color: rgb(76, 170, 101);
+}
+
+th, tr, td{
+    text-align: center;
+    vertical-align: middle;
+}
+
+.headingFixedTop{
+    z-index: 2 !important;
+}
+
+.bgBlue{
+    background-color: rgba(85, 239, 196,0.5);
+}
+
+.bgRed{
+    background-color: rgba(255, 118, 117,0.5);
+}
+label{
+    font-weight: bold;
+}
+a{
+    cursor: pointer;
+}

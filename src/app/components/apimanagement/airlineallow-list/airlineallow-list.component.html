@@ -1,0 +1,94 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <h5>Airline Allow List</h5>
+      <div class="search-block">
+        <form [formGroup]="airlineBlockSearchForm" class="needs-validation user-add">
+          <div class="row">
+            <div class="col-2">
+              <label> Supplier</label>
+              <ng-select #mySelect formControlName="apiId" placeholder="Api" (change)="onApiSelected()">
+                <ng-option *ngFor="let a of apiList" [value]="a.id">{{
+                  a.name
+                  }}</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-2">
+              <label class="form-label"> Airline Name/Code</label>
+              <input type="text" class="form-control" formControlName="airlineName" placeholder="Airline Name/Code" />
+            </div>
+            <div class="col-3">
+              <a class="btn btn-secondary mt-4" (click)="SearchAirlineBlock()">Search</a>
+              <a class="btn btn-primary mt-4 mx-2" (click)="onClickClear()">Clear</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="btn-popup pull-right">
+        <a class="btn btn-secondary mb-2" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+      </div>
+      <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto; margin-top:6vh;" id="auto-height">
+      <table class="table table-hover" style="min-width: 900px; width: 100%">
+        <thead>
+          <tr>
+            <th style="min-width: 50px">SL</th>
+            <th>Supplier name</th>
+            <th>Secondery Supplier name</th>
+            <th>Airline name</th>
+            <th style="min-width: 150px">Created Date</th>
+            <th style="min-width: 70px">Status</th>
+            <th style="min-width: 70px">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="
+              let user of airlineBlockList | paginate : { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords}; let i = index">
+            <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>
+            <td>{{ user.apiName }} ({{ user.apiCode }})</td>
+            <td>
+              <span *ngIf="user.seconderyApiId>0">
+                {{ user.seconderyApiName }} ({{ user.seconderyApiCode }})
+              </span>
+              <span *ngIf="user.seconderyApiId<=0" style="color: gray;">
+                N/A
+              </span>
+            </td>
+            <td>{{ "(" + user.airlineCode + ") " + user.airlineName }}</td>
+            <td>{{ user.createdDate | date : clientInfo.dateFormat + ' ' + clientInfo.timeFormat }}</td>
+            <td [ngClass]="user.isActive == 1 ? 'green' : 'red'">
+              {{ user.isActive == 1 ? "Active" : "Inactive" }}
+            </td>
+            <td>
+              <a *ngIf="user.isActive &&
+                  commonService.CheckPermission(
+                    commonService.Active,
+                    actionPermission_list
+                  )
+                " href="javascript:void(0)" title="Deactivate" (click)="customEvent('statusEvent', user)"><i
+                  class="fa fa-lock"></i></a>
+              <a *ngIf="!user.isActive &&
+                  commonService.CheckPermission(
+                    commonService.Active,
+                    actionPermission_list
+                  )
+                " href="javascript:void(0)" title="Activate" (click)="customEvent('statusEvent', user)"><i
+                  class="fa fa-check-square-o"></i></a>
+              <a *ngIf=" commonService.CheckPermission(commonService.Delete, actionPermission_list )
+                " href="javascript:void(0)" (click)="customEvent('deleteEvent', user)"><i
+                  class="fa fa-trash-o"></i></a>
+                  <button class="btn btn-outline-info mb-1 ml-2" (click)="openHistory(user)" >H </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="airlineBlockList.length > 0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>

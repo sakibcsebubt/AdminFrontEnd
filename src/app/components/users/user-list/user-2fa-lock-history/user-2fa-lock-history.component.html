@@ -1,0 +1,47 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        User 2FA Lock History |
+        <span style="color:teal">{{userFullName}} </span>
+        <span style="color:teal; text-transform: lowercase;">({{userEmail}})</span>
+    </h4>
+</div>
+<div class="modal-body">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>SL</th>
+                <th>Action</th>
+                <th>Action Details</th>
+                <th>Created By</th>
+                <th>Created Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            <ng-container *ngIf="user2FaHistory?.length>0">
+                <tr
+                    *ngFor="let item of user2FaHistory | paginate: {id: 'for-modal',itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                    <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>
+                    <td>{{item.action}}</td>
+                    <td>{{item.actionDetails}}</td>
+                    <td>
+                        <span>{{item.createdByName}}</span> <br />
+                        <span>{{item.createdByEmail}}</span>
+                    </td>
+                    <td>{{item.createdDate|date:'dd-MM-yyyy hh:mm:ss a'}}</td>
+                </tr>
+            </ng-container>
+    </table>
+
+    <div class="pull-right">
+        <pagination-controls id="for-modal" *ngIf="user2FaHistory.length > 0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+    </div>
+    <div *ngIf="user2FaHistory?.length<1">
+        <h5 style="text-align: center; color: red; font-style: italic">No Data Found</h5>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-danger" (click)="decline()">
+        Close
+    </button>
+</div>

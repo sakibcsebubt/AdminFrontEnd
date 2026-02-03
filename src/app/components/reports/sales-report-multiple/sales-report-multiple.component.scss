@@ -1,0 +1,10 @@
+input:focus{
+    outline: 0;
+    border: 0;
+}
+
+.btn:focus{
+    outline: 0 !important;
+    box-shadow: none !important;
+    border: 0 !important;
+}

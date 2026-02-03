@@ -1,0 +1,41 @@
+<div class="container-fluid">
+    <h4>CashBack Item history</h4>
+    <div class="card">
+        <div class="card-body">
+            <div style="overflow-y: hidden;">
+                <table class="table cart-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Update By</th>
+                            <th>Email</th>
+                            <th>Code Name</th>
+                            <th>Purpose</th>
+                            <th>IsActive</th>
+                            <th>Cashback Range</th>
+                            <th>Active Date Range</th>
+                            <th>CashBack Rate</th>
+                            <th>Activity</th>
+                            <th>Modified date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of logHistory; let i = index">
+                            <td>{{i+1}}</td>
+                            <td>{{item.fullName}}</td>
+                            <td>{{item.email}}</td>
+                            <td>{{item.code}}</td>
+                            <td>{{item.purpose}}</td>
+                            <td>{{item.isActive == 1 ? 'Active':'DeActive'}}</td>
+                            <td>{{item.amountRange}}</td>
+                            <td> <span *ngIf="(item.activityStatus !== 'DeActive') && (item.activityStatus !== 'Active')"> {{item.dateRange}}</span> </td>
+                            <td class="text-center"><span *ngIf="(item.activityStatus !== 'DeActive') && (item.activityStatus !== 'Active')"> {{item.cashbackRate}}%</span></td>
+                            <td>{{item.activityStatus}}</td>
+                            <td>{{item.modifiedDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

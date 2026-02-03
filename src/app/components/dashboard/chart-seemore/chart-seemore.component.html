@@ -1,0 +1,49 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <div style="overflow: auto;">
+                <table class="table cart-table">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th *ngIf="chartType=='airline'">Airline</th>
+                            <th *ngIf="chartType=='agent' || chartType=='topup'" >Agent</th>
+                            <th *ngIf="chartType=='segment'" >Route</th>
+                            <th *ngIf="chartType=='zone'" >Zone</th>
+                            <th *ngIf="chartType=='supplier'" >Supplier</th>
+                            <th *ngIf="chartType!='topup'">Count</th>
+                            <th *ngIf="chartType=='topup'">Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                            <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                            <td *ngIf="chartType=='airline'">{{data.airLineCode}}</td>
+                            <td *ngIf="chartType=='agent' || chartType=='topup'" >{{data.agentName}}</td>
+                            <td *ngIf="chartType=='segment'" >{{data.segmentCode}}</td>
+                            <td *ngIf="chartType=='zone'" >{{data.zoneName}}</td>
+                            <td *ngIf="chartType=='supplier'" >{{data.apiName}}</td>
+                            <td *ngIf="chartType!='supplier' && chartType!='topup'">{{data.ticketCount}}</td>
+                            <td *ngIf="chartType=='supplier'">{{data.segmentCount}}</td>
+                            <td *ngIf="chartType=='topup'">{{data.topupAmount}}</td>
+                            <td>
+                                <a href="javascript:void(0)" *ngIf="chartType=='airline'" (click)="chartDetails('airline',data.airLineCode)">Details</a>
+                                <a href="javascript:void(0)" *ngIf="chartType=='agent'" (click)="chartDetails('agent',data.agentCode)">Details</a>
+                                <a href="javascript:void(0)" *ngIf="chartType=='segment'" (click)="chartDetails('segment',data.segmentCode)">Details</a>
+                                <a href="javascript:void(0)" *ngIf="chartType=='zone'" (click)="chartDetails('zone',data.zoneName)">Details</a>
+                                <a href="javascript:void(0)" *ngIf="chartType=='supplier'" (click)="chartDetails('supplier',data.apiCode)">Details</a>
+                                <a href="javascript:void(0)" *ngIf="chartType=='topup'" (click)="chartDetails('topup',data.agentCode)">Details</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="text-center">
+                    <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

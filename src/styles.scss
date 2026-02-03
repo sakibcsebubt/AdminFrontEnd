@@ -1,0 +1,161 @@
+@import "~@ng-select/ng-select/themes/default.theme.css";
+@import "~src/assets/scss/style.scss";
+
+/* TOASTR BUGFIX */
+.overlay-container {
+  opacity: 1;
+  top: 12px;
+  right: 12px;
+  position: absolute;
+
+}
+
+#toaster-container {
+  border-radius: 10px;
+}
+
+.toast-success {
+  background-color: #95eb95 !important;
+  padding: 5px;
+}
+
+.toast-error {
+  background-color: #f16b64 !important;
+  padding: 5px;
+}
+
+.toast-info {
+  background-color: #7acce6 !important;
+  padding: 5px;
+}
+
+.toast-warning {
+  background-color: #eeac80 !important;
+  padding: 5px;
+}
+
+.table {
+  @extend .table-striped
+}
+
+.table th,
+.table td {
+  // padding: 0.5em !important;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  padding-left: 2px !important;
+  padding-right: 2px !important;
+}
+
+td > a > i.fa {
+  font-size: 19px !important;
+  padding: 2px !important;
+}
+
+.ng-select.ng-select-single .ng-select-container {
+  height: 30px !important;
+}
+
+.ng-select .ng-select-container {
+  min-height: 30px !important;
+}
+
+.needs-validation input {
+  font-size: 10px !important;
+}
+
+input {
+  font-size: 10px !important;
+}
+
+.table th,
+.table td {
+  border: 1px solid #dee2e6 !important;
+}
+
+.table thead th {
+  background: #cfcfe4 !important;
+}
+
+.page-wrapper .page-body-wrapper .page-sidebar .sidebar-menu .sidebar-header {
+  font-size: 10px !important;
+  padding-bottom: 7px !important;
+  padding-top: 7px !important;
+}
+
+.page-wrapper .page-body-wrapper .page-sidebar .sidebar-menu .sidebar-submenu > li > a {
+  font-size: 10px !important;
+}
+
+.page-wrapper .page-body-wrapper .page-sidebar .sidebar-user {
+  padding: 0px 5px !important;
+}
+
+.card .card-body {
+  padding: 15px !important;
+}
+
+.form-control {
+  font-size: 10px !important;
+}
+
+.toggle-search {
+  height: 25px;
+  margin-bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.custom-outline-btn {
+  margin: 0.05rem;
+  line-height: 12px;
+  padding: 1px
+}
+
+.headingFixedTop {
+  position: sticky;
+  top: 0;
+  background: #CFCFE4 !important;
+  color: black;
+}
+
+.headingFixedtopSH {
+  position: sticky;
+  top: 0;
+  z-index: 1;  
+  background-color: #ffffff;  
+}
+
+.totalFixedSH {
+  background: #CFCFE4 !important;
+  color: black;
+  position: sticky;
+  bottom: 0;
+  padding: 0 !important;
+}
+
+//Hide arrow button of input type number
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.table-head-label {
+  font-weight: bold;
+  text-align: center;
+  width: 100%;
+  background: #cfcfe4;
+  margin: 0;
+  padding: 5px
+}

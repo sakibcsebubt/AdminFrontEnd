@@ -1,0 +1,504 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <h5>Audit Comparison With Reconciliation</h5>
+            <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                (click)="submitFormCollapse()">
+                <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                    [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+            </button>
+        </div>
+        <div class="card-body" *ngIf="!isCollapsed">
+            <div class="row">
+                <div class="col-6">
+                    <label class=""><span style="color: red;">*</span>Supplier</label>
+                    <ng-select class="" placeholder="Supplier" [(ngModel)]="supplierId" (change)="onSupplierChange()">
+                        <ng-option class="form-control" *ngFor="let s of supplierList"
+                            [value]="s.id">{{s.name}}</ng-option>
+                    </ng-select>
+                </div>
+                <div class="col-3">
+                    <label><span style="color: red;">*</span>From</label>
+                    <input type="date" class="form-control" [max]="maxDate" [(ngModel)]="date"
+                        (change)="resetRecordList()">
+                </div>
+                <div class="col-3">
+                    <label><span style="color: red;">*</span>To</label>
+                    <input type="date" class="form-control" [max]="maxDate" [(ngModel)]="dateTo"
+                        (change)="resetRecordList()">
+                </div>
+            </div>
+
+
+            <div class="row">
+                <button class="btn btn-danger mt-3 ml-3" (click)="clear()">Clear</button>
+                <button class="btn btn-success mt-3 ml-3" (click)="Search()">Check</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div>
+    <div class="container-fluid" *ngIf="isSummeryReport === true">
+        <div class="card summary-card">
+            <div class="card-header">
+                <h5>Audit Comparison Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mrb-5 justify-content-center text-center">
+                    <div class="col-auto total-price badge rounded-pill bg-secondary mx-2 px-4">
+                        <h3 class="mt">Total Matched Sales Tickets :
+                            <b>{{totalMatchedSalesTickets.toLocaleString("en-US")}}</b>
+                        </h3>
+                    </div>
+                    <div class="col-auto total-price badge rounded-pill bg-secondary mx-2 px-4">
+                        <h3 class="mt">Total Matched Refund Tickets :
+                            <b>{{totalMatchedRefundTickets.toLocaleString("en-US")}}</b>
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="row summaytable">
+                    <div class="col-12 my-3 total-price badge rounded-pill">
+                        <table class="customTb w-100" style="font-size: 15px; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th class="text-end ">Name</th>
+                                    <th class="text-end">Audit</th>
+                                    <th class="text-end">Reconciliation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-left">Total Sales Tickets</td>
+                                    <td class="text-right">{{ totalAuditSalesTickets }}</td>
+                                    <td class="text-right">{{ totalReconSalesTickets }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">Total Refund Tickets</td>
+                                    <td class="text-right">{{ totalAuditRefundTickets }}</td>
+                                    <td class="text-right">{{ totalReconRefundTickets }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">Total Selling Amounts</td>
+                                    <td class="text-right">{{ totalAuditSellingAmounts | number:'1.2-2' }}</td>
+                                    <td class="text-right">{{ totalReconSellingAmounts | number:'1.2-2' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">Total Refund Amounts</td>
+                                    <td class="text-right">{{ totalAuditRefundAmounts | number:'1.2-2' }}</td>
+                                    <td class="text-right">{{ totalReconRefundAmounts | number:'1.2-2' }}</td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+
+
+                <div class="row mt-3">
+                    <div class="col-12 d-flex justify-content-center"> <button type="button" (click)="detailsView()"
+                            class="btn btn-info mx-1 boro-gol-btn">{{isDetailsViewButtonText==true ?
+                            "VIEW Findings DETAILS" : "HIDE Findings DETAILS" }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid" *ngIf="isResultTableOpen == true">
+    <div class="card">
+
+        <div id="auto-height">
+            <div class="card-header d-flex justify-content-between">
+                <h5>Audit Comparison With Reconciliation Report Summary ({{supplierName}})</h5>
+                <ng-select class="btn btn-primary" (change)="exportSearch($event)" placeholder="Select download Type">
+                    <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                    </ng-option>
+                </ng-select>
+            </div>
+            <div class="card-body">
+                <nav class="navbar-fixed-top">
+                    <div class="nav nav-tabs d-flex align-items-center" id="nav-tab" role="tablist">
+                        <button (click)="onTabClick(1)" class="nav-link active" id="nav-home-tab" data-toggle="tab"
+                            data-target="#nav-home" type="button" role="tab" aria-controls="nav-home"
+                            aria-selected="true">
+                            Audit Findings Tickets <span class="badge badge-primary" style="margin-left: 5px;">{{
+                                auditFindingsTicketsCount }}</span>
+                        </button>
+                        <button (click)="onTabClick(2)" class="nav-link" id="nav-home-carryforward-tab"
+                            data-toggle="tab" data-target="#nav-home-carryforward" type="button" role="tab"
+                            aria-controls="nav-home-carryforward" aria-selected="true">
+                            Recon Findings Tickets <span class="badge badge-primary" style="margin-left: 5px;">{{
+                                reconFindingsTicketsCount }}</span>
+                        </button>
+                        <button (click)="onTabClick(3)" class="nav-link" id="nav-profile-tab" data-toggle="tab"
+                            data-target="#nav-profile" type="button" role="tab" aria-controls="nav-profile"
+                            aria-selected="true">
+                            Fare Mismatched Tickets <span class="badge badge-primary" style="margin-left: 5px;">{{
+                                fareMisMatchedTicketsCount
+                                }}</span>
+                        </button>
+                        <button (click)="onTabClick(4)" class="nav-link" id="nav-contact-tab" data-toggle="tab"
+                            data-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact"
+                            aria-selected="true">
+                            Full Match Tickets<span class="badge badge-primary" style="margin-left: 5px;">{{
+                                fullMatchedTicketsCount }}</span>
+                        </button>
+
+
+                    </div>
+                </nav>
+
+                <div class="tab-content" style="max-height: 60vh; overflow: auto;" id="nav-tabContent">
+                    <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                        <table class="table table-cart table-bordered">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th rowspan="2" class="stc-1 text-center align-middle sticky-column">SL</th>
+                                    <th rowspan="2" class="stc-2 text-left align-middle sticky-column">PNR<br>Ticket
+                                        Number</th>
+                                    <th rowspan="2" class="stc-3 sticky-column text-center align-middle">Passenger Name
+                                    </th>
+                                    <th rowspan="2" class="stc-4 text-center align-middle sticky-column">Ticket Status
+                                    </th>
+                                    <td colspan="7" class="text-center align-middle bg-supplier"><b>Audit</b></td>
+                                    <td colspan="8" class="text-center align-middle bg-portal"><b>Reconciliation</b>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <th style="width: 120px;" class="bg-supplier">Base Price</th>
+                                    <th style="width: 120px;" class="bg-supplier">Taxes</th>
+                                    <th style="width: 120px;" class="bg-supplier">AIT</th>
+                                    <th style="width: 80px;" class="bg-supplier">Commission</th>
+                                    <th style="width: 120px;" class="bg-supplier">Penalty</th>
+                                    <th style="width: 120px;" class="bg-supplier">Total Selling</th>
+                                    <th style="width: 120px;" class="bg-supplier">Total Refund</th>
+                                    <th style="width: 120px;" class="bg-portal">Base Price</th>
+                                    <th style="width: 120px;" class="bg-portal">Taxes</th>
+                                    <th style="width: 120px;" class="bg-portal">AIT</th>
+                                    <th style="width: 120px;" class="bg-portal">Commission</th>
+                                    <th style="width: 120px;" class="bg-portal">Penalty</th>
+                                    <th style="width: 120px;" class="bg-portal">Total Selling</th>
+                                    <th style="width: 120px;" class="bg-portal">Total Refund</th>
+                                    <th style="width: 120px;" class="bg-portal">Reconcile By</th>
+
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of auditFindingsTickets | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                    <td class="stc-1 sticky-column">{{((pageNo - 1) * pageSize)+ i + 1}}</td>
+                                    <td class="stc-2 sticky-column">
+                                        <div>{{ data.pnr }}</div>
+                                        <div>{{ data.ticketNumber }}</div>
+                                    </td>
+
+                                    <td class="stc-3 sticky-column">{{ data.paxName }}</td>
+                                    <td class="stc-4 sticky-column">{{data.reconciliationType}}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_BaseFare ? (data.audit_BaseFare
+                                        | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Tax ? (data.audit_Tax |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_AIT ? (data.audit_AIT |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Commission ?
+                                        (data.audit_Commission | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Penalty ? (data.audit_Penalty |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_TotalSelling ?
+                                        (data.audit_TotalSelling | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_TotalRefund ?
+                                        (data.audit_TotalRefund | number:'1.2-2') : '--' }}</td>
+
+                                    <td class="bg2 priceRight text-center">{{ data.recon_BaseFare ? (data.recon_BaseFare
+                                        | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Tax ? (data.recon_Tax |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_AIT ? (data.recon_AIT |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Commission ?
+                                        (data.recon_Commission | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Penalty ? (data.recon_Penalty |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_TotalRefund ?
+                                        (data.recon_TotalRefund | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_TotalSelling ?
+                                        (data.recon_TotalSelling | number:'1.2-2') : '--' }}</td>
+
+                                    <td class="bg2 priceRight ">{{data.reconciliedBy}}</td>
+
+
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+                    <div class="tab-pane fade " id="nav-home-carryforward" role="tabpanel"
+                        aria-labelledby="nav-home-carryforward-tab">
+                        <table class="table table-cart table-bordered">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th rowspan="2" class="stc-1 text-center align-middle sticky-column">SL</th>
+                                    <th rowspan="2" class="stc-2 text-left align-middle sticky-column">PNR<br>Ticket
+                                        Number</th>
+                                    <th rowspan="2" class="stc-3 sticky-column text-center align-middle">Passenger Name
+                                    </th>
+                                    <th rowspan="2" class="stc-4 text-center align-middle sticky-column">Ticket Status
+                                    </th>
+                                    <td colspan="7" class="text-center align-middle bg-supplier"><b>Audit</b></td>
+                                    <td colspan="8" class="text-center align-middle bg-portal"><b>Reconciliation</b>
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <th style="width: 120px;" class="bg-supplier">Base Price</th>
+                                    <th style="width: 120px;" class="bg-supplier">Taxes</th>
+                                    <th style="width: 120px;" class="bg-supplier">AIT</th>
+                                    <th style="width: 80px;" class="bg-supplier">Commission</th>
+                                    <th style="width: 120px;" class="bg-supplier">Penalty</th>
+                                    <th style="width: 120px;" class="bg-supplier">Total Selling</th>
+                                    <th style="width: 120px;" class="bg-supplier">Total Refund</th>
+                                    <th style="width: 120px;" class="bg-portal">Base Price</th>
+                                    <th style="width: 120px;" class="bg-portal">Taxes</th>
+                                    <th style="width: 120px;" class="bg-portal">AIT</th>
+                                    <th style="width: 120px;" class="bg-portal">Commission</th>
+                                    <th style="width: 120px;" class="bg-portal">Penalty</th>
+                                    <th style="width: 120px;" class="bg-portal">Total Selling</th>
+                                    <th style="width: 120px;" class="bg-portal">Total Refund</th>
+                                    <th style="width: 120px;" class="bg-portal">Reconcile By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of reconFindingsTickets | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                    <td class="stc-1 sticky-column">{{((pageNo - 1) * pageSize)+ i + 1}}</td>
+                                    <td class="stc-2 sticky-column">
+                                        <div>{{ data.pnr }}</div>
+                                        <div>{{ data.ticketNumber }}</div>
+                                    </td>
+
+                                    <td class="stc-3 sticky-column">{{ data.paxName }}</td>
+                                    <td class="stc-4 sticky-column">{{data.reconciliationType}}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_BaseFare ? (data.audit_BaseFare
+                                        | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Tax ? (data.audit_Tax |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_AIT ? (data.audit_AIT |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Commission ?
+                                        (data.audit_Commission | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Penalty ? (data.audit_Penalty |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_TotalSelling ?
+                                        (data.audit_TotalSelling | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_TotalRefund ?
+                                        (data.audit_TotalRefund | number:'1.2-2') : '--' }}</td>
+
+                                    <td class="bg2 priceRight text-center">{{ data.recon_BaseFare ? (data.recon_BaseFare
+                                        | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Tax ? (data.recon_Tax |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_AIT ? (data.recon_AIT |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Commission ?
+                                        (data.recon_Commission | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Penalty ? (data.recon_Penalty |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_TotalRefund ?
+                                        (data.recon_TotalRefund | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_TotalSelling ?
+                                        (data.recon_TotalSelling | number:'1.2-2') : '--' }}</td>
+
+                                    <td class="bg2 priceRight ">{{data.reconciliedBy}}</td>
+
+
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+                    <div class="tab-pane fade " id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
+                        <table class="table table-cart table-bordered scroll">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th rowspan="2" class="stc-1 text-center align-middle sticky-column">SL</th>
+                                    <th rowspan="2" class="stc-2 text-left align-middle sticky-column">PNR<br>Ticket
+                                        Number</th>
+                                    <th rowspan="2" class="stc-3 sticky-column text-center align-middle">Passenger Name
+                                    </th>
+                                    <th rowspan="2" class="stc-4 text-center align-middle sticky-column">Ticket Status
+                                    </th>
+                                    <td colspan="7" class="text-center align-middle bg-supplier"><b>Audit</b></td>
+                                    <td colspan="8" class="text-center align-middle bg-portal"><b>Reconciliation</b>
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <th style="width: 120px;" class="bg-supplier">Base Price</th>
+                                    <th style="width: 120px;" class="bg-supplier">Taxes</th>
+                                    <th style="width: 120px;" class="bg-supplier">AIT</th>
+                                    <th style="width: 80px;" class="bg-supplier">Commission</th>
+                                    <th style="width: 120px;" class="bg-supplier">Penalty</th>
+                                    <th style="width: 120px;" class="bg-supplier">Total Selling</th>
+                                    <th style="width: 120px;" class="bg-supplier">Total Refund</th>
+                                    <th style="width: 120px;" class="bg-portal">Base Price</th>
+                                    <th style="width: 120px;" class="bg-portal">Taxes</th>
+                                    <th style="width: 120px;" class="bg-portal">AIT</th>
+                                    <th style="width: 120px;" class="bg-portal">Commission</th>
+                                    <th style="width: 120px;" class="bg-portal">Penalty</th>
+                                    <th style="width: 120px;" class="bg-portal">Total Selling</th>
+                                    <th style="width: 120px;" class="bg-portal">Total Refund</th>
+                                    <th style="width: 120px;" class="bg-portal">Reconcile By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of fareMisMatchedTickets | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                    <td class="stc-1 sticky-column">{{((pageNo - 1) * pageSize)+ i + 1}}</td>
+                                    <td class="stc-2 sticky-column">
+                                        <div>{{ data.pnr }}</div>
+                                        <div>{{ data.ticketNumber }}</div>
+                                    </td>
+
+                                    <td class="stc-3 sticky-column">{{ data.paxName }}</td>
+                                    <td class="stc-4 sticky-column">{{data.reconciliationType}}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_BaseFare ? (data.audit_BaseFare
+                                        | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Tax ? (data.audit_Tax |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_AIT ? (data.audit_AIT |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Commission ?
+                                        (data.audit_Commission | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Penalty ? (data.audit_Penalty |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_TotalSelling ?
+                                        (data.audit_TotalSelling | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_TotalRefund ?
+                                        (data.audit_TotalRefund | number:'1.2-2') : '--' }}</td>
+
+                                    <td class="bg2 priceRight text-center">{{ data.recon_BaseFare ? (data.recon_BaseFare
+                                        | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Tax ? (data.recon_Tax |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_AIT ? (data.recon_AIT |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Commission ?
+                                        (data.recon_Commission | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Penalty ? (data.recon_Penalty |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_TotalRefund ?
+                                        (data.recon_TotalRefund | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_TotalSelling ?
+                                        (data.recon_TotalSelling | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight ">{{data.reconciliedBy}}</td>
+
+
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="nav-contact" role="tabpanel" aria-labelledby="nav-contact-tab">
+                        <table class="table table-cart table-bordered scroll">
+                            <thead class="headingFixedTop">
+                                <tr>
+                                    <th rowspan="2" class="stc-1 text-center align-middle sticky-column">SL</th>
+                                    <th rowspan="2" class="stc-2 text-left align-middle sticky-column">PNR<br>Ticket
+                                        Number</th>
+                                    <th rowspan="2" class="stc-3 sticky-column text-center align-middle">Passenger Name
+                                    </th>
+                                    <th rowspan="2" class="stc-4 text-center align-middle sticky-column">Ticket Status
+                                    </th>
+                                    <td colspan="7" class="text-center align-middle bg-supplier"><b>Audit</b></td>
+                                    <td colspan="8" class="text-center align-middle bg-portal"><b>Reconciliation</b>
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <th style="width: 120px;" class="bg-supplier">Base Price</th>
+                                    <th style="width: 120px;" class="bg-supplier">Taxes</th>
+                                    <th style="width: 120px;" class="bg-supplier">AIT</th>
+                                    <th style="width: 80px;" class="bg-supplier">Commission</th>
+                                    <th style="width: 120px;" class="bg-supplier">Penalty</th>
+                                    <th style="width: 120px;" class="bg-supplier">Total Selling</th>
+                                    <th style="width: 120px;" class="bg-supplier">Total Refund</th>
+                                    <th style="width: 120px;" class="bg-portal">Base Price</th>
+                                    <th style="width: 120px;" class="bg-portal">Taxes</th>
+                                    <th style="width: 120px;" class="bg-portal">AIT</th>
+                                    <th style="width: 120px;" class="bg-portal">Commission</th>
+                                    <th style="width: 120px;" class="bg-portal">Penalty</th>
+                                    <th style="width: 120px;" class="bg-portal">Total Selling</th>
+                                    <th style="width: 120px;" class="bg-portal">Total Refund</th>
+                                    <th style="width: 120px;" class="bg-portal">Reconcile By</th>
+
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let data of fullMatchedTickets | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                    <td class="stc-1 sticky-column">{{((pageNo - 1) * pageSize)+ i + 1}}</td>
+                                    <td class="stc-2 sticky-column">
+                                        <div>{{ data.pnr }}</div>
+                                        <div>{{ data.ticketNumber }}</div>
+                                    </td>
+
+                                    <td class="stc-3 sticky-column">{{ data.paxName }}</td>
+                                    <td class="stc-4 sticky-column">{{data.reconciliationType}}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_BaseFare ? (data.audit_BaseFare
+                                        | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Tax ? (data.audit_Tax |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_AIT ? (data.audit_AIT |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Commission ?
+                                        (data.audit_Commission | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_Penalty ? (data.audit_Penalty |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_TotalSelling ?
+                                        (data.audit_TotalSelling | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg1 priceRight text-center">{{ data.audit_TotalRefund ?
+                                        (data.audit_TotalRefund | number:'1.2-2') : '--' }}</td>
+
+                                    <td class="bg2 priceRight text-center">{{ data.recon_BaseFare ? (data.recon_BaseFare
+                                        | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Tax ? (data.recon_Tax |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_AIT ? (data.recon_AIT |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Commission ?
+                                        (data.recon_Commission | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_Penalty ? (data.recon_Penalty |
+                                        number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_TotalRefund ?
+                                        (data.recon_TotalRefund | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight text-center">{{ data.recon_TotalSelling ?
+                                        (data.recon_TotalSelling | number:'1.2-2') : '--' }}</td>
+                                    <td class="bg2 priceRight ">{{data.reconciliedBy}}</td>
+
+
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <pagination-controls id="main" *ngIf="totalRecords > 0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>

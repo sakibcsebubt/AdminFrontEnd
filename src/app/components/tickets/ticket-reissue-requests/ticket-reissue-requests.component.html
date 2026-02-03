@@ -1,0 +1,102 @@
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="toggle-search">
+                <h5>Ticket Reissue Requests</h5>
+                <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                    (click)="searchCollapse()">
+                    <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                        [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+                </button>
+            </div>
+            <div class="card tab2-card" id="collapseExample" [ngbCollapse]="isCollapsed">
+                <div class="card-body tab2-card">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label style="padding-top: 5px;">Booking Id</label>
+                            <input type="text" class="form-control col-xl-10 col-md-10" placeholder="Booking Id"
+                                [(ngModel)]="uniqueTransId" (change)="pageNo = 1">
+                        </div>
+                        <div class="col-md-3">
+                            <label style="padding-top: 5px;">Remarks</label>
+                            <input type="text" class="form-control col-xl-10 col-md-10" placeholder="Remarks"
+                                [(ngModel)]="remarks" (change)="pageNo = 1">
+                        </div>
+                        <div class="col-md-3">
+                            <label style="padding-top: 5px;">Date From</label>
+                            <input type="date" class="form-control col-xl-10 col-md-10" [(ngModel)]="fromDate"
+                                (change)="pageNo = 1">
+                        </div>
+                        <div class="col-md-3">
+                            <label style="padding-top: 5px;">Date To</label>
+                            <input type="date" class="form-control col-xl-10 col-md-10" [(ngModel)]="toDate"
+                                (change)="pageNo = 1">
+                        </div>
+                        <div class="col-md-3" style="width: 200px !important;">
+                            <label style="padding-top: 5px;">Reissue Status</label>
+                            <ng-select [(ngModel)]="status">
+                                <ng-option checked [value]="2">All</ng-option>
+                                <ng-option [value]="0">Complete</ng-option>
+                                <ng-option [value]="1">Incomplete</ng-option>
+                              </ng-select>
+                        </div>
+                        <div class="col-12" style="padding-top: 1rem">
+                            <div class="">
+                                <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                                <button type="button" (click)="getVoidRequests()"
+                                    class="btn btn-primary">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <div style="overflow-x: auto; max-height: 44vh;overflow-y: auto; margin-top:1vh;" id="auto-height">
+                <table class="table table-striped" style="min-width: 1000px; width: 100%">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px">SL</th>
+                            <th style="width: 180px">Booking Id</th>
+                            <th style="width: auto;" class="text-left">Remarks</th>
+                            <th style="width: 150px">Created Date</th>
+                            <th style="width: 150px">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            *ngFor="let item of requestList | paginate: {id: 'for-main',itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                            <td> {{ (pageNo - 1) * pageSize + i + 1 }} </td>
+                            <td>
+                                <a href="javascript:void(0)" (click)="openTicket(item)">
+                                    {{item.uniqueTransId}}
+                                </a>
+                            </td>
+                            <td class="text-left pl-1"> {{ item.remarks }} </td>
+                            <td> {{item.createdDate | date:'dd-MM-yyyy' }} </td>
+                            <td> {{ item.isComplete === 0 ? 'Incomplete' : 'Complete' }} </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr *ngIf="!requestList || requestList.length === 0">
+                            <td colspan="14" class="text-danger text-center"
+                                style="font-size: 1rem; font-style: italic">
+                                No Content Found!!
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls id="for-main" *ngIf="requestList.length > 0"
+                    (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>

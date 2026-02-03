@@ -1,0 +1,167 @@
+<div class="modal-header">
+  <h4 class="modal-title">Agent Email Change
+  </h4>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+    <form [formGroup]="modalForm">
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label>Old Email</label>
+            <input class="form-control" formControlName="oldEmail">
+            <small style="color: red;"
+              *ngIf="modalForm.get('oldEmail').hasError('pattern') && (this.modalForm.get('oldEmail').touched)">
+              Old Email is not valid
+            </small>
+
+            <small style="color: red;" *ngIf="isNull">
+              Old Email can't Be Null
+            </small>
+          </div>
+          <div class="form-group">
+            <label>New Email</label>
+            <input class="form-control" formControlName="newEmail">
+            <small style="color: red;"
+              *ngIf="modalForm.get('newEmail').hasError('pattern') && (this.modalForm.get('newEmail').touched)">
+               New Email is not valid
+            </small>
+
+            <small style="color: red;" *ngIf="isNull">
+              New Email can't Be Null
+            </small>
+          </div>
+          <div class="form-group">
+            <label>Confirm Email</label>
+            <input class="form-control" formControlName="confirmEmail">
+            <small style="color: red;"
+              *ngIf="modalForm.get('newEmail').value !== modalForm.get('confirmEmail').value  && this.modalForm.get('confirmEmail').touched && this.modalForm.get('newEmail').touched && modalForm.get('newEmail').value.length>0 && modalForm.get('confirmEmail').value.length>0">
+              Comfirm Email did not Match !!!
+            </small>
+            <small style="color: red;" *ngIf="isConfirmNull">
+              Confirm Email can't Be Null
+            </small>
+          </div>
+          <div class="form-group">
+            <label>Admin Pin</label>
+            <input type="password" class="form-control" formControlName="adminPin">
+          </div> 
+        </div>
+        <div class="col-sm-6" style="padding-top:20px;">
+          <div class="">
+            <button type="button" class="btn btn-success "
+              [disabled]="modalForm.get('oldEmail').invalid || modalForm.get('oldEmail').pending"
+              (click)="FindUser(1)">Check</button>
+          </div>
+          <div class="" style="margin-top:35px;">
+            <button type="button" class="btn btn-success "
+              [disabled]="modalForm.get('newEmail').invalid || modalForm.get('newEmail').pending"
+              (click)="FindUser(2)">Check</button>
+          </div> 
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-body">
+  <div class="row">
+    <div class="col-sm-5">
+
+    </div>
+    <div class="col-sm-6">
+      <div class="row">
+        <button type="button" class="btn btn-success"
+          [disabled]="modalForm.get('newEmail').value !== modalForm.get('confirmEmail').value"
+          style="margin-left: 10px;" (click)="onSubmit()"> Change</button>
+
+      </div>
+    </div>
+    <div class="col-sm-6"></div>
+  </div>
+</div>
+
+<div class="modal-body row">
+ 
+  <div class="col-sm-6" style="text-align: center;">
+    <h1 *ngIf=" (this.modalForm.get('oldEmail').touched)">Old Email ({{ modalForm.get('oldEmail').value }})</h1>
+    <small style="color: red;" *ngIf="oldUserList.length==0 && (this.modalForm.get('oldEmail').touched)">
+      {{userCheckMessageForOldEmail}}
+    </small>
+    <div *ngIf="oldUserList.length>0">
+      <!-- <small style="color: rgb(29, 47, 24);"
+        *ngIf="oldUserList.length>0 && (this.modalForm.get('oldEmail').touched)">
+        {{userCheckMessageForNewEmail}}
+      </small> -->
+      <table class="table">
+          <thead class="thead-dark">
+            <tr style="text-align: center;">
+              <th style="width: 50px;">Sl</th>
+              <th style="width: 60px">Table</th>
+              <th style="width: 60px">Type</th>
+              <th style="width: 50px">Usr/Agent Name</th>
+              <th style="max-width: 150px; width: 150px">Email</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let data of oldUserList;let i=index">
+              <tr   style="text-align: center;">
+                <td style="width: 50px;  ">{{i+1}}</td>
+                <td style="width: 50px;  ">{{data.tableName}}</td>
+                <td style="width: 50px;  ">{{data.userType}}</td>
+                <td style="width: 60px">
+                  {{data.name}}
+                </td>
+
+                <td style="max-width: 150px; width: 150px">
+                  {{data.email}}
+                </td>
+              </tr>
+              <br>
+            </ng-container>
+          </tbody>
+        </table>
+    </div>
+  </div>
+    <div class="col-sm-6" style="text-align: center;">
+      <h1  *ngIf="(this.modalForm.get('newEmail').touched)"> New Email ({{ modalForm.get('newEmail').value }}) </h1>
+      <small style="color: red;" *ngIf="newUserList.length==0 && (this.modalForm.get('newEmail').touched)">
+        {{ userCheckMessageForNewEmail }}
+      </small>
+      <div *ngIf="newUserList.length>0">
+        <!-- <small style="color: rgb(29, 47, 24);"
+          *ngIf="newUserList.length>0 && (this.modalForm.get('newEmail').touched)">
+          {{userCheckMessageForNewEmail}}
+        </small> -->
+        <table class="table">
+          <thead class="thead-dark">
+            <tr style="text-align: center;">
+              <th style="width: 50px;">Sl</th>
+              <th style="width: 60px">Table</th>
+              <th style="width: 60px">Type</th>
+              <th style="width: 50px">Usr/Agent Name</th>
+              <th style="max-width: 150px; width: 150px">Email</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let data of newUserList;let i=index">
+              <tr   style="text-align: center;">
+                <td style="width: 50px;  ">{{i+1}}</td>
+                <td style="width: 50px;  ">{{data.tableName}}</td>
+                <td style="width: 50px;  ">{{data.userType}}</td>
+                <td style="width: 60px">
+                  {{data.name}}
+                </td>
+
+                <td style="max-width: 150px; width: 150px">
+                  {{data.email}}
+                </td>
+              </tr>
+              <br>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  
+</div>

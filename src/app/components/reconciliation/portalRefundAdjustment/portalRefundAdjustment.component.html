@@ -1,0 +1,84 @@
+<form [formGroup]="refundAdjustmentForm">
+    <div class="modal-header">
+        <h4 class="modal-title">Void-Refund Ticket Adjustment | Agent: Redmine Travel (TC01832)
+            <br />
+            <span style="color:red">
+                Balance: TK 3,517,686.28 /= only
+            </span>
+            <!-- | number:'0.2-2' -->
+        </h4><br />
+        &nbsp;&nbsp; <p> Booking Id:<span> &nbsp; TLL638700117050163367</span> &nbsp;
+            Ticket Number:<span>&nbsp; 7792409301328</span></p>
+        <br>
+    </div>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-2">
+                <Label><strong>Airline Charge</strong></Label> <br />
+                <input type="number" formControlName="cancellationCharge" class="form-control"
+                    placeholder="Cancellation Charge">
+            </div>
+            <div class="col-md-2">
+                <Label><strong>Service Charge</strong></Label> <br />
+                <input type="number" class="form-control" formControlName="serviceCharge" placeholder="Service Charge">
+            </div>
+            <div class="col-md-2">
+                <Label><strong>Charge</strong></Label> <br />
+                <input type="number" class="form-control" formControlName="reissueCharge" placeholder="Reissue Charge">
+            </div>
+            <div class="col-md-2">
+                <Label><strong>Ticket Price</strong></Label> <br />
+                <label class="form-label">6,920.00</label>
+            </div>
+            <div class="col-md-2">
+                <Label><strong>Additional Price</strong></Label> <br />
+                <label class="form-label">0</label>
+            </div>
+            <div class="col-md-2">
+                <Label><strong>Refund Amount</strong></Label><br />
+                <label class="form-label">0</label>
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-3">
+                <input type="checkbox" formControlName="isInstantAdjustment" class="form-control col-md-1" checked>
+                Instant Adjustment
+            </div>
+            <div class="col-md-3">
+                <label><strong>Adjustment Date</strong></label>
+                <div class="input-group input-grp-p">
+                    <input class="datepicker-here form-control digits" (click)="f.toggle()"
+                        formControlName="adjustmentDate" ngbDatepicker #f="ngbDatepicker">
+                    <div class="input-group-append">
+                        <button class="btn calendar" (click)="f.toggle()" type="button"><i
+                                class="fa fa-calendar"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label><strong>Remarks</strong><span style="color: red">*</span></label>
+                <textarea type="text" placeholder="Write a proper remark . . ." formControlName="remarks"
+                    class="form-control"></textarea>
+                <small
+                    *ngIf="this.refundAdjustmentForm.get('remarks').hasError('required') && (this.refundAdjustmentForm.get('remarks').touched)"
+                    style="color:red">Please add remarks
+                </small>
+            </div>
+        </div>
+        <div class="form-group">
+            <label><strong>Admin PIN</strong><span style="color: red">*</span></label>
+            <input type="password" formControlName="adminPin" class="form-control" placeholder="PIN">
+            <small
+                *ngIf="this.refundAdjustmentForm.get('adminPin').hasError('required') && (this.refundAdjustmentForm.get('adminPin').touched)"
+                style="color:red">Please enter pin
+            </small>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-danger" (click)="close()">Cancel</button>
+        <button [disabled]="refundAdjustmentForm.invalid" type="button" class="btn btn-primary" (click)="submit()">
+            Submit
+        </button>
+    </div>
+</form>

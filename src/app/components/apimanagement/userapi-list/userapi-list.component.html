@@ -1,0 +1,147 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>Supplier Associate List</h5>
+            <div class="search-block">
+                <form [formGroup]="userApiSearchForm" class="needs-validation user-add">
+                    <div class="row">
+                        <div class="col-2" style="padding-top: 25px;">
+                            <input type="radio" formControlName="roleName" [value]="'B2B'" (click)="loadUser('B2B')">
+                            B2B&nbsp;
+                            <input type="radio" formControlName="roleName" [value]="'B2C'" (click)="loadUser('B2C')">
+                            B2C&nbsp;
+                            <input type="radio" formControlName="roleName" [value]="'API'" (click)="loadUser('API')">
+                            API&nbsp;&nbsp;
+                        </div>
+                        <div class="col-2" *ngIf="this.userApiSearchForm.controls.roleName.value==='B2B'">
+                            <label class="form-label"> Agent Name/Code</label>
+                            <input type="text" class="form-control" formControlName="userName"
+                                placeholder="Agent Name or code">
+                        </div>
+                        <div class="col-2">
+                            <label class="form-label"> Supplier Name/Code</label>
+                            <input type="text" class="form-control" formControlName="supplierName"
+                                placeholder="Supplier Name or code">
+                        </div>
+                        <div class="col text-right">
+                            <a class="btn btn-secondary mt-4" (click)="searchdata()">Search</a>
+                            <a class="btn btn-primary mt-4 mx-2" (click)="onClickClear()">Clear</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="btn-popup pull-right">
+                <a *ngIf=" _commonService.CheckPermission(_commonService.Create,actionPermission_list)"
+                    class="btn btn-secondary" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+            </div>
+            <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto; margin-top:6vh;" id="auto-height">
+            <table class="table table-hover" style="min-width: 700px; width: 100%">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Channel</th>
+                        <th
+                            *ngIf="this.userApiSearchForm.controls.roleName.value==='B2B' || this.userApiSearchForm.controls.roleName.value==='API'">
+                            Agent</th>
+                        <th>Supplier Name</th>
+                        <th>Is Active?</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let user of apiuser_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{user.roleName}}</td>
+                        <td
+                            *ngIf="this.userApiSearchForm.controls.roleName.value==='B2B' || this.userApiSearchForm.controls.roleName.value==='API'">
+                            {{user.agentCode!==null? "("+user.agentCode+") "+ user.agentName:"" }}</td>
+                        <td>{{"("+user.apiCode+") "+ user.apiName }}</td>
+                        <td>{{ user.isActive == true ? "Active" : "Inactive"}}</td>
+                        <td>
+                            <a *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('editEvent',user)"><i
+                                    class="fa fa-pencil-square-o"></i></a>
+                            <a href="javascript:void(0)" title="Deactivate"
+                                *ngIf="user.isActive && _commonService.CheckPermission(_commonService.Active,actionPermission_list)"
+                                (click)="customEvent('statusEvent',user)"><i class="fa fa-lock"></i></a>
+                            <a href="javascript:void(0)" title="Activate"
+                                *ngIf="!user.isActive && _commonService.CheckPermission(_commonService.Active,actionPermission_list)"
+                                (click)="customEvent('statusEvent',user)"><i class="fa fa-check-square-o"></i></a>
+                            <a *ngIf=" _commonService.CheckPermission(_commonService.Delete,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('deleteEvent',user)"><i
+                                    class="fa fa-trash-o"></i></a>
+                            <button *ngIf="user.modifiedBy != null" class="btn btn-sm btn-outline-info mb-2"
+                                (click)="openApiInfoStatusLogHistory(contentUserApiInfoStatusLog,user)">H </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls *ngIf="apiuser_list.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+
+<ng-template #contentUserApiInfoStatusLog let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Supplier Associate status log History</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <!-- <h4>Api info status log history</h4> -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- <div class="card-title">
+                    </div> -->
+                    <div style="overflow-y: hidden;">
+                        <table class="table cart-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>SL</th>
+                                    <th>Status By</th>
+                                    <th>Email</th>
+                                    <th>Status Date</th>
+                                    <!-- <th>Api Code</th>
+                                    <th>Api Name</th>
+                                    <th>Agent</th> -->
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let item of supplierLog_History| paginate: { id:'history', itemsPerPage: pageSizeLog, currentPage: pageNoLog, totalItems: totalRecordsLog };let i=index">
+                                    <td>{{i+1}}</td>
+                                    <td>{{item.fullName}}</td>
+                                    <td>{{item.email}}</td>
+                                    <td>{{item.statusDate | date:'dd-MM-yyyy HH:mm:ss'}}</td>
+                                    <!-- <td>{{item.apiCode}}</td>
+                                    <td>{{item.apiName}}</td>
+                                    <td>{{'('+item.agentCode+')'}} {{item.agentName}}</td> -->
+                                    <td>{{item.actionName}}</td>
+                                    <!-- <td>{{item.action == 1 ? 'Active': item.action == 2 ?'Inactive' : item.action == 5 ?
+                                        'Update':''}}</td> -->
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-center">
+                            <pagination-controls id="history" *ngIf="supplierLog_History.length>0"
+                                (pageChange)="pageChangeEventLogHistory($event)">
+                            </pagination-controls>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

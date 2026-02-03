@@ -1,0 +1,103 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        Two Factor Authentication Info | <span style="color:teal">{{showingFor}}</span>
+    </h4>
+    <button class="float-right btn btn-info" (click)="getData()">Refresh</button>
+</div>
+<div class="modal-body">
+    <div *ngIf="info !== null && info !== undefined">
+        <div class="d-flex justify-content-between">
+            <p>Account Email:
+                <span style="color:teal" id="email">{{info?.email}}</span>&nbsp;
+                <i class="fa fa-copy" title="Click To Copy" style="color:gray; cursor: pointer;"
+                    (click)="copyText(info?.email?? '-', 'email')"></i>
+            </p>
+            <a class="btn btn-outline-primary" (click)="getUser2FaLockHistory(info?.id, info?.fullName, info?.email)"
+                title="History">
+                <i class="fa fa-history" aria-hidden="true"></i> History
+            </a>
+        </div>
+        <hr>
+        <p [ngStyle]="{color: info?.is2FAActive === true? 'green':'red'}" style="width: 100%">
+            Two Factor Authentication is <b>{{info?.is2FAActive === true? 'Active':'Not Active'}}</b>
+        </p>
+        <p>Configuration: <b>{{(info?.everyLogin2FA??false)=== true? 'Every Time': 'Auto'}}</b></p>
+        <!-- <p *ngIf="info?.is2FAActive === true">Current Login OTP:
+            <span style="color: green; font-weight: bold;" id="otp">{{info?.loginOTP?? '-'}}</span>
+            &nbsp;
+            <span *ngIf="info?.loginOTP !== null && info?.loginOTP!==undefined">
+                <i class="fa fa-copy" title="Click To Copy" style="color:gray; cursor: pointer;"
+                    (click)="copyText(info?.loginOTP?? '-', 'otp')"></i>
+                &nbsp;|&nbsp;
+                <span style="color: darkred">{{remainingTime(info?.loginOTPExpireDate)}}</span>
+            </span>
+        </p> -->
+        <p *ngIf="info?.is2FAActive === true">OTP Status:
+            <span style="color: darkred">{{remainingTime(info?.loginOTPExpireDate)}}</span>
+        </p>
+        <p style="padding: 0" *ngIf="info?.loginOTP !== null && info?.loginOTP!==undefined">
+            &nbsp;&nbsp;
+            <small>
+                Validity:
+                <span style="color:gray">{{info?.loginOTPRequestDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
+                    (UTC{{currentOffset}})</span> -
+                <span style="color:gray">{{info?.loginOTPExpireDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
+                    (UTC{{currentOffset}})</span>
+            </small>
+        </p>
+        <p>
+            OTP Delivery Method:
+            <span style="color:gray">
+                <i *ngIf="info?.otpDeliveryMethod === 1" class="fa fa-envelope-o">&nbsp;</i>
+                <i *ngIf="info?.otpDeliveryMethod === 2" class="fa fa-commenting-o">&nbsp;</i>
+                {{info?.otpDeliveryMethod === 1? 'Email': info?.otpDeliveryMethod === 2? 'SMS':'Not Set'}}
+            </span>
+        </p>
+        <div *ngIf="(info?.failedLoginWithOtpCount??0)>0">
+            <hr>
+            <p>
+                Login Attempt Count With Wrong OTP:
+                <span style="color: red">{{info?.failedLoginWithOtpCount}}</span><br>
+                Last Attempt On:
+                <span style="color:gray">
+                    {{info?.lastFailedLoginWithOtpOn | date: 'dd-MM-yyyy hh:mm:ss a'}} (UTC{{currentOffset}})
+                </span>
+            </p>
+        </div>
+        <div *ngIf="(info?.failedLoginWithPassCount??0)>0">
+            <hr>
+            <p *ngIf="(info?.failedLoginWithPassCount??0)>0">
+                Login Attempt Count With Wrong Pass:
+                <span style="color: red">{{info?.failedLoginWithPassCount}} </span><br>
+                Last Attempt On:
+                <span style="color:gray">
+                    {{info?.lastFailedLoginWithPassOn | date: 'dd-MM-yyyy hh:mm:ss a'}} (UTC{{currentOffset}})
+                </span>
+            </p>
+        </div>
+        <div *ngIf="info?.lockedOutTill !== null && info?.lockedOutTill !== undefined">
+            <hr>
+            <p style="color: red">
+                This Account Is Currently Locked.
+                <span style="color:gray">
+                    Is Effective Till: {{info?.lockedOutTill | date: 'dd-MM-yyyy hh:mm:ss a'}} (UTC{{currentOffset}})
+                </span>
+            </p>
+            <p style="color: green">
+                Lock {{remainingTime(info?.lockedOutTill)}}
+            </p>
+        </div>
+    </div>
+    <div *ngIf="info === null || info === undefined">
+        <p style="color:red">{{errorText}}</p>
+    </div>
+</div>
+<div class="modal-footer">
+    <button *ngIf="(info?.failedLoginWithOtpCount > 4)||(info?.failedLoginWithPassCount > 4)" class="btn btn-primary"
+        (click)="unlockUser2FAInfoById(info?.id, info?.fullName, info?.email)">
+        Unlock 2FA Lock
+    </button>
+    <button class="btn btn-danger" (click)="decline()">
+        Close
+    </button>
+</div>

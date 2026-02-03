@@ -1,0 +1,411 @@
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5>Group Fare Passenger List</h5>
+        <button
+          type="button"
+          title="Search"
+          class="btn btn-outline-secondary"
+          style="width: 3rem; padding: 0"
+          (click)="searchCollapse()"
+        >
+          <i
+            [class]="
+              isCollapsed
+                ? 'fa fa-angle-double-down fa-2x'
+                : 'fa fa-angle-double-up fa-2x'
+            "
+            [title]="
+              isCollapsed ? 'Show Search Options' : 'Hide Search Options'
+            "
+            style="padding: 0.1rem"
+          ></i>
+        </button>
+      </div>
+
+      <div
+        class="card tab2-card"
+        id="collapseExample"
+        [ngbCollapse]="isCollapsed"
+      >
+        <div class="card-body tab2-card">
+          <form
+            [formGroup]="groupFarePassengerSearchForm"
+            class="needs-validation user-add"
+          >
+            <div class="row">
+              <div class="col-md-3">
+                <label style="padding-top: 5px" for="input-agent">Agent</label>
+                <ng-select
+                  id="input-agent"
+                  class="form-select"
+                  formControlName="agent"
+                  placeholder="Agent"
+                >
+                  <ng-option *ngFor="let a of agentList" [value]="a.apiUserId"
+                    >{{ a.name }}
+                  </ng-option>
+                </ng-select>
+              </div>
+              <!-- <div class="col-md-3">
+                  <label style="padding-top: 5px" for="input-country">Country</label>
+                  <ng-select
+                    id="input-country"
+                    class="form-select"
+                    formControlName="country"
+                    placeholder="Country"
+                  >
+                    <ng-option *ngFor="let a of countryList" [value]="a.code"
+                      >{{ a.name }}
+                    </ng-option>
+                  </ng-select>
+                </div> -->
+              <!-- <div class="col-md-3">
+                  <label style="padding-top: 5px" for="input-pnr">PNR</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="input-pnr"
+                    placeholder="PNR"
+                    formControlName="pnr"/>
+                </div> -->
+              <div class="col-12" style="padding-top: 1rem">
+                <div class="pull-left">
+                  <button
+                    type="button"
+                    (click)="clearForm()"
+                    class="btn btn-warning"
+                  >
+                    Clear</button
+                  >&nbsp;
+                  <button
+                    type="button"
+                    (click)="getPassengers()"
+                    class="btn btn-primary"
+                  >
+                    Search
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <div class="btn-popup pull-right" style="margin-bottom: 0px">
+        <a
+          *ngIf="groupFarePassengerList.length > 0"
+          class="btn btn-secondary mx-3"
+          (click)="onClickDownloadPassengerExcel()"
+          >Download Excel
+        </a>
+
+        <a
+          *ngIf="
+            true ||
+            _commonService.CheckPermission(
+              _commonService.Create,
+              actionPermission_list
+            )
+          "
+          class="btn btn-secondary"
+          (click)="openPaxModal(pax)"
+          ><i class="fa fa-plus"></i>
+        </a>
+      </div>
+    </div>
+    <div class="card-body">
+      <div
+        style="
+          overflow-x: auto;
+          max-height: 44vh;
+          overflow-y: auto;
+          margin: 1px;
+        "
+        id="auto-height"
+      >
+        <table
+          class="table table-cart table-bordered"
+          style="min-width: 1500px; width: 100%"
+        >
+          <thead class="headingFixedTop">
+            <tr>
+              <th>SL</th>
+              <th>Agent Name</th>
+              <th>Agent Code</th>
+              <th>Title</th>
+              <th>First Name</th>
+              <th>Last Name</th>
+              <th>Date of Birth</th>
+              <th>Passenger Type</th>
+              <th>Gender</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>City Name</th>
+              <th>Document Type</th>
+              <th>Document Number</th>
+              <th>Expire Date</th>
+              <th>Frequent Flayer Number</th>
+              <th>Document Issuing Country</th>
+              <th>Nationality</th>
+              <th>PNR</th>
+              <th>Ticket Number</th>
+              <th>Ticket Price</th>
+              <th>Passport Copy</th>
+              <th>Visa Copy</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let data of groupFarePassengerList; let i = index">
+              <td>
+                {{ i + 1 }}
+              </td>
+              <td>{{ data.agentName }}</td>
+              <td>{{ data.agentCode }}</td>
+              <td>{{ data.title }}</td>
+              <td>{{ data.first }}</td>
+              <td>{{ data.last }}</td>
+              <td>
+                {{
+                  data.dateOfBirth
+                    ? (data.dateOfBirth | date : "dd-MM-yyyy")
+                    : ""
+                }}
+              </td>
+              <td>{{ data.passengerType }}</td>
+              <td>{{ data.gender }}</td>
+              <td>{{ data.email }}</td>
+              <td>{{ data.phone }}</td>
+              <td>{{ data.cityName }}</td>
+              <td>{{ data.documentType }}</td>
+              <td>{{ data.documentNumber }}</td>
+              <td>
+                {{
+                  data.expireDate ? (data.expireDate | date : "dd-MM-yyyy") : ""
+                }}
+              </td>
+              <td>{{ data.frequentFlayerNumber }}</td>
+              <td>{{ data.documentIssuingCountry }}</td>
+              <td>{{ data.nationality }}</td>
+              <td>{{ data.pnr }}</td>
+              <td>{{ data.ticketNumber }}</td>
+              <td>{{ data.ticketPrice }}</td>
+              <td>
+                <a
+                  class="btn btn-outline-secondary"
+                  *ngIf="data.passportCopy; else noPassport"
+                  [href]="this.clientSettings.s3URL + data.passportCopy"
+                  title="Passport Copy"
+                  target="_blank"
+                >
+                  <span class="fa fa-address-book-o" aria-hidden="true"></span>
+                </a>
+
+                <ng-template #noPassport> N/A </ng-template>
+              </td>
+              <td>
+                <a
+                  class="btn btn-outline-secondary"
+                  *ngIf="data.visaCopy; else noPassport"
+                  [href]="this.clientSettings.s3URL + data.visaCopy"
+                  title="Visa Copy"
+                  target="_blank"
+                >
+                  <span class="fa fa-id-card-o" aria-hidden="true"></span>
+                </a>
+
+                <ng-template #noPassport> N/A </ng-template>
+              </td>
+
+              <td>
+                <button
+                  title="Update"
+                  class="btn btn-outline-warning btn-sm mr-1"
+                  (click)="customEvent('editEvent', data)"
+                >
+                  U
+                </button>
+                <!-- <button title="Log History" class="btn btn-outline-info btn-sm mr-1"
+                      (click)="categoryLogs(data)">
+                      H
+                  </button> -->
+                <!-- <button
+                  title="Delete"
+                  class="btn btn-outline-primary btn-sm mr-1"
+                  (click)="customEvent('deleteEvent', data)"
+                >
+                  D
+                </button> -->
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm"
+                  (click)="openLogHistory(data)"
+                  title="Show History"
+                >
+                  <i class="fa fa-history"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="totalFixedSH">
+            <tr
+              *ngIf="
+                !groupFarePassengerList || groupFarePassengerList.length === 0
+              "
+            >
+              <td colspan="24" class="text-danger text-center">
+                No Content Found!!!
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-center"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAX Count Modal -->
+<ng-template #pax let-modal>
+  <form [formGroup]="paxEntryForm" class="needs-validation user-add">
+    <div class="modal-header">
+      <h5>Enter PAX Count</h5>
+      <button
+        type="button"
+        class="close"
+        aria-label="Close"
+        (click)="closePaxModal()"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <div class="form-group col-6">
+          <label for="inp-adult-count" class="form-label"
+            >Adult Count<span>*</span></label
+          >
+          <input
+            id="inp-adult-count"
+            type="number"
+            min="0"
+            class="form-control"
+            formControlName="adultCount"
+          />
+        </div>
+        <div class="form-group col-6">
+          <label for="inp-child-count" class="form-label"
+            >Child Count<span>*</span></label
+          >
+          <input
+            id="inp-child-count"
+            type="number"
+            min="0"
+            class="form-control"
+            formControlName="childCount"
+          />
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-6">
+          <label for="inp-passenger-excel" class="form-label"
+            >Passenger Excel File</label
+          >
+          <input
+            id="inp-passenger-excel"
+            type="file"
+            class="form-control"
+            formControlName="passengerExcel"
+            (change)="onExcelPicked($event)"
+          />
+        </div>
+        <div [hidden]="!this.file" class="form-group col-6">
+          <label for="input-agent">Agent</label>
+          <ng-select
+            class="form-select"
+            formControlName="agentId"
+            id="input-agent"
+            placeholder="Agent"
+          >
+            <ng-option *ngFor="let a of agentList" [value]="a.apiUserId"
+              >{{ a.name }}
+            </ng-option>
+          </ng-select>
+        </div>
+      </div>
+      <div *ngIf="this.partialPaymentEligibility" class="row">
+        <div *ngIf="this.partialPaymentEligibility.isEligible" class="col-12">
+          <div class="form-check form-check-inline">
+            <input
+              formControlName="isPartialPaymentExcel"
+              class="form-check-input"
+              type="radio"
+              id="inp-prp-1"
+              [value]="1"
+            />
+            <label class="form-check-label" for="inp-prp-1"
+              >Use Partial Payment</label
+            >
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              formControlName="isPartialPaymentExcel"
+              class="form-check-input"
+              type="radio"
+              id="inp-prp-2"
+              [value]="0"
+            />
+            <label class="form-check-label" for="inp-prp-2"
+              >Use Full Payment</label
+            >
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div
+            *ngIf="this.paxEntryForm.controls.isPartialPaymentExcel.value == 1"
+          >
+            <p>
+              {{ this.partialPaymentEligibility.percentage ?? 0 }}% of the total price = {{ (this.partialPaymentEligibility.perSeatPrice * ((this.paxEntryForm.controls.adultCount.value ?? 0) + (this.paxEntryForm.controls.childCount.value ?? 0)) * ((this.partialPaymentEligibility.percentage ?? 0) / 100)).toFixed(2)}} TK will be deducted immediately.
+            </p>
+          </div>
+
+          <div
+            *ngIf="this.paxEntryForm.controls.isPartialPaymentExcel.value == 0"
+          >
+            <p>Total price of {{ (this.partialPaymentEligibility.perSeatPrice * ((this.paxEntryForm.controls.adultCount.value ?? 0) + (this.paxEntryForm.controls.childCount.value ?? 0))).toFixed(2)}} TK will be deducted immediately.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" style="z-index: -10 !important">
+      <div class="pull-right" style="padding: 15px">
+        <button
+          *ngIf="paxEntryForm.controls.agentId.value && paxEntryForm.controls.agentId.value != 0 && this.file"
+          type="button"
+          [disabled]="paxEntryForm.invalid"
+          (click)="submitPaxInfoFile()"
+          class="btn btn-primary mx-1"
+        >
+          Proceed to excel insertion
+        </button>
+        <button
+          type="button"
+          [disabled]="paxEntryForm.invalid"
+          (click)="submitPaxInfo()"
+          class="btn btn-primary mx-1"
+        >
+          Proceed to mannual insertion
+        </button>
+      </div>
+    </div>
+  </form>
+</ng-template>

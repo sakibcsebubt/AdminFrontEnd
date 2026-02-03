@@ -1,0 +1,98 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <h5>PopUp Image List</h5>
+    </div>
+    <form [formGroup]="searchForm" class="needs-validation user-add">
+      <div class="row">
+        <div class="col-md-3 test">
+          <!-- <label>Group</label> -->
+          <ng-select class="col-xl-10 col-md-10 mb-3" formControlName="categoryId" (change)="search()"
+            placeholder="Select Group">
+            <ng-option *ngFor="let category of UserCatergoryList" [value]="category.id">{{category.name}}
+            </ng-option>
+          </ng-select>
+        </div>
+      </div>
+    </form>
+
+    <div class="card-body">
+      <div class="btn-popup pull-right">
+        <a *ngIf=" commonService.CheckPermission(commonService.Create,actionPermission_list)" class="btn btn-secondary"
+          (click)="createEvent()"><i class="fa fa-plus"></i></a>
+      </div>
+      <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto; margin-top: 6vh;" id="auto-height">
+      <table class="table" style="min-width: 1500px; width: 100%">
+        <thead>
+          <tr>
+            <th>SL</th>
+            <th>Image Name</th>
+            <th>Image Type</th>
+            <th>Image Url</th>
+            <th>Active Date</th>
+            <th>Priority</th>
+            <th>Image</th>
+            <th>Is Active</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let massage of PopupmassageList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+            <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+            <td>{{ massage.name }}</td>
+            <td>{{ massage.catagoryTypeName}}</td>
+            <td style="text-align: left">{{ massage.imageUrl }}</td>
+            <td>
+              {{ massage.startDate | date:'dd MMM, yyyy hh:mm a'}} To
+              {{massage.expireDate | date:'dd MMM, yyyy hh:mm a'}}
+            </td>
+            <td class="text-center">{{ massage.priority }}</td>
+            <td>
+              <a *ngIf="massage.imageUrl != '' && massage.imageUrl != null" href="{{massage.imageUrl}}" download
+                target="_blank">
+                <img src="{{massage.imageUrl}}" width="50" height="40" style="object-fit:contain">
+              </a>
+            </td>
+            <td style="vertical-align:middle;min-width: 100px;">
+              <span
+                [ngClass]="massage.isActive===true && getStatus(massage.startDate,massage.expireDate)!==3?'green':'red'">{{
+                massage.isActive === true && getStatus(massage.startDate,massage.expireDate)!==3? 'Active' :
+                'In-Active'}} </span>
+              <span *ngIf="massage.isActive===true"
+                [ngClass]="getStatus(massage.startDate,massage.expireDate)===1?'green': getStatus(massage.startDate,massage.expireDate)===2?'blue':'red'">
+                {{getStatus(massage.startDate,massage.expireDate)===1?'In-Effect':
+                getStatus(massage.startDate,massage.expireDate)===2?'Coming':'Expired'}}
+              </span>
+            </td>
+            <td>
+              <a *ngIf=" commonService.CheckPermission(commonService.Update,actionPermission_list)"
+                href="javascript:void(0)" title="Edit" (click)="customEvent($event,1,massage)"><i
+                  class="fa fa-pencil-square-o"></i></a>
+              <a href="javascript:void(0)" title="Deactivate"
+                *ngIf="massage.isActive && commonService.CheckPermission(commonService.Active,actionPermission_list)"
+                (click)="customEvent($event,2,massage)"><i class="fa fa-lock"></i></a>
+              <a href="javascript:void(0)" title="Activate"
+                *ngIf="!massage.isActive && commonService.CheckPermission(commonService.Active,actionPermission_list)"
+                (click)="customEvent($event,3,massage)"><i class="fa fa-check-square-o "></i></a>
+              <a *ngIf=" commonService.CheckPermission(commonService.Delete,actionPermission_list)"
+                href="javascript:void(0)" title="Delete" (click)="customEvent($event,0,massage)"><i
+                  class="fa fa-trash-o"></i></a>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr *ngIf="!PopupmassageList || PopupmassageList.length === 0">
+            <td colspan="9" class="text-danger text-center">No Content Found!!</td>
+          </tr>
+        </tfoot>
+      </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="PopupmassageList.length > 0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Container-fluid Ends-->

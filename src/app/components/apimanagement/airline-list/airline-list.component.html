@@ -1,0 +1,116 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>Airline List</h5>
+            <div class="search-block">
+                <form [formGroup]="airlineSearchForm" class="needs-validation user-add">
+                    <div class="row">
+                        <div class="col-2">
+                            <label class="form-label"> Airline Name</label>
+                            <input type="text" class="form-control" formControlName="airlineName"
+                                placeholder="Airline Name">
+                        </div>
+                        <div class="col-2">
+                            <label class="form-label"> Code</label>
+                            <input type="text" class="form-control" formControlName="code" placeholder="Code">
+                        </div>
+                        <div class="col-3">
+                            <a class="btn btn-secondary mt-4" (click)="search()">Search</a>
+                            <a class="btn btn-primary mt-4 mx-2" (click)="onClickClear()">Clear</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="btn-popup pull-right">
+                <a *ngIf=" commonService.CheckPermission( commonService.Create,actionPermission_list)"
+                    class="btn btn-secondary mb-2" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+            </div>
+            <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto;" id="auto-height">
+            <table class="table table-hover" style="min-width: 700px; width: 100%">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Name</th>
+                        <th>Code</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let user of airlinesList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.code }}</td>
+                        <td>
+                            <a *ngIf=" commonService.CheckPermission( commonService.Update,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('editEvent',user)"><i
+                                    class="fa fa-pencil-square-o"></i></a>
+                            <a *ngIf=" commonService.CheckPermission( commonService.Delete,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('deleteEvent',user)"><i
+                                    class="fa fa-trash-o"></i></a>
+                            <button *ngIf="user.modifiedBy != null" class="btn btn-outline-info btn-sm mb-2 mx-1"
+                                href="javascript:void(0)"
+                                (click)="openAirlineStatusLogHistory(contentAirlineStatusLog,user)">H</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls *ngIf="airlinesList.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #contentAirlineStatusLog let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Airline status log History</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <div class="card">
+                <div class="card-body">
+                    <div style="overflow-y: hidden;">
+                        <table class="table cart-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>SL</th>
+                                    <th>Modified By</th>
+                                    <th>Email</th>
+                                    <th>Modified Date</th>
+                                    <th>Airline Name</th>
+                                    <th>Airline Code</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let item of LogHistory| paginate: { itemsPerPage: pageSizeLog, currentPage: pageNoLog, totalItems: totalRecords };let i=index">
+                                    <td>{{i+1}}</td>
+                                    <td>{{item.fullName}}</td>
+                                    <td>{{item.email}}</td>
+                                    <td>{{item.modifiedDate | date:clientInfo.dateFormat}}</td>
+                                    <td>{{item.name}}</td>
+                                    <td>{{item.code}}</td>
+                                    <td>{{item.action == 5 ? 'Update':''}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-center">
+                            <pagination-controls *ngIf="LogHistory.length>0"
+                                (pageChange)="pageChangeEventLogHistory($event)">
+                            </pagination-controls>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

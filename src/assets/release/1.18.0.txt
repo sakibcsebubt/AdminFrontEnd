@@ -1,0 +1,20 @@
+Release Date 02-10-2024
+Version: 1.18.0
+
+
+New Requirement Implementation:
+	1. Balance Management Restructure.
+	2. TopUp Request & Approved page newly design.
+	3. Voucher Create From Invoice & Receipt.
+	4. Voucher Posting (Approved by another person based on permission) From Invoice & Receipt.
+	5. Group Fare Phase 2 ,
+	6. Balance Deduction on Group Fare Booking
+	7. Partial Payment Introduce for Group Fare. 
+
+
+Bug Fix:
+	1. Email Template.
+	2. Reconciliation.
+ 
+
+Improvements: 

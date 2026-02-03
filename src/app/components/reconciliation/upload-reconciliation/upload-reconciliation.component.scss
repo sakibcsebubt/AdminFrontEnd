@@ -1,0 +1,64 @@
+.headingFixedTop {
+    position: sticky;
+    top: 0;
+  }
+  
+  th,
+  tr,
+  td {
+    text-align: center;
+    vertical-align: middle;
+    padding: 6px !important;
+  }
+  
+  .mrb-5 {
+    margin-bottom: 10px;
+  }
+  
+  .al-r {
+    text-align: right;
+    color: #2e3334;
+  }
+  
+  .customTb {
+    font-family: Arial, Helvetica, sans-serif;
+    border-collapse: collapse;
+    width: 50%;
+  }
+  
+  .customTb td,
+  .customTb th {
+    border: 1px solid #ddd;
+    padding: 8px;
+  }
+  
+  .customTb tr:nth-child(odd) {
+    background-color: #f2f2f2;
+  }
+  
+  .boro-gol-btn {
+    font-size: 0.9rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 50rem;
+  }
+  
+  .pinky {
+    background-color: #EA005E;
+    color: white;
+  }
+  
+  .total-price {
+    display: flex;
+    align-items: center;
+    padding: 0.3rem 0.5rem;
+  
+    h3 {
+      font-size: 1.2rem;
+      color: white;
+      margin: 0;
+    }
+  
+    .customBgColor {
+      background-color: #194821;
+    }
+  }

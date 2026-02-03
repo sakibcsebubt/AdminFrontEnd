@@ -1,0 +1,420 @@
+<div class="modal-header" [ngStyle]="{background: summery?.isDead===true? 'rgba(168,218,249,0.1)':''}">
+    <div class="row" style="width:100%">
+        <div class="col-12">
+            <h4 class="pull-left">Reissue Quotation
+                <span style="color:teal">
+                    Status: {{summery?.status}}
+                </span>
+                <span style="color: red" *ngIf="summery?.acceptedByAgent === null && summery?.isDead===false">
+                    {{calculateExpireTime()}}
+                </span>
+            </h4>
+            <div class="btn-group pull-right">
+                <button class="btn btn-sm btn-outline-info mr-1">
+                    <span (click)="OpenOldTicket()">Ticket View</span>
+                  </button>
+                <button class="btn btn-info" (click)="getQuotationData()">
+                    Refresh
+                </button>
+                <button class="btn btn-primary" (click)="edit()"
+                    *ngIf="summery?.isEdit === true && summery?.isCurrent===true">
+                    Edit 
+                </button>
+            </div>
+        </div>
+        <div class="col-12">
+            <h4 style="color:red" class="pull-left">
+                Passenger Selected: {{summery?.selectedPaxCount}}/{{summery?.totalPaxCount}}
+            </h4>
+            <ng-select [(ngModel)]="selectedEditCount" class="pull-right" style="width: 100px" [clearable]="false"
+                (change)="editCountChange()">
+                <ng-option *ngFor="let a of editCountDropdown" [value]="a.editCount">{{a.name}}
+                </ng-option>
+            </ng-select>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal-body" style="font-size:.8rem;"
+    [ngStyle]="{background: summery?.isDead===true? 'rgba(168,218,249,0.1)':''}">
+    <div>
+        <h4>
+            <span style="color:rgb(0, 79, 128); margin-bottom:.2rem;">
+                Booking Id: {{summery?.uniqueTransId}} |
+                Agency: {{summery?.agencyName}} ({{summery?.agencyCode}})
+            </span>
+        </h4>
+        <h4>
+            <span style="color:rgb(0, 79, 128); margin-bottom:.2rem;">
+                Supplier: {{summery?.supplierCode}} |
+                Airline: {{summery?.airlineCode}}
+            </span>
+        </h4>
+        <h4>
+            <span style="color:rgb(0, 79, 128); margin-bottom:.2rem;">
+                PNR: {{summery?.pnr}} 
+                <!-- New PNR: {{summery?.pnr_P??'N/A'}} |
+                New Airline PNR: {{summery?.airlinePnr_P??'N/A'}} -->
+            </span>
+        </h4>
+    </div>
+
+    <div class="card" [ngStyle]="{background: summery?.isDead===true? 'transparent':''}">
+        <div class="row">
+            <div class="col-12">
+                <span class="section-head">Applied Rule</span>
+            </div>
+            <div class="col-12">
+                <table class="table table-striped" style="margin:0">
+                    <thead>
+                        <tr>
+                            <th>Supplier</th>
+                            <th>Airline</th>
+                            <th>Journey Type</th>
+                            <th>All Origin</th>
+                            <th>Origin Countries</th>
+                            <th>Origin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>{{rule?.supplierCode }}</td>
+                            <td>{{rule?.airlineCode }}</td>
+                            <td>{{rule?.journeyType }}</td>
+                            <td>{{rule?.allOriginAirport === true? 'Yes':''}}</td>
+                            <td>{{rule?.originCountryCode}}</td>
+                            <td>{{rule?.isExcludeOrigin === true? '(Exclude)': '(Include)'}}
+                                {{rule?.allOriginAirport === true?'All Airports': rule?.origin}}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table table-striped" style="margin:0">
+                    <thead>
+                        <tr>
+                            <th>All Destination</th>
+                            <th>Destination Countries</th>
+                            <th>Destination</th>
+                            <th>Reissue</th>
+                            <th>Reissue Adult Fee</th>
+                            <th>Reissue Child Fee</th>
+                            <th>Reissue Infant Fee</th>
+                            <th>Status</th>
+                        </tr>
+                    <tbody>
+                        <tr>
+                            <td>{{rule?.allDestinationAirport === true? 'Yes':''}}</td>
+                            <td>{{rule?.destinationCountryCode}}</td>
+                            <td>{{rule?.isExcludeDestination === true? '(Exclude)': '(Include)'}}
+                                {{rule?.allDestinationAirport === true?'All Airports': rule?.destination}}
+                            </td>
+                            <td>{{rule?.reissue === true? 'Yes':'No'}}</td>
+                            <td>{{ getReissueFee('adt') | number: '0.2-2' }} {{ getReissueFeeType() }} ({{ getSector() }})</td>
+                            <td>{{ getReissueFee('child') | number: '0.2-2' }} {{ getReissueFeeType() }} ({{ getSector() }})</td>
+                            <td>{{ getReissueFee('inf') | number: '0.2-2' }} {{ getReissueFeeType() }} ({{ getSector() }})</td>
+                            <td>
+                                <span [ngStyle]="{color: rule?.isActive === true?'green':'red'}"
+                                    *ngIf="rule?.isRemoved !== true">
+                                    {{rule?.isActive === true?'Active':'Inactive'}}
+                                    <br>
+                                </span>
+                                <span [ngStyle]="{color: rule?.isRemoved === true?'red':''}">
+                                    {{rule?.isRemoved === true?'Deleted':''}}
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="padding-bottom:.5rem !important;"
+        [ngStyle]="{background: summery?.isDead===true? 'transparent':''}">
+        <div class="row">
+            <div class="col-12" style="color: gray">
+                <h4 style="font-size:.9rem; font-weight: bold;">
+                    Agent Remarks: {{summery?.agentRemarks??'N/A'}}
+                </h4>
+                <h4 style="font-size:.9rem; font-weight: bold;">
+                    Admin Remarks: {{summery?.adminRemarks??'N/A'}}
+                </h4>
+            </div>
+        </div>
+    </div>
+    <div class="card" [ngStyle]="{background: summery?.isDead===true? 'transparent':''}">
+        <div class="row">
+            <div class="col-12">
+                <span class="section-head">Segment Information</span>
+            </div>
+            <div class="col-12" *ngFor="let a of segmentInfoData">
+                <div class="col-12" style="padding: 0 !important;">
+                    <hr>
+                </div>
+                <span class="section-head">Segment : {{a.route}} || Flight Date : {{a.flightDate | date:'dd MMM,
+                    yyyy hh:mm a'}} || Expected Flight Date : {{a.expectedFlightDate | date:'dd MMM, yyyy hh:mm
+                    a'}}</span>
+    
+                <div class="col-12" style="padding: 0 !important;">
+                    <hr>
+                </div>
+                <table class="table table-striped" style="margin:0">
+                    <thead>
+                        <tr>
+                            <th>Origin</th>
+                            <th>Departure Date</th>
+                            <th>Destination</th>
+                            <th>Arrival Date</th>
+                            <th>Flight Duration</th>
+                            <th>Layover Duration</th>
+                            <th>Layover Airport</th>
+                            <th>Stop</th>
+                            <th>Cabin Class</th>
+                            <th>RBD</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>{{a.origin }}</td>
+                            <td>{{a.departureDate | date:'dd MMM, yyyy hh:mm a'}}</td>
+                            <td>{{a.destination }}</td>
+                            <td>{{a.arrivalDate | date:'dd MMM, yyyy hh:mm a'}}</td>
+                            <td>{{a.flightDuration }}</td>
+                            <td>{{a.layoverDuration }}</td>
+                            <td>{{a.layoverAirport }}</td>
+                            <td>{{a.stopName }}</td>
+                            <td>{{a.cabinClass }}</td>
+                            <td>{{a.rbd }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table table-striped" style="margin:0">
+                    <thead>
+                        <tr>
+                            <th>Fare Type</th>
+                            <th>Refundable</th>
+                            <th *ngIf="!!hasAdultPax">Adult Baggage Amount</th>
+                            <th *ngIf="!!hasAdultPax">Adult Baggage Unit</th>
+                            <th *ngIf="!!hasChildPax">Child Baggage Amount</th>
+                            <th *ngIf="!!hasChildPax">Child Baggage Unit</th>
+                            <th *ngIf="!!hasInfantPax">Infant Baggage Amount</th>
+                            <th *ngIf="!!hasInfantPax">Infant Baggage Unit</th>
+                        </tr>
+                    <tbody>
+                        <tr>
+                            <td>{{a.fareTypeName }}</td>
+                            <td>{{a.refundableName }}</td>
+                            <td *ngIf="!!hasAdultPax">{{a.adultBaggageAmount }}</td>
+                            <td *ngIf="!!hasAdultPax">{{a.adultBaggageUnit }}</td>
+                            <td *ngIf="!!hasChildPax">{{a.childBaggageAmount }}</td>
+                            <td *ngIf="!!hasChildPax">{{a.childBaggageUnit }}</td>
+                            <td *ngIf="!!hasInfantPax">{{a.infantBaggageAmount }}</td>
+                            <td *ngIf="!!hasInfantPax">{{a.infantBaggageUnit }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- <div class="col-12">
+                <table class="table table-striped">
+                    <thead>
+                        <th>#</th>
+                        <th>Segment</th>
+                        <th>Flight Date</th>
+                        <th>Expected Flight Date</th>
+                    </thead>
+                    <tr *ngFor="let item of segmentInfoData; let i = index">
+                        <td>{{i + 1}}</td>
+                        <td>{{item.route}}</td>
+                        <td>{{item.flightDate | date:'dd MMM, yyyy hh:mm a'}}</td>
+                        <td>{{item.expectedFlightDate | date:'dd MMM, yyyy hh:mm a'}}</td>
+                    </tr>
+                </table>
+            </div> -->
+        </div>
+    </div>
+
+    <div class="card" [ngStyle]="{background: summery?.isDead===true? 'transparent':''}">
+        <div class="row">
+            <div class="col-12">
+                <span class="section-head">Passenger Details</span>
+            </div>
+            <div class="col-12">
+                <table class="table table-striped">
+                    <thead>
+                        <th>#</th>
+                        <th>Ticket Number</th>
+                        <th>Passenger</th>
+                        <th class="text-right">Base Difference</th>
+                        <th class="text-right">Tax Difference</th>
+                        <th class="text-right">AIT Difference</th>
+                        <th class="text-right">Discount Difference</th>
+                        <th class="text-right">Markup Difference</th>
+                        <th class="text-right">Fare Difference</th>
+                        <th class="text-right">Airline Fee</th>
+                        <th class="text-right">Service Charge</th>
+                        <th class="text-right">Total Reissue Amount</th>
+                    </thead>
+                    <tr *ngFor="let item of reissueData; let i = index">
+                        <td>{{i + 1}}</td>
+                        <td>{{item?.ticketNumbers}}</td>
+                        <td>{{item?.passengerName}} ({{item?.passengerType}})</td>
+                        <td class="text-right">{{item?.basePriceDifference|number:'0.2-2'}}</td>
+                        <td class="text-right">{{item?.taxPriceDifference|number:'0.2-2'}}</td>
+                        <td class="text-right">{{item?.aitDifference|number:'0.2-2'}}</td>
+                        <td class="text-right">{{item?.discountDifference|number:'0.2-2'}}</td>
+                        <td class="text-right">{{item?.markupDifference|number:'0.2-2'}}</td>
+                        <td class="text-right">{{item?.fareDifference|number:'0.2-2'}}</td>
+                        <td class="text-right">{{item?.airlineFee|number:'0.2-2'}}</td>
+                        <td class="text-right">{{item?.serviceCharge|number:'0.2-2'}}</td>
+                        <td class="text-right">{{item?.totalReissueAmount|number:'0.2-2'}}</td>
+
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="text-right"> Total </th>
+                        <th class="text-right">{{summery?.totalBasePriceDifference | number:'0.2-2'}}</th>
+                        <th class="text-right">{{summery?.totalTaxPriceDifference | number:'0.2-2'}}</th>
+                        <th class="text-right">{{summery?.totalAitDifference | number:'0.2-2'}}</th>
+                        <th class="text-right">{{summery?.totalDiscountDifference | number:'0.2-2'}}</th>
+                        <th class="text-right">{{summery?.totalMarkupDifference | number:'0.2-2'}}</th>
+                        <th class="text-right">{{summery?.totalFareDifference | number:'0.2-2'}}</th>
+                        <th class="text-right">{{summery?.totalAirlineFee | number:'0.2-2'}}</th>
+                        <th class="text-right">{{summery?.totalServiceCharge | number:'0.2-2'}}</th>
+                        <th class="text-right">{{summery?.totalReissueAmount | number:'0.2-2'}}</th>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" [ngStyle]="{background: summery?.isDead===true? 'transparent':''}">
+        <div class="row">
+            <div class="col-12">
+                <span class="section-head">Other Details</span>
+            </div>
+            <div class="col-md-12 col-lg-6">
+                <table class="custom">
+                    <tr>
+                        <th style="width: 160px">Create Date:</th>
+                        <td style="width: 5px"></td>
+                        <td>{{summery?.quotationCreatedDate | date:'dd MMM, yyyy hh:mm a'}}
+                            <span style="color:gray">
+                                <small>Bangladesh Standard Time (UTC+6)</small>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr *ngIf="summery?.acceptedByAgent === null">
+                        <th>Expire Date:</th>
+                        <td style="width: 5px"></td>
+                        <td [ngStyle]="{color: summery?.expired === true ? 'red' : ''}">
+                            {{summery?.expireDate | date:'dd MMM, yyyy hh:mm a'}}
+                            <span style="color:gray">
+                                <small>Bangladesh Standard Time (UTC+6)</small>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Created By:</th>
+                        <td style="width: 5px"></td>
+                        <td>{{summery?.quotationCreatedByName}} ({{summery?.quotationCreatedByEmail}})</td>
+                    </tr>
+                    <tr>
+                        <th>Accepted By Agent:</th>
+                        <td style="width: 5px"></td>
+                        <td [ngStyle]="{color: summery?.acceptedByAgent === null ? 'gray' :
+                        summery?.acceptedByAgent === true ? 'green' : 'red'}">
+                            {{summery?.acceptedByAgent === null ? 'No Action Taken' :
+                            summery?.acceptedByAgent === true ? 'Accepted' : 'Declined'}}
+                        </td>
+                    </tr>
+                    <tr *ngIf="summery?.acceptedByAgent !== null">
+                        <th>{{summery?.acceptedByAgent === true? 'Accept': 'Reject'}} Date:</th>
+                        <td style="width: 5px"></td>
+                        <td>
+                            {{summery?.acceptRejectDate | date:'dd MMM, yyyy hh:mm a'}}
+                            <span style="color:gray">
+                                <small>Bangladesh Standard Time (UTC+6)</small>
+                            </span>
+                        </td>
+                    </tr>
+                    <!-- <ng-container *ngIf="summery?.acceptedByAgent === true">
+                        <tr>
+                            <th style="width: 160px">Quotation Refunded:</th>
+                            <td style="width: 5px"></td>
+                            <td [ngStyle]="{color: summery?.reissueCompleted === true ? 'green' : 'red'}">
+                                {{summery?.reissueCompleted === true ? 'Yes' : 'No'}}
+                            </td>
+                        </tr>
+                    </ng-container> -->
+                </table>
+            </div>
+            <div class="col-md-12 col-lg-6">
+                <table class="custom">
+                    <!-- <ng-container *ngIf="summery?.reissueCompleted === true">
+                        <tr>
+                            <th style="width: 160px">Refund Date:</th>
+                            <td style="width: 5px"></td>
+                            <td>
+                                {{summery?.quotationRefundedDate | date:'dd MMM, yyyy hh:mm a'}}
+                                <span style="color:gray">
+                                    <small>Bangladesh Standard Time (UTC+6)</small>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Refunded By:</th>
+                            <td style="width: 5px"></td>
+                            <td> {{summery?.reissueedByName}} ({{summery?.reissueedByEmail}})</td>
+                        </tr>
+
+                        <tr>
+                            <th>Payment Status:</th>
+                            <td style="width: 5px"></td>
+                            <td [ngStyle]="{color: summery?.paymentAdjusted === true ? 'green' : 'red'}">
+                                {{summery?.paymentStatus}}
+                            </td>
+                        </tr>
+                    </ng-container> -->
+                    <!-- <ng-container *ngIf="summery?.paymentAdjusted === true">
+                        <tr>
+                            <th>Adjustment Date:</th>
+                            <td style="width: 5px"></td>
+                            <td>
+                                {{summery?.paymentAdjustedDate | date:'dd MMM, yyyy hh:mm a'}}
+                                <span style="color:gray">
+                                    <small>Bangladesh Standard Time (UTC+6)</small>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Adjusted By:</th>
+                            <td style="width: 5px"></td>
+                            <td> {{summery?.paymentAdjustedByName}} ({{summery?.paymentAdjustedByEmail}})</td>
+                        </tr>
+                    </ng-container> -->
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="summery?.rejectedByAdmin === true"
+        style="color: white; background: red; padding: .5rem; border-radius: 10px;">
+        <h4>Rejected By Admin - {{summery?.rejectionDate | date:'dd MMM, yyyy hh:mm a'}}</h4>
+        Remarks: {{reissueData[0]?.rejectionReason}}
+    </div>
+</div>
+
+<div class="modal-footer" [ngStyle]="{background: summery?.isDead===true? 'rgba(168,218,249,0.1)':''}">
+    <div style="width:100%">
+        <div class="pull-right">
+            <button type="button" class="btn btn-danger" (click)="decline()">
+                Close
+            </button>
+        </div>
+        <div class="pull-left" *ngIf="summery?.reissueCompleted !== true && summery?.isDead === false">
+            <button type="button" class="btn btn-primary" (click)="Delete()">
+                Delete
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,41 @@
+<div class="ticket-issue-otp-config-container">
+  <h1>Global Settings</h1>
+
+  <div class="card shadow-sm">
+    <div class="card-header">
+      <h5>Ticket Issue OTP Settings</h5>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="ticketIssueOtpForm" (ngSubmit)="onTicketIssueFormSubmit()">
+        <div class="form-check">
+          <input formControlName="isGloballyEnabled" class="form-check-input" type="checkbox"
+            id="chk-ticket-issue-globally-enabled" />
+          <label class="form-check-label" for="chk-ticket-issue-globally-enabled">
+            OTP Globally Enabled
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mt-3">
+    <div class="card-header">
+      <h5>Location Settings</h5>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="latLongForm" (ngSubmit)="onLatLongFormSubmit()">
+        <div class="form-check">
+          <input formControlName="isGloballyEnabled" class="form-check-input" type="checkbox"
+            id="chk-lat-long-globally-enabled" />
+          <label class="form-check-label" for="chk-lat-long-globally-enabled">
+            Location Requirement Globally Enabled
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Save</button>
+      </form>
+    </div>
+  </div>
+</div>

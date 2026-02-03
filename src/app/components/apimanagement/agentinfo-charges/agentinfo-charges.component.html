@@ -1,0 +1,143 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5>Agency Charges</h5>
+                </div>
+                <div class="card-body tab2-card">
+
+                    <div class="row">
+                        <div><strong>Agent Name:</strong> </div>&nbsp;<div>({{agentInfo.code}}) {{agentInfo.name}}</div>
+                        &nbsp;&nbsp;<div><strong>Agent Mobile:</strong> </div>&nbsp;<div>{{agentInfo.mobileNo}}</div>
+                        &nbsp;&nbsp;<div><strong>Agent Address:</strong> </div>&nbsp;<div>{{agentInfo.address}}</div>
+                    </div>
+                    <br>
+                    <form [formGroup]="agentInfoForm" class="needs-validation user-add" enctype='multipart/form-data'>
+
+                       <div class="card">
+                            <div class="card-header" style="background-color: lightgrey;">Service Charge</div>
+                            <div class="card-body">
+
+                                <div class="col-sm-12">
+                                    <div class="form-group row">
+                                        <label class="col-xl-1 col-md-1"><span>*</span> Amount</label>
+                                        <input class="form-control col-xl-2 col-md-2" placeholder="Amount" formControlName="scAmount" type="number" maxlength="50">
+                                        &nbsp; <input type="radio" [value]="true" formControlName="scAmountType" checked>Percent &nbsp;    <input formControlName="scAmountType" [value]="false"    type="radio">Flat
+                                        &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                        <input type="radio"  [value]="true" formControlName="scBehavior" checked>Per   PAX &nbsp;<input  formControlName="scBehavior" type="radio" [value]="false">Per Booking
+                                        &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                        <input type="radio"    [value]="true" formControlName="scIsActive" checked>Active &nbsp;<input  type="radio" formControlName="scIsActive" [value]="false">Inactive
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header" style="background-color: lightgrey;">Void Charge</div>
+                            <div class="card-body">
+
+                                <div class="col-sm-12">
+                                    <div class="form-group row">
+                                        <label class="col-xl-1 col-md-1"><span>*</span> Amount</label>
+                                        <input class="form-control col-xl-2 col-md-2" placeholder="Amount" formControlName="vcAmount" type="number" maxlength="50">
+                                            &nbsp; <input type="radio"  formControlName="vcAmountType" [value]="true" checked>Percent &nbsp;    <input formControlName="vcAmountType"   type="radio" [value]="false">Flat
+                                            &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                            <input type="radio"  formControlName="vcBehavior" [value]="true" checked>Per   PAX &nbsp;<input  formControlName="vcBehavior" type="radio" [value]="false">Per Booking
+                                            &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                            <input type="radio"  formControlName="vcIsActive"   [value]="true" checked>Active &nbsp;<input  formControlName="vcIsActive" type="radio" [value]="false">Inactive
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        
+                        <div class="card">
+                            <div class="card-header" style="background-color: lightgrey;">Payment Gateway Charge</div>
+                            <div class="card-body">
+
+                                <div class="col-sm-12">
+                                    <div class="form-group row">
+                                        <label class="col-xl-1 col-md-1"><span>*</span> Amount</label>
+                                        <ng-select class="col-xl-1 col-md-1" placeholder="Type" (change)="loadAmount(0);" formControlName="paymentGatewayId">
+                                            <ng-option *ngFor="let a of gatewayList;let i=index" [value]="a.id" >{{a.name}} </ng-option>
+                                        </ng-select>
+                                        &nbsp;&nbsp;   <input class="form-control col-xl-2 col-md-2" placeholder="Amount"  formControlName="pgAmount" type="number" maxlength="50">
+                                            
+                                            &nbsp; Percent    
+                                            &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                            <input type="radio" formControlName="pgBehavior" [value]="true" checked>Per   PAX &nbsp;<input  formControlName="pgBehavior" type="radio" [value]="false">Per Booking
+                                            &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                            <input type="radio"  formControlName="pgIsActive"  [value]="true" checked>Active &nbsp;<input  formControlName="pgIsActive" type="radio" [value]="false">Inactive
+                                            &nbsp;&nbsp;  <button type="button" class="btn btn-primary" (click)="addPG()">Add</button> <br/>
+                                
+                                    </div>
+                                    <div class="row">
+                                        <table class="table table-bordered table-hover">
+                                            <tr>
+                                                <th>Type</th>
+                                                <th>Amount</th>
+                                                <th>Amount Type</th>
+                                                <th>Behavior</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                            <tr *ngFor="let item of pgSelectedList;let i=index">
+                                                 <td>{{item.paymentGatewayName}}</td>
+                                                 <td>{{item.amount}}</td>
+                                                 <td>{{item.amountType==true?"Percent":"Flat"}}</td>
+                                                 <td>{{item.behavior==true?"Per PAX":"Per Booking"}}</td>
+                                                 <td>{{item.isActive==true?"Active":"Inactive"}}</td>
+                                                 <td>
+                                                     <!-- <a href="#"><img src="assets/images/edit-icon.png" width="30" height="30" (click)="customEvent($event,1,item)"></a>  -->
+                                                     <a href="javascript:void(0)" (click)="customEvent($event,i,0,item)"><i class="fa fa-trash-o"></i></a> 
+                                                 </td>
+                                            </tr>
+                                        </table>
+                                       </div>
+                                       
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header" style="background-color: lightgrey;">Other Charge</div>
+                            <div class="card-body">
+
+                                <div class="col-sm-12">
+                                    <div class="form-group row">
+                                        <label class="col-xl-1 col-md-1"><span>*</span> Amount</label>
+                                        <input class="form-control col-xl-2 col-md-2" placeholder="Amount" formControlName="ocAmount" type="number" maxlength="50">
+                                        &nbsp; <input type="radio" [value]="true" formControlName="ocAmountType" checked>Percent &nbsp;    <input formControlName="ocAmountType" [value]="false"    type="radio">Flat
+                                        &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;
+                                        <input type="radio"  [value]="true" formControlName="ocBehavior" checked>Per   PAX &nbsp;<input  formControlName="ocBehavior" type="radio" [value]="false">Per Booking
+                                       
+                                        &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;
+                                        <input type="text" class="form-control col-xl-2 col-md-2" formControlName="ocRemarks" placeholder="Remarks" maxlength="250">
+                                        &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;
+                                        <input type="radio"    [value]="true" formControlName="ocIsActive" checked>Active &nbsp;<input  type="radio" formControlName="ocIsActive" [value]="false">Inactive
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </form>
+
+
+
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                        <button type="submit" (click)="onSubmit()" class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends [disabled]="!agencyInfoForm.valid" -->

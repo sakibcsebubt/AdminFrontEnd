@@ -1,0 +1,21 @@
+Release Date 15-10-2024
+Version: 1.19.0
+
+
+### New Requirement Implementation:
+
+	1. Added new keywords to the Confirm Ticketing Template, including "Arrival," "Departure," "LeadPax," "Route," etc.
+	2. Passenger passport information is now displayed on the booking card. 
+	3. The approved list for top-ups will also show online deposits (the approved list menu has been disabled).
+	4. Previously invoiced ticket numbers and PNRs can be edited without affecting other features, which is necessary for reconciliation.
+	5. A single account manager can now be assigned to multiple zones.
+
+### Bug Fixes:
+
+	1. Pagination on the top-up page has been fixed.
+	2. The top-up request now opens in a modal as intended.
+	3. Sub-users are restricted from ticketing if they do not have the necessary permissions.
+
+ 
+
+Improvements: 

@@ -1,0 +1,47 @@
+.ng-select {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.ng-dropdown-panel .scroll-host {
+    max-height: 200px;
+}
+
+.tableFixHead {
+    overflow: auto;
+    max-height: 500px;
+}
+
+.tableFixHead thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    border: 1px solid lightgray !important;
+}
+
+th,
+td {
+    padding: 8px 16px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.bg-amount {
+    background-color: #acd9d961 !important;
+}
+
+.bg-total {
+    background-color: #acd9d9b5 !important;
+}
+
+.bg-neg {
+    background-color: #d9acac61 !important;
+}

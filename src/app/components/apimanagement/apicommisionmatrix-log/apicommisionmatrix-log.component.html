@@ -1,0 +1,44 @@
+
+<div class="modal-header">
+    <h4 class="modal-title">
+    GDS Comission Logs | 
+      <span style="color:teal">{{showingFor | slice:0:100}}</span>
+      <span style="color:teal" *ngIf="showingFor.length > 100">...</span>
+    </h4>
+  </div>
+  <div class="modal-body">
+    <table class="table table-striped">
+      <thead>
+      <tr>
+        <th style="width: 30px;">SL</th>
+        <th style="width: 60px;">Action</th>
+        <th style="width: auto;">Action Details</th>        
+        <th style="width: 130px;">Created Date</th>
+        <th style="width: 150px;">Created By</th>
+      </tr>
+      </thead>
+      <tbody>
+      <ng-container *ngIf="logHistory?.length > 0">
+        <tr *ngFor="let item of logHistory | paginate: {id: 'for-modal',itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+          <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>
+          <td>{{ item.action }}</td>
+          <td>{{ item.actionDetails }}</td>                  
+          <td>{{ item.createdDate | date:'dd-MM-yyyy hh:mm:ss a' }}</td>
+          <td>{{ item.createdByName }} <br> {{ item.createdByEmail }}</td>
+        </tr>
+      </ng-container>
+    </table>
+  
+    <div class="pull-right">
+      <pagination-controls id="for-modal" *ngIf="logHistory.length > 0" (pageChange)="pageChangeEvent($event)">
+      </pagination-controls>
+    </div> 
+     <div *ngIf="logHistory?.length < 1">
+      <h5 style="text-align: center; color: red; font-style: italic">No Data Found</h5>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-danger" (click)="close()">
+      Close
+    </button>
+  </div> 

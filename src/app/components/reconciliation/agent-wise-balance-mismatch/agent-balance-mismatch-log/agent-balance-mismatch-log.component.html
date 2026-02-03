@@ -1,0 +1,67 @@
+<div class="container-fluid" [ngStyle]="{background: 'transparent'}" style="font-size:.8rem;">
+
+  <div>
+    <h4 style="margin-top: 10px;">
+      <span style="color:rgb(0, 79, 128); text-align: left;">
+        Transaction List | Agent: {{agentName ?? ""}} ({{agentCode ?? ""}})
+      </span>
+    </h4>
+  </div>
+  
+  <div class="card">
+    <div class="table-responsive table-container">
+      <table class="table table-bordered table-striped table-hover">
+        <thead class="thead-light">
+          <tr>
+            <th style="width: 50px; vertical-align: middle;" class="text-center">Sl</th>
+            <th style="width: 200px; vertical-align: middle;" class="text-center">Actual Running Balance</th>
+            <th style="width: 150px; vertical-align: middle;" class="text-center">Running Balance</th>
+            <th style="width: 150px; vertical-align: middle;" class="text-center">Credit Amount</th>
+            <th style="width: 150px; vertical-align: middle;" class="text-center">Debit Amount</th>
+            <th style="width: 150px; vertical-align: middle;" class="text-center">Difference</th>
+            <th style="width: 200px; vertical-align: middle;" class="text-center">Previous Balance Amount</th>
+            <th style="width: 200px; vertical-align: middle;" class="text-center">Transaction Number</th>
+            <th style="width: 200px; vertical-align: middle;" class="text-center">Reference Number</th>
+            <th style="width: 350px; vertical-align: middle;" class="text-center">Remarks</th>
+            <th style="width: 200px; vertical-align: middle;" class="text-center">Created Date</th>
+          </tr>
+        </thead>
+        
+        <tbody>
+          <ng-container *ngFor="let data of mismatchTransation; let i = index;">
+            <tr>
+              <td class="text-center" style="width: 50px;  vertical-align: middle;">{{ ((pageNo - 1) * pageSize) + i + 1 }}</td>
+              <td class="text-right" style="width: 200px;  vertical-align: middle;">{{ data.actualRunningBalance | number: '0.2-2' }}</td>
+              <td class="text-right" style="width: 150px;  vertical-align: middle;">{{ data.balanceAmount | number: '0.2-2' }}</td>
+              <td class="text-right" style="width: 150px;  vertical-align: middle;">{{ data.creditAmount | number: '0.2-2' }}</td>
+              <td class="text-right" style="width: 150px;  vertical-align: middle;">{{ data.debitAmount | number: '0.2-2' }}</td>
+              <td class="text-right" style="width: 150px;  vertical-align: middle;">{{ data.difference | number: '0.2-2' }}</td>
+              <td class="text-right" style="width: 150px;  vertical-align: middle;">{{ data.previousBalanceAmount | number: '0.2-2' }}</td>
+              <td class="text-center" style="width: 200px; vertical-align: middle;">{{ data.transactionId }}</td>
+              <td class="text-center" style="width: 200px; vertical-align: middle;">{{ data.tnxNumber }}</td>
+              <!-- <td class="remarks-wrap" style="width: 350px;" >{{data.remarks}}</td> -->
+              <td style="width: 350px; vertical-align: middle;" >
+                <span class="remarks-wrap" style="max-width: 350px;">
+                  {{data.remarks}}
+                </span>
+              </td>
+              <td class="text-center" style="width: 200px;">{{ data.createdDate | date: 'dd-MM-yyyy hh:mm:ss a' }}</td>
+            </tr>
+          </ng-container>
+          
+          <tr *ngIf="mismatchTransation?.length <= 0">
+            <td colspan="10" class="text-danger text-center">No Content Found!!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <div class="modal-footer" [ngStyle]="{ background: 'rgba(168,218,249,0.1)' }">
+    <div style="width: 100%">
+      <div class="pull-right">
+        <button type="button" class="btn btn-danger" (click)="decline()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

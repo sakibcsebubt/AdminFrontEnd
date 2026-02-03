@@ -1,0 +1,58 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        Booking Id | <span style="color:teal">{{data.bookingId}}</span>
+    </h4>
+    <button title="Reload Data" class="btn btn-outline-info" (click)="ticketOtpInfoById()"><i class="fa fa-refresh pr-1" aria-hidden="true"></i>Refresh</button>
+</div>
+<div class="modal-body">
+    <div>
+        <p [ngStyle]="{color: data?.isVerified === true? 'green':'red'}" style="width: 100%">
+            Booking Status is <b>{{data?.isVerified === true? 'Verified':'Not Verified'}}</b>
+        </p>
+        <p [ngStyle]="{color: data?.failedAttemptCount > 2 ? 'red':'green'}" style="width: 100%">
+            Ticket OTP status is <b>{{data?.failedAttemptCount > 2 ? 'Locked':'Not Locked'}}</b>
+        </p>
+        <p *ngIf="data?.isVerified === false">Current Ticket OTP: <span style="color: darkred">{{remainingTime(data?.validTill)}}</span>
+            <!-- <span style="color: green; font-weight: bold;" id="otp">{{data?.otp?? '-'}}</span>
+            &nbsp;
+            <span *ngIf="data?.otp !== null && data?.otp !==undefined">
+                <i class="fa fa-copy" title="Click To Copy" style="color:gray; cursor: pointer;"
+                    (click)="copyText(data?.otp?? '-', 'otp')"></i>
+                &nbsp;|&nbsp;
+                
+            </span> -->
+        </p>
+        <div *ngIf="(data?.failedAttemptCount ?? 0) > 0">
+            <hr>
+            <p>
+                Ticket Unlocking Attempt Count With Wrong OTP:
+                <span style="color: red">{{data?.failedAttemptCount}}</span><br>
+                Last Attempt On:
+                <span style="color:gray">
+                    {{data?.lastFailedTime | date: 'dd-MM-yyyy hh:mm:ss a'}} (UTC{{currentOffset}})
+                </span>
+            </p>
+        </div>
+        <!-- <div *ngIf="data?.lockedUntill !== null && data?.lockedUntill !== undefined">
+            <hr>
+            <p style="color: red">
+                This Account Is Currently Locked.
+                <span style="color:gray">
+                    Is Effective Till: {{data?.lockedUntill | date: 'dd-MM-yyyy hh:mm:ss a'}} (UTC{{currentOffset}})
+                </span>
+            </p>
+            <p style="color: green">
+                Lock {{remainingTime(data?.lockedUntill)}}
+            </p>
+        </div> -->
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button *ngIf="data?.sequenceNumber > 2 || data?.failedAttemptCount > 2" class="btn btn-primary" (click)="ticketUnlockModal()">
+        Unlock
+    </button>
+    <button class="btn btn-danger" (click)="decline()">
+        Close
+    </button>
+</div>

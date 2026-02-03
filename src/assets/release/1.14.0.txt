@@ -1,0 +1,28 @@
+Release Date: 19-05-2024
+
+Version: 1.14.0
+
+New Requirement Implementation:
+	1. Duplicate Passenger List with concatenated PNRs.  
+	2. Complete log for add, update and delete in B2B Customization(topic and category).  
+	3. Add Zone in Search Filter In these Page( Agent Information, Inactive Agent List, Top-up Approved List,Zone Wise Ticket summary). 
+	4. Add booking type, Airline, UniquetransId, PNR and Zone in Search Filter In B2B sales and API sales report.  
+	5. Add booking type in Search Filter In B2B (both)sales report.  
+	6. Specific PNR can't get Refund more than available Refundable Amount.   
+	7. Date range can not greater than Dynamic(90) days implemented in every search filter. 
+	8. Duplicate Prevention on Cashback Configuration.  
+	9. Refund adjusted list add reissue charge column added. 
+	10. Api wise Passenger Information List
+
+Bug Fix:
+	1. Various Bug Fix. 
+	2. know Before You Go In Edit Airline Field Showing NaN FIx.  
+
+Improvement: 
+	1. All agent info related excel Updated.  
+	2. Support List Query Optimization & performance Upgrade.   
+
+
+
+
+

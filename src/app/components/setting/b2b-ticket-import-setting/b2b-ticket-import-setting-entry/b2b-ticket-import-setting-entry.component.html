@@ -1,0 +1,22 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        B2B Ticket Import Setting For
+        <span style="color:teal">
+            {{type==='commission'? 'Commission': 'Service Charge'}}
+        </span>
+    </h4>
+</div>
+<div class="modal-body">
+    <label style="font-size: 1rem;">
+        {{type==='commission'? 'Enter Commission (%)':'Enter Service Charge (Flat)'}}
+    </label>
+    <input [(ngModel)]="value" class="form-control">
+</div>
+<div class="modal-footer">
+    <button class="btn btn-danger" (click)="decline()">
+        Close
+    </button>
+    <button class="btn btn-success" (click)="submit()">
+        Save
+    </button>
+</div>

@@ -1,0 +1,57 @@
+.section-head {
+    font-size: .9rem;
+    color: teal;
+    margin-bottom: 0 !important;
+}
+
+.card {
+    padding: 0;
+    padding-bottom: .2rem;
+    margin: 0;
+}
+
+.col-item {
+    margin-bottom: 0.5rem !important;
+}
+
+.data {
+    // font-size: .8rem;
+    font-weight: bold;
+}
+
+hr {
+    padding: 0;
+    margin: .3rem;
+}
+
+th,
+td {
+    vertical-align: middle;
+}
+
+.underlined {
+
+    th,
+    td {
+        border-bottom: 1px solid #dee2e6;
+    }
+}
+
+.modal-body {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.section-head-red {
+    font-size: .9rem;
+    color: red;
+    margin-bottom: 0 !important;
+}
+
+.table__fixed__width {
+    table-layout: fixed;
+}
+
+.fixed-width-small {
+    width: 50px;
+}

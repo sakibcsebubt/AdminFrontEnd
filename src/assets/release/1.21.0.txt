@@ -1,0 +1,18 @@
+Release Date 25-11-2024
+Version: 1.21.0
+
+New Requirement Implementation:
+	1. Split Pnr On Refund
+	2. Auto Manual Refund Configuration On Selected Pax Count (Not Same As 'Pax Selection' Setting)
+	3. Refund OTA Charge Configurable Based On Domestic Or International
+	4. Any User (Admin, Agent, Staff) Can Be Found With Email. Menu Name: Find User
+	5. Security Sensitive Email(s) Can Be Configured So That It Contains No 'CC' Or 'BCC'
+
+Bug Fix:
+	1. If Tax Commission Was Applied, Refund Could Not Be Adjusted
+	2. Making Refund From Cancelled Ticket List For Ticket(s) Those Are Requested Through New Refund Has Been Prevented
+	3. B2B Ticket View On Admin For Tax Commission Has Been Fixed
+
+Improvements:
+	1. Log For New Refund Is Now Available On Life Cycle
+	2. Auto Quotations Are Indicated On Quotation View

@@ -1,0 +1,100 @@
+<div class="modal-header">
+    <h4 class="modal-title">{{ title }} For
+      <span style="color: slategray">{{data.name}}({{data.code}})</span>
+    </h4>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <form [formGroup]="modalForm">
+        <div class="row">
+          <div class="col-sm-6"> 
+        <div class="form-group">
+          <label>Email</label>
+            <input class="form-control" formControlName="email"> 
+          <small style="color: red;" *ngIf="modalForm.get('email').hasError('pattern') && (this.modalForm.get('email').touched)">
+            Email is not valid
+          </small>
+          
+          <small style="color: red;" *ngIf="isNull">
+            Email can't Be Null
+          </small>
+         </div>
+        <div class="form-group">
+            <label>Confirm Email</label>
+            <input class="form-control" formControlName="confirmEmail">
+            <small style="color: red;" *ngIf="modalForm.get('email').value !== modalForm.get('confirmEmail').value  && this.modalForm.get('confirmEmail').touched && this.modalForm.get('email').touched && modalForm.get('email').value.length>0 && modalForm.get('confirmEmail').value.length>0">
+              Email did not Match !!!
+            </small>
+            <small style="color: red;" *ngIf="isConfirmNull">
+              Email can't Be Null
+            </small>
+        </div>
+        <div class="form-group">
+          <label>Admin Pin</label>
+          <input type="password" class="form-control" formControlName="adminPin">
+         </div>
+        <small style="color: red;" *ngIf="isNotSame">
+            Email did not Match !!!
+          </small>
+        </div>
+        <div class="col-sm-6" style="padding-top:20px;"><div class="">
+          <button type="button" class="btn btn-success "[disabled]="modalForm.get('email').invalid || modalForm.get('email').pending" (click)="FindUser()">Check</button>
+          </div>
+          
+          <small style="color: red;" *ngIf="userList.length==0 && (this.modalForm.get('email').touched)">
+            {{userCheckMessage}}
+          </small>
+          <div *ngIf="userList.length>0">
+            <small style="color: rgb(29, 47, 24);" *ngIf="userList.length>0 && (this.modalForm.get('email').touched)">
+              {{userCheckMessage}}
+            </small>
+            <table class="table" >
+              <thead class="thead-dark">
+              <tr style="text-align: center;">
+                <th style="width: 50px;">Sl</th>
+                <th style="width: 60px">Type</th>
+                <th style="width: 50px">Usr/Agent Name</th>
+                <th style="max-width: 150px; width: 150px">Email</th>  
+              </tr>
+              </thead>
+              <tbody>
+              <ng-container
+                *ngFor="let data of userList;let i=index">
+                <tr class="colored" style="text-align: center;">
+                  <td style="width: 50px;  ">{{i+1}}</td>
+                  <td style="width: 50px;  ">{{data.userType}}</td>
+                  <td style="width: 60px">
+                     {{data.name}} 
+                  </td>
+                  
+                  <td style="max-width: 150px; width: 150px">
+                     {{data.email}}  
+                  </td>
+                </tr>
+                <br>
+              </ng-container>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div> 
+      </form>
+    </div>
+  </div>
+  
+  <div class="modal-body">
+    <div class="row">
+      <div class="col-sm-6"> 
+        <div class="row" > 
+              <button type="button" class="btn btn-danger" (click)="decline()" style="margin-left:270px;"> {{ btnCancelText }} </button>
+              
+              <button type="button" class="btn btn-success" [disabled]="modalForm.get('email').value !== modalForm.get('confirmEmail').value" style="margin-left: 10px;"
+                      (click)="onSubmit()"> {{ btnOkText }}</button>
+           
+        </div>
+      </div>
+      <div class="col-sm-6"></div>
+    </div>
+  </div>
+  

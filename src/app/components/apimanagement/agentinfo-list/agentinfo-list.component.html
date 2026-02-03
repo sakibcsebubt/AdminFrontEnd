@@ -1,0 +1,667 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid" id="search">
+  <div class="toggle-search">
+    <h5>{{ status }} Agent List</h5>
+    <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0" (click)="searchCollapse()">
+      <i [class]="
+          isCollapsed
+            ? 'fa fa-angle-double-down fa-2x'
+            : 'fa fa-angle-double-up fa-2x'
+        " [title]="isCollapsed ? 'Show Search Options' : 'Hide Search Options'" style="padding: 0.1rem"></i>
+    </button>
+  </div>
+  <div class="card search" id="collapseExample" [ngbCollapse]="isCollapsed"
+    style="min-height: 80px; margin-bottom: 0.1rem !important;">
+    <div class="card-body">
+      <form [formGroup]="searchForm" class="needs-validation user-add">
+        <div class="row">
+          <div *ngIf="status !== 'Requested'" class="col-md-3">
+            <label>Agent</label>
+            <ng-select class="col-xl-10 col-md-10" formControlName="agentCode" placeholder="Select Agent">
+              <ng-option *ngFor="let a of data" [value]="a.code">{{
+                a.name
+                }}</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <label>Account Manager</label>
+            <ng-select class="col-xl-10 col-md-10" formControlName="accountManager"
+              placeholder="Select Account Manager">
+              <ng-option *ngFor="let a of accountmanagerList" [value]="a.id">{{
+                a.name
+                }}</ng-option>
+            </ng-select>
+          </div>
+          <div class="form-group col-md-3">
+            <label>Email</label>
+            <input type="text" class="form-control col-xl-10 col-md-10" style="margin-top: 5px" formControlName="email"
+              placeholder="Input Email">
+          </div>
+          <div class="col-md-3">
+            <label>Zone</label>
+            <ng-select class="col-xl-10 col-md-10" formControlName="zoneId" placeholder="Select Zone">
+              <ng-option *ngFor="let a of zoneList" [value]="a.id">{{
+                a.name
+                }}</ng-option>
+            </ng-select>
+          </div>
+
+          <div class="col-md-3">
+            <label>Item Per page</label>
+            <ng-select formControlName="pageSize" placeholder="Item Per Page" class="col-xl-10 col-md-10"
+              [clearable]="false">
+              <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{
+                a.name
+                }}</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <label>{{ status }} Date From</label>
+            <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate" />
+          </div>
+          <div class="col-md-3">
+            <label>{{ status }} Date To</label>
+            <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate" />
+          </div>
+          <div class="col-md-3">
+            <label>Credit Type </label>
+            <ng-select class="col-xl-10 col-md-10" formControlName="creditType" [clearable]="false">
+              <ng-option [value]="0">All</ng-option>
+              <ng-option [value]="1">Credit Full</ng-option>
+              <ng-option [value]="2">Credit Less</ng-option>
+              <ng-option [value]="3">(-) Current Balance</ng-option>
+            </ng-select>
+          </div>
+        </div>
+        <div class="float-left">
+          <div class="col-md-12" style="padding-top: 1.8rem">
+            <button type="button" class="btn btn-primary" (click)="SetDate(0)">
+              Today</button>&nbsp;
+            <button type="button" class="btn btn-primary" (click)="SetDate(6)">
+              7 Days</button>&nbsp;
+            <button type="button" class="btn btn-primary" (click)="SetDate(29)">
+              30 Days</button>&nbsp;
+            <button type="button" (click)="clearForm()" class="btn btn-warning">
+              Clear</button>&nbsp;
+            <button type="button" (click)="search()" class="btn btn-primary">
+              Search
+            </button>
+          </div>
+        </div>
+        <div class="float-right col-2" style="padding-right: 55px; padding-top: 1.8rem">
+          <ng-select class="btn btn-primary" (change)="exportSearch($event)" placeholder="Select download Type">
+            <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{ s.name }}
+            </ng-option>
+          </ng-select>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- modified code -->
+
+<div class="container-fluid">
+  <div style="margin: 1px">
+    <div class="card" id="auto-height" style="overflow: auto;">
+      <div class="card-body"
+        style="overflow-y: auto; overflow-x: hidden; padding: 0 !important;padding-bottom: 0 !important">
+        <div
+          *ngFor="let data of agentinfo_list | paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+          <table style="width: 100%;" class="unit-box">
+            <tbody>
+              <tr>
+                <th style="width: 50px; text-align: center; color: white"
+                  [ngStyle]="{'background': data.isActive !== true && data.status == 'Approved'? 'rgb(255, 180, 180)' : 'gray'}">
+                  {{ ((pageNo - 1) * pageSize) + i + 1 }}
+                </th>
+                <td style="width: auto">
+                  <table style="width: 100%"
+                    [ngStyle]="{'background': data.isActive !== true && data.status == 'Approved'? 'rgb(255, 245, 245)' : ''}">
+                    <tr
+                      [ngStyle]="{'background': data.isActive !== true && data.status == 'Approved'? 'rgb(255, 230, 230)' : 'lightgray'}">
+                      <td colspan="5" style="border-bottom: 1px solid lightgray;">
+                        <div class="row">
+                          <div class="col-md-6 box-head-left">
+                            <span style="font-size: 1.2rem;">
+                              <b>{{data?.name?.toUpperCase()}}</b>
+                            </span><br>
+                            <span *ngIf="data?.code !== null && data?.code?.trim()!== '' && data?.code!==undefined">
+                              [{{data?.code}}]</span>
+
+                            <span *ngIf="data.status == 'Approved'" [ngClass]="data.isActive == true ? 'green' : 'red'">
+                              [{{ data.isActive == true ? "Active" : "Inactive"
+                              }}]
+                            </span>
+                            <span *ngIf="data.status != 'Approved'" [ngClass]="{'rejected': data.status == 'Rejected'}">
+                              [{{ data.status }}]
+                            </span>
+                          </div>
+                          <div class="col-md-6 box-head-right">
+                            <span>
+                              <i class="fa fa-envelope"></i>
+                              {{data?.userEmail	}}
+                            </span>
+                            <span [ngStyle]="{color:data?.emailVerified? 'green': 'red'}">
+                              [{{data?.emailVerified? 'Verified':
+                              'Non-Verified'}}
+                              <i class="fa" [ngClass]="data?.emailVerified? 'fa-check-circle': 'fa-times-circle'"></i>
+                              ]
+                            </span><br>
+                            <span>
+                              <i class="fa fa-phone"></i>
+                              {{data?.mobileNo}}
+                            </span><br>
+
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="width: 50px; text-align: center; vertical-align: middle;">
+                        <img src="{{clientInfo?.s3URL}}{{data.logoName}}" id="{{data.id}}"
+                          (error)="OnLogoLoadError(data.id)" alt="Logo"
+                          style="height: 50px; width: 50px; object-fit: contain; border-radius: 50%; margin-left: .5rem; margin-right: .5rem;">
+                      </td>
+                      <td style="width: 10px;"></td>
+                      <td style="width: auto;">
+                        <div class="row mb-1">
+                          <!-- <div class="col-xm-12 col-sm-6 col-md-4 col-lg-2 mb-1" style="text-align: left;">
+                            <b style="text-decoration: underline;">Agency</b>
+                            <br>
+                            <span style="color: gray">({{ data?.code }})</span>
+                            <br>
+                            {{ data?.name }}
+                            <br>
+                          </div> -->
+                          <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3" style="text-align: left;">
+                            <b style="text-decoration: underline;">User Name</b>
+                            <br>
+                            {{ data?.apiUserName }}
+                          </div>
+                          <!-- <div class="col-xm-12 col-sm-6 col-md-4 col-lg-2 mb-1" style="text-align: left;">
+                            <b style="text-decoration: underline;">Email/Verification</b>
+                            <br>
+                            <i class="fa fa-envelope"></i>
+                            <span>{{ data.userEmail }}</span>
+                            <span>/</span>
+                            <span [ngStyle]="{ color: data.emailVerified === true ? 'green' : 'red', display: 'inline' }">
+                              {{ data.emailVerified === true ? "Yes" : "No" }}
+                            </span>
+                          </div> -->
+                          <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3 " style="text-align: left;">
+                            <b style="text-decoration: underline;">OTP
+                              Delivery</b>
+                            <br>
+                            <div>
+                              <span (click)="changeOTPDeliveryMethod(data)"
+                                style="cursor: pointer; color: blue; text-decoration: underline;">
+                                {{ data.deliveryMethodToShow }}
+                              </span>
+                            </div>
+                          </div>
+                          <div class="col-xm-12 col-sm-6 col-md-4 col-lg-2" style="text-align: left;">
+                            <b style="text-decoration: underline;">Halt
+                              Status</b>
+                            <br>
+                            <div>
+                              <!-- <span *ngIf="data.status == 'Approved'" [ngClass]="data.isActive == true ? 'green' : 'red'">
+                                {{ data.isActive == true ? "Active" : "Inactive" }}
+                              </span>
+                              <span *ngIf="data.status != 'Approved'" [ngClass]="{'rejected': data.status == 'Rejected'}">
+                                {{ data.status }}
+                              </span>
+                              <span>/</span> -->
+                              <span (click)="changeHaultStatus(0, data)"
+                                style="cursor: pointer; text-decoration: underline;"
+                                [ngStyle]="{ color: data.isHaultStatus === true ? 'green' : 'red' }">
+                                {{ data.isHaultStatus === true ? "Yes" :
+                                "No" }}
+                              </span>
+                              <!-- <div (click)="customEvent($event, 12, data)"
+                                [title]="
+                                data.isHaultStatus ?? true
+                                ? 'Click To Active'
+                                : 'Click To Halt'
+                              " [ngClass]="
+                                data.isHaultStatus ?? true
+                                ? 'btn-outline-primary'
+                                : 'btn-outline-success' 
+                              " style="text-decoration: underline;">
+                                {{ data.isHaultStatus ?? true ? "Halt" :
+                                "Active" }}
+                              </div> -->
+                            </div>
+                          </div>
+
+                          <!-- <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3 mb-1" style="text-align: left;">
+                            <b style="text-decoration: underline;">Active Credit</b>
+                            <br>
+                            <div>
+                              {{ data.activeCredit }}
+                            </div>
+                          </div> -->
+                          <div class="col-xm-12 col-sm-6 col-md-4 col-lg-2" style="text-align: left;">
+                            <b style="text-decoration: underline;">Location </b>
+                            <br>
+                            <span (click)="toggleLatLongRequired(data)"
+                              style="cursor: pointer; text-decoration: underline;"
+                              [ngStyle]="{ color: data.isUserLatLongActive === true ? 'green' : 'red' }">
+                              {{ data.isUserLatLongActive === true ? "Yes" :
+                              "No" }}
+                            </span>
+                          </div>
+                          <div class="col-xm-12 col-sm-6 col-md-4 col-lg-2" style="text-align: left;">
+                            <b style="text-decoration: underline;">Zone </b>
+                            <br>
+                            <span [ngClass]="data.zoneName ? '' : 'red'" style="display: inline;">
+                              {{ data.zoneName ?? 'No Zone' }}
+                            </span>
+                          </div>
+                          <!-- <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-3" style="text-align: left;">
+                            <b style="text-decoration: underline;">Account Manager</b>
+                            <br>
+                            {{ data?.AccountManagerName }}
+                          </div> -->
+                        </div>
+                        <div class="row mb-1">
+                          <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3" style="text-align: left;">
+                            <b style="text-decoration: underline;">Current/Active
+                              Balance</b>
+                            <br>
+                            <span>
+                              {{ data.currentBalance | number: "1.2-2" }}
+                            </span>
+                            <span>/</span>
+                            <span>
+                              {{ data.activeCredit }}
+                            </span>
+                          </div>
+                          <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3" style="text-align: left;">
+                            <b style="text-decoration: underline;">Account
+                              Manager</b>
+                            <br>
+                            {{ data?.accountManagerName }}
+                          </div>
+                          <div class="col-xm-12 col-sm-6 col-md-4 col-lg-2" style="text-align: left;">
+                            <b style="text-decoration: underline;">Pass
+                              Change</b>
+                            <br>
+                            <div>
+                              <span (click)="setForcefullyPassword(data)" style="cursor: pointer;">
+                                <span *ngIf="data.forcePasswordChange === true"
+                                  style="color: green; text-decoration: underline;">Yes</span>
+                                <span *ngIf="data.forcePasswordChange !== true"
+                                  style="color: red; text-decoration: underline;">No</span>
+                              </span>
+                            </div>
+                          </div>
+                          <div class="col-xm-12 col-sm-6 col-md-4 col-lg-2" style="text-align: left;">
+                            <b style="text-decoration: underline;">Ticket OTP</b>
+                            <br>
+                            <div (click)="toggleTicketIssue2FA(data)"
+                              style="display: inline; cursor: pointer; text-decoration: underline;"
+                              [ngStyle]="{ color: data.isTicketIssue2FAActive === true ? 'green' : 'red' }">
+                              {{ data.isTicketIssue2FAActive === true ? "Yes" :
+                              "No" }}
+                            </div>
+                          </div>
+                          <div class="col-xm-12 col-sm-6 col-md-4 col-lg-2" style="text-align: left;">
+                            <b style="text-decoration: underline;">2FA</b>
+                            <br>
+                            <div [ngStyle]="{ color: data.is2FAActive === true ? 'green' : 'red' }">
+                              <span (click)="toggle2FA(data)"
+                                style="display: inline; cursor: pointer; text-decoration: underline;">
+                                {{ data.is2FAActive === true ? "Yes" : "No" }}
+                              </span>
+                              <i class="fa fa-info-circle" style="cursor: pointer; padding: 5px"
+                                (click)="open2FAInfo(data)"></i>
+                            </div>
+                          </div>
+
+                          <!-- <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-3" style="text-align: left;">
+                            <b style="text-decoration: underline;">Location/Zone </b>
+                            <br>
+                            <span (click)="toggleLatLongRequired(data)" style="cursor: pointer; text-decoration: underline;"
+                              [ngStyle]="{ color: data.isUserLatLongActive === true ? 'green' : 'red' }">
+                              {{ data.isUserLatLongActive === true ? "Yes" : "No" }}
+                            </span> <span>/</span>
+                            <span [ngClass]="data.zoneName ? '' : 'red'" style="display: inline;">
+                              {{ data.zoneName ?? 'No Zone' }}
+                            </span>
+                          </div> -->
+
+                          <!-- <div class="col-xm-12 col-sm-6 col-md-4 col-lg-2 mb-1" style="text-align: left;">
+                            <b style="text-decoration: underline;">Location Required</b>
+                            <br>
+                            <div (click)="toggleLatLongRequired(data)" style="cursor: pointer;"
+                              [ngStyle]="{ color: data.isUserLatLongActive === true ? 'green' : 'red' }">
+                              {{ data.isUserLatLongActive === true ? "Yes" : "No" }}
+                            </div>
+                          </div> -->
+                          <!-- <div class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-3" style="text-align: left;">
+                            <b style="text-decoration: underline;">Uploaded File</b>
+                            <br>
+                            <div>
+                              <ng-container *ngIf="data.uploadedAnyFile === true">
+                                <div (click)="openUploadedFile(data)" style="cursor: pointer; color: blue; text-decoration: underline;">
+                                  Show
+                                </div>
+                              </ng-container>
+                              <ng-container *ngIf="data.uploadedAnyFile !== true">
+                                <span style="color: red;">No File Uploaded</span>
+                              </ng-container>
+                            </div>
+                          </div> -->
+                        </div>
+                        <div class="row mb-0">
+                          <div class="col-12" style="text-align: left;">
+                            <b style="text-decoration: underline;">Address</b>
+                            <span>:</span>
+                            {{ data?.address }}
+                          </div>
+                        </div>
+                      </td>
+                      <td *ngIf="data.status != 'Approved'"
+                        style="width: 150px; text-align: center; padding-right: 5px; vertical-align: middle;">
+                        <div class="row mb-3">
+                          <div class="col-12">
+                            <!-- <b style="text-decoration: underline;">Uploaded
+                              File</b>
+                            <br> -->
+                            <div>
+                              <ng-container *ngIf="data.uploadedAnyFile === true">
+                                <div (click)="openUploadedFile(data)"
+                                  style="cursor: pointer; color: blue; text-decoration: underline;">
+                                  Uploaded File
+                                </div>
+                              </ng-container>
+                              <ng-container *ngIf="data.uploadedAnyFile !== true">
+                                <span style="color: red;">No File
+                                  Uploaded</span>
+                              </ng-container>
+                              <br>
+                            </div>
+                          </div>
+                          <div ngbDropdown placement="left" class="col-12 d-inline-block ">
+                            <button type="button" class="btn btn-outline-secondary dropdown" id="mbaDropDownAction"
+                              ngbDropdownToggle>
+                              Actions
+                            </button>
+                            <div ngbDropdownMenu placement="top-right" aria-labelledby="mbaDropDownAction">
+                              <a class="dropdown-item" (click)="customEvent($event, 1, data)"
+                                style="color: rgb(0, 38, 255);">
+                                <i class="fa fa-pencil-square-o"></i> Edit
+                              </a>
+                              <a class="dropdown-item" href="javascript:void(0)" *ngIf="data.status != 'Rejected'"
+                                title="Reject" (click)="approveRejectAgent(data, 'Rejected')" style="color: red;"><i
+                                  class="fa fa-ban"></i>
+                                Reject
+                              </a>
+                              <a class="dropdown-item" href="javascript:void(0)" title="Approve"
+                                (click)="approveRejectAgent(data, 'Approved')" style="color: rgb(29, 108, 17);"><i
+                                  class="fa fa-check-square-o"></i> Approve
+                              </a>
+                              <a class="dropdown-item" *ngIf="(data.modifiedBy ?? 0 > 0) || data.status == 'Rejected'
+                                " href="javascript:void(0)" title="Approve" (click)="viewAgentHistory(data)"
+                                style="color: rgb(222, 198, 62);"><i class="fa fa-history"></i> Log
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td *ngIf="data.status == 'Approved'"
+                        style="width: 150px; text-align: center; padding-right: 5px; vertical-align: middle;">
+                        <div class="row mb-3">
+                          <div class="col-12">
+                            <!-- <b style="text-decoration: underline;">Uploaded File</b>
+                            <br> -->
+                            <div>
+                              <ng-container *ngIf="data.uploadedAnyFile === true">
+                                <div (click)="openUploadedFile(data)"
+                                  style="cursor: pointer; color: blue; text-decoration: underline;">
+                                  Uploaded File
+                                </div>
+                              </ng-container>
+                              <ng-container *ngIf="data.uploadedAnyFile !== true">
+                                <span style="color: red;">No File
+                                  Uploaded</span>
+                              </ng-container>
+                              <br>
+                            </div>
+                          </div>
+                          <div ngbDropdown placement="left" class="col-12 d-inline-block">
+                            <button type="button" class="btn btn-outline-secondary" id="mbaDropDownAction"
+                              ngbDropdownToggle>
+                              Actions
+                            </button>
+                            <div ngbDropdownMenu aria-labelledby="mbaDropDownAction">
+                              <div class="row dropdown-width" style="margin: 2px 2px;">
+                                <div class="col-md-5" style="padding: 0 3px;">
+                                  <a class="dropdown-item" (click)="customEvent($event, 1, data)"
+                                    style="color: rgb(0, 38, 255);">
+                                    <i class="fa fa-pencil-square-o"></i> Edit
+                                  </a>
+
+                                  <a class="dropdown-item" href="javascript:void(0)" title="Charges"
+                                    (click)="customEvent($event, 4, data)">
+                                    <i class="fa fa-usd"></i> Charges
+                                  </a>
+                                  <a class="dropdown-item" href="javascript:void(0)" title="Staff" *ngIf="
+                                _commonService.CheckPermission(
+                                  _commonService.Update,
+                                  actionPermission_list
+                                )
+                              " (click)="openStaffList( data)"><i class="fa fa-user"></i> Staff</a>
+
+                                  <a class="dropdown-item" href="javascript:void(0)" title="Service Level"
+                                    (click)="customEvent($event, 5, data)"><i class="fa fa-server"></i> Service Level
+                                  </a>
+                                  <a class="dropdown-item" href="javascript:void(0)" title="Deactivate" *ngIf="
+                                data.isActive &&
+                                _commonService.CheckPermission(
+                                  _commonService.Active,
+                                  actionPermission_list
+                                )
+                              " (click)="customEvent($event, 2, data)" style="color: red;"><i class="fa fa-lock"></i>
+                                    Deactive
+                                  </a>
+                                  <a class="dropdown-item" href="javascript:void(0)" title="Activate" *ngIf="
+                                !data.isActive &&
+                                _commonService.CheckPermission(
+                                  _commonService.Active,
+                                  actionPermission_list
+                                )
+                              " (click)="customEvent($event, 3, data)" style="color: rgb(29, 108, 17);"><i
+                                      class="fa fa-check-square-o"></i> Active
+                                  </a>
+
+                                  <a class="dropdown-item" href="javascript:void(0)" title="Enable Credit" *ngIf="
+                            _commonService.CheckPermission(
+                              _commonService.Update,
+                              actionPermission_list
+                            )
+                            " (click)="openCredit(content, data)"><i class="fa fa-credit-card"></i> Enable Credit
+                                  </a>
+                                </div>
+                                <div class="col-md-5" style="padding: 0 3px;">
+                                  <a class="dropdown-item" href="javascript:void(0)" title="Send Mail"
+                                    data-toggle="modal" data-target="#passengerModal" style="border: none"
+                                    (click)="openApprovedAgent(contentApprovedAgent, data)"><i
+                                      class="fa fa-envelope"></i> Send Mail
+                                  </a>
+                                  <a class="dropdown-item" href="javascript:void(0)" title="Default Markup"
+                                    style="border: none" (click)="setDefaultMarkup(data)"><i class="fa fa-bookmark"></i>
+                                    Default Markup
+                                  </a>
+                                  <a class="dropdown-item" href="javascript:void(0)" title="Supplier Associate"
+                                    style="border: none" (click)="setSupplierAssociate(data)"><i
+                                      class="fa fa-certificate"></i> Supplier Associate
+                                  </a>
+
+                                  <a class="dropdown-item" href="javascript:void(0)" title="History"
+                                    (click)="viewAgentHistory(data)" style="color: rgb(222, 198, 62);"><i
+                                      class="fa fa-history"></i> History Log
+                                  </a>
+                                  <a class="dropdown-item" *ngIf="hasAccess" title="Login as Agent"
+                                    href="javascript:void(0)" title="History" (click)="logInAsAgent(data)">
+                                    <i class="fa fa-user"></i> User
+                                  </a>
+                                  <a class="dropdown-item" *ngIf="hasAccess" title="Upload Agent Ledger"
+                                    href="javascript:void(0)" title="History" (click)="fileUpload(ul, data)">
+                                    <i class="fa fa-upload"></i> Upload Agent Ledger
+                                  </a>
+                                  <a class="dropdown-item" *ngIf=" data.is2FAActive === true || data.emailVerified === true
+                               " title="2FA History" (click)="open2FAHistory(data)"><i class="fa fa-history"></i>
+                                    2FAH
+                                  </a>
+                                  <a class="dropdown-item" title="Halt Status Log" (click)="openHaltStatusLogs(data)"><i
+                                      class="fa fa-history"></i>
+                                    Halt Status Log
+                                  </a>
+                                  <a class="dropdown-item" title="Halt Status Log" (click)="OTPChangeMethodLogHistory(data)"><i
+                                    class="fa fa-history"></i>
+                                  Ticket Otp Log
+                                </a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr
+                      [ngStyle]="{'background': data.isActive!== true && data.status == 'Approved'? 'rgb(255,240,240)':'white'}">
+                      <td colspan="5" style="border-top: 1px solid lightgray; text-align: right;">
+                        <span style="color:lightgray">
+                          Requested ON :
+                        </span>
+                        <span style="color:gray">
+                          [{{data?.createdDate |
+                          date:'dd MMM, YYYY hh:mm:ss a'}}]
+                        </span>
+                        &nbsp;
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div *ngIf="(agentinfo_list?.length??0) < 1">
+          <h5 style="text-align: center; color: red; font-style: italic;margin-top: 50px;">No Data
+            Found</h5>
+        </div>
+      </div>
+
+
+      <div class="card-footer" style="padding: .5rem; padding-bottom: 0 !important;">
+        <div class="text-center">
+          <pagination-controls *ngIf="agentinfo_list.length>0" (pageChange)="pageChangeEvent($event)">
+          </pagination-controls>
+        </div>
+
+      </div>
+      <!-- Container-fluid Ends-->
+    </div>
+  </div>
+</div>
+
+<ng-template #content let-modal style="min-width: 70em">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Enable Credit</h5>
+    &nbsp;&nbsp;
+    <p>{{ "(" + currentItem.code + ") " + currentItem.name }}</p>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="row">
+        <form [formGroup]="creditForm">
+          <div class="col-md-12 bg-white">
+            <input type="checkbox" formControlName="isCreditEnable" (change)="iCEChange()" />
+            Enable
+            <div class="form-group" *ngIf="isCreditEnable">
+              <strong>Negotiable Credit</strong>
+              <input type="number" formControlName="NegotiableCredit" placeholder="Negotiable Credit"
+                class="form-control" />
+            </div>
+            <div class="form-group" *ngIf="isCreditEnable">
+              <strong>Active Credit</strong>
+              <input type="number" formControlName="activeCredit" placeholder="Active Credit" class="form-control" />
+            </div>
+            <div class="form-group">
+              <button class="btn btn-sm btn-success" (click)="onSubmit()">
+                Submit
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #contentApprovedAgent let-modal style="min-width: 70em">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Mail to agent</h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class>
+        <form [formGroup]="SendMailApprovedAgentForm">
+          <div class="form-group">
+            <label>Mail To</label>
+            <input type="text" class="form-control" formControlName="mailTo" placeholder="Mail to" />
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" class="form-control" formControlName="subject" placeholder="Subject" />
+          </div>
+
+          <div class="form-group">
+            <label for="exampleFormControlTextarea1">Mail Body</label>
+            <textarea class="form-control" formControlName="mailBody" id="exampleFormControlTextarea1" rows="10"
+              placeholder="Mail Body"></textarea>
+          </div>
+
+          <div class="text-right">
+            <button class="btn btn-primary" type="button" (click)="onClickMailSend()"
+              [disabled]="SendMailApprovedAgentForm.invalid">
+              <i class="fa fa-paper-plane-o" aria-hidden="true"></i> Send
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #ul let-modal style="min-width: 70em">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">
+      Ledger Upload for {{ agentName + " (" + agentCode + ")" }}
+    </h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class>
+        <input type="file" class="file-upload" (change)="onLedgerSelection($event)" />
+      </div>
+    </div>
+  </div>
+  <div class="pull-right" style="padding: 15px">
+    <button type="button" (click)="uploadLedger()" class="btn btn-primary">
+      Save
+    </button>
+  </div>
+</ng-template>

@@ -1,0 +1,179 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5> Ticket Ordered API</h5>
+        <button type="button" class="btn btn-outline-primary" (click)="isCollapsed = !isCollapsed"
+          [attr.aria-expanded]="!isCollapsed" aria-controls="collapseExample">
+          Search Ticket Ordered
+        </button>
+      </div>
+      <div id="collapseExample" [ngbCollapse]="isCollapsed">
+        <div class="card">
+          <div class="card-body">
+            <div class="card tab2-card">
+              <div class="card-body tab2-card">
+                <form [formGroup]="reportForm" class="needs-validation user-add">
+                  <div class="row">
+                    <div class="col-md-3">
+                      <label>Agent</label>
+                      <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Agent">
+                        <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                      </ng-select>
+                    </div>
+                    <div class="col-md-3">
+                      <label style="padding-top: 5px;">Booking Date From</label>
+                      <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                    </div>
+                    <div class="col-md-3">
+                      <label style="padding-top: 5px;">Booking Date To</label>
+                      <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                    </div>
+                    <div class="col-md-3">
+                      <label style="padding-top: 5px;">GDS PNR</label>
+                      <input type="text" class="form-control col-xl-10 col-md-10" placeholder="PNR"
+                        formControlName="pnr">
+                    </div>
+                    <div class="col-md-3">
+                      <label style="padding-top: 5px;">Booking Id</label>
+                      <input type="text" class="form-control col-xl-10 col-md-10" placeholder="Booking Id"
+                        formControlName="uniqueTransId">
+                    </div>
+                    <div class="col-md-9 text-right" style="padding-top: 25px;">
+                      <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                      <button type="button" (click)="search()" class="btn btn-primary">Search</button>
+                    </div>
+                  </div>
+
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Container-fluid Ends-->
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto;">
+        <table class="table table-cart" style="min-width: 2000px; width: 100%;">
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th>Agent Code</th>
+              <th>Agent Name</th>
+              <th>Lead Pax</th>
+              <th>Booking Type</th>
+              <th>Booking Date</th>
+              <th>Issue Date</th>
+              <th>Departure Date Time</th>
+              <th>Arrival Date Time</th>
+              <th>Route</th>
+              <th>Booking Id</th>
+              <th>PNR</th>
+              <th>Total Price</th>
+              <th>Status</th>
+              <th style="min-width: 10%;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index; ">
+              <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+              <td>{{data.agentCode}}</td>
+              <td>{{data.agentName}}</td>
+              <td>{{data.leadPaxName}}</td>
+              <td>{{data.bookingType}}</td>
+              <td>{{data.bookingDate | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+              <td>{{data.ticketingDate | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+              <td><ng-container *ngFor="let item of data.segmentInfoes">
+                  {{item.departure | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat }}<br />
+                </ng-container>
+              </td>
+              <td><ng-container *ngFor="let item of data.segmentInfoes">
+                  {{item.arrival | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat }}<br />
+                </ng-container>
+              </td>
+              <td>{{data.routes}}</td>
+
+              <td>{{data.uniqueTransID}}</td>
+              <td><a href="javascript:void(0)" (click)="customEvent($event,2,data)">{{data.pnr}}</a></td>
+              <td>{{data.ticketingPrice}}</td>
+              <td>{{data.status}}</td>
+              <td>
+                &nbsp; <button class="btn btn-sm btn-danger" title="Process Ticket"><span
+                    (click)="openPT(contentPT,data)">PT</span></button>
+
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+        <div class="pull-right">
+          <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)"></pagination-controls>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+<ng-template #contentPT let-modal style="min-width: 70em;">
+  <form [formGroup]="modalForm" class="needs-validation user-add">
+    <div class="modal-header">
+      <h5 class="modal-title f-w-600">Confirm Ticket</h5> <br />
+      &nbsp;&nbsp; <p> Booking Id:<span> &nbsp; {{modalForm.controls.transactionId.value}}</span>&nbsp;PNR:<span>&nbsp;
+          {{modalForm.controls.pnr.value}}</span></p>
+      <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="container bootstrap snippets bootdey">
+
+        <div class="row">
+
+          <div class="col-md-4">
+            <Label>PNR</Label>
+            <input type="text" formControlName="pnr" placeholder="PNR" class="form-control">
+          </div>
+        </div>
+        <br />
+        <div class="row">
+          <table class="table table-bordered">
+            <tr>
+              <th>SL</th>
+              <th>Passenger</th>
+              <th>Ticket Number</th>
+            </tr>
+            <tbody>
+              <tr *ngFor="let data of passengerList;let i=index">
+                <td>{{i+1}}</td>
+                <td>{{data.title+" "+data.first+" "+data.middle+" "+data.last}}</td>
+                <td *ngIf="data.ticketStatus === 'Confirmed'">{{data.ticketNumbers}}<span
+                    style="color: green; font-size: 0.5rem">&nbsp;&nbsp;&nbsp;Ticket Already Confirmed</span></td>
+                <td *ngIf="data.ticketStatus !== 'Confirmed'"><input type="text" (change)="ticketNumberChange($event,i)"
+                    value="{{data.ticketNumbers}}" placeholder="Ticket Number" class="form-control"></td>
+              </tr>
+            </tbody>
+
+          </table>
+
+        </div>
+        <div class="row">
+          <div class="col-md-4 text-right" style="padding-top: 25px;"><button class="btn btn-success"
+              (click)="onSubmit()">Submit</button> </div>
+        </div>
+
+      </div>
+    </div>
+  </form>
+</ng-template>

@@ -1,0 +1,14 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ title }}</h4>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey" style="font-size: 1rem">
+    Reason: <b *ngIf="reason !== null && reason?.trim() !== undefined && reason?.trim() !== ''">{{reason}}</b>
+    <b *ngIf="reason === null || reason?.trim() === undefined || reason?.trim() === ''">
+      Reason Not Found. Please Contact With Support Team
+    </b>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-success" (click)="Ok()">{{ btnOkText }}</button>
+</div>

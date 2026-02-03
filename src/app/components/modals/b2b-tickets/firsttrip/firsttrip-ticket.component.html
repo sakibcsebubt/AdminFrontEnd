@@ -1,0 +1,373 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ title }}</h4>
+  <div class="pull-right">
+    <button (click)="print()" class="btn btn-outline-info btn-sm mr-1">Print</button>
+    <button class="btn btn-danger btn-sm mr-1" style="cursor: unset"> Hide Fare
+      <input style="vertical-align: middle; cursor: pointer" type="checkbox" [checked]="hideFare"
+        (change)="hideFare = !hideFare">
+    </button>
+    <button class="btn btn-danger btn-sm mr-1" style="cursor: unset"> Invoice Fare
+      <input style="vertical-align: middle; cursor: pointer" type="checkbox" [checked]="invoiceFare"
+        (change)="invoiceFare = !invoiceFare">
+    </button>
+    <button type="button" class="btn btn-danger" (click)="decline()">Close</button>
+  </div>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+    <div class="container-fluid">
+      <div id="ui-view-popup" class="card">
+        <div>
+          <div class="card box-shadow">
+            <div class="card-body py-5">
+              <div class="px-5">
+                <h4 class="text-center pb-2">{{ticketInfo ? ticketInfo?.statusFor === 'Booking' ? 'Booking' : 'E-Ticket'
+                  :
+                  'Loading'}}</h4>
+                <table class="table1 bg-white" style="border: none">
+                  <tbody>
+                    <tr>
+                      <td>
+                        <img src="{{ticketInfo?.isS3? (clientInfo?.s3URL+ticketInfo?.agentLogo):clientInfo?.logoName}}"
+                          alt="" style="width: 160px" id="agent-logo" (error)="ImageLoadFailed()">
+                      </td>
+                      <td class="text-right">
+                        <address>
+                          <span
+                            style="font-weight: bold; font-size: 1rem!important">{{ticketInfo?.agentName}}</span><br />
+                          <span
+                            style="font-size: 12px; margin-top:.5rem!important">{{ticketInfo?.agentAddress}}</span><br>
+                          <span style="font-size: 12px;"><i class="fa fa-phone"
+                              style="padding-right: 5px"></i>{{ticketInfo?.agentPhone}}</span><br>
+                          <span style="font-size: 12px;"><i class="fa fa-envelope"
+                              style="padding-right: 5px"></i>{{ticketInfo?.agentEmail}}</span><br>
+                        </address>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <table class="table1 bg-white" style="border: none; font-size: 14px;width: 100%;">
+                  <tbody>
+                    <tr>
+                      <td>
+                        <span
+                          *ngIf="segmentInfo[0]?.airlinePNRs!='' && segmentInfo[0]?.airlinePNRs!=ticketInfo?.pnr">Airline
+                          PNR: <b>{{segmentInfo[0]?.airlinePNRs}}</b></span>
+                        <span
+                          *ngIf="segmentInfo[0]?.airlinePNRs=='' || segmentInfo[0]?.airlinePNRs==ticketInfo?.pnr">Booking
+                          Reference: <b>{{ticketInfo?.pnr}} </b></span>
+                      </td>
+                      <td style="text-align: right;"><span
+                          *ngIf="segmentInfo[0]?.airlinePNRs!='' && segmentInfo[0]?.airlinePNRs!=ticketInfo?.pnr">Booking
+                          Reference: <b>{{ticketInfo?.pnr}} </b></span>
+                      </td>
+                    </tr>
+
+                  </tbody>
+                </table>
+
+                <div class="table-head">
+                  <b>Passenger Information</b>
+                </div>
+                <table class="table bg-white" style="font-size: 14px; margin-top: 10px">
+                  <tbody>
+                    <tr class="text-center">
+                      <th style="text-align: left">Name</th>
+                      <th>Type</th>
+                      <th *ngIf="ticketInfo?.status !== 'Booked'">E-Ticket Number</th>
+                      <th>Booking ID</th>
+                      <th *ngIf="ticketInfo?.status !== 'Booked'">Ticket Issue Date</th>
+                      <th colspan="2" *ngIf="ticketInfo?.status === 'Booked'">Last Ticketing Time</th>
+                    </tr>
+                    <ng-container *ngFor="let data of reportList; let i = index">
+                      <tr>
+                        <td> {{(data?.title + ' ' + data?.first + ' ' + data?.last).toUpperCase()}}</td>
+                        <td class="text-center">{{data?.passengerTypeFull}}</td>
+                        <td class="text-center" *ngIf="ticketInfo?.status !== 'Booked'">{{data?.ticketNumbers}}</td>
+                        <ng-container *ngIf="i===0">
+                          <td class="text-center" style="vertical-align: middle" [attr.rowspan]="reportList.length">
+                            {{data?.uniqueTransID}}</td>
+                          <td class="text-center" style="vertical-align: middle" *ngIf="ticketInfo?.status !== 'Booked'"
+                            [attr.rowspan]="reportList.length">{{ticketInfo?.issueDate | date: 'EEE, dd MMM,YY'}}</td>
+                          <td *ngIf="ticketInfo?.status === 'Booked'" [attr.rowspan]="reportList.length"
+                            style="vertical-align: middle">
+                            <input type="datetime-local" class="form-control" id="cltt"
+                              [value]="ticketInfo?.lastTicketingTime | date:'yyyy-MM-ddTHH:mm'">
+                          </td>
+                        </ng-container>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+
+                <div class="table-head">
+                  <b>Flight Details</b>
+                </div>
+
+                <div class="bordered-div">
+                  <div class="bordered-div" *ngFor="let x of segmentByGroup">
+                    <div [ngClass]="x.canceled === true?'lineThrow':''">
+                      <ng-container *ngFor="let data of x.data; let i=index">
+                        <span class="pull-left">
+                          <span class="ser-des">
+                            {{data.originCity}} ({{data.origin}}) <i class="fa fa-long-arrow-right"></i>
+                            {{data.destinationCity}}
+                            ({{data.destination}})
+                          </span>
+                          <br />
+                          <span>
+                            <img [src]="GetAirlineLogoSrc(data.operationCarrier)" class="airline-logo" alt="">
+                          </span>
+                          <span class="airlineName">
+                            {{data.operationCarrierName}} ({{data.operationCarrier}} - {{data.flightNumber}})
+                          </span>
+                        </span>
+                        <span *ngIf="x.canceled === true && i===0" class="pull-right ser-des" style="color: darkred">
+                          CANCELED <br>
+                          <span style="font-size: .8rem">
+                            Refunded Amount: {{x.refundAmount}}
+                          </span>
+                        </span>
+
+                        <table class="table2" style="border: none; font-size: 14px; margin-top: 10px">
+                          <thead>
+                            <tr style="background-color: gray">
+                              <th>Date</th>
+                              <th>Time</th>
+                              <th>Flight Info</th>
+                              <th>Flight Time</th>
+                              <th>Cabin</th>
+                              <th>Baggage</th>
+                            </tr>
+                          </thead>
+                          <tr>
+                            <td>
+                              {{data.departure | date: 'EEE, dd MMM,YY'}}<br />
+                              {{data.arrival | date: 'EEE, dd MMM,YY'}}
+                            </td>
+                            <td>
+                              {{data.departure | date: clientInfo.timeFormat}}<br />
+                              {{data.arrival | date:clientInfo.timeFormat}}
+                            </td>
+                            <td>
+                              Departs <b>{{data.originCity}} ({{data.origin}})</b>
+                              <span *ngIf="data.originTerminal !== null"> | Terminal: {{data.originTerminal}}</span>
+                              <br />
+                              Arrives <b>{{data.destinationCity}} ({{data.destination}})</b>
+                              <span *ngIf="data.destinationTerminal !== null"> | Terminal: {{data.destinationTerminal}}
+                              </span>
+                            </td>
+                            <td>{{data.travelTime}}</td>
+                            <td>{{data.cabinClass}}({{data.bookingCode}})</td>
+                            <td>
+                              <ng-container *ngIf="adtExists">
+                                Adult
+                                <i class="fa fa-long-arrow-right"></i> Check-in:
+                                {{getJsonFromString(data.baggageInfo, 'ADT')?.Amount}}
+                                {{getJsonFromString(data.baggageInfo, 'ADT')?.Units}}
+                                <br />
+                              </ng-container>
+                              <ng-container *ngIf="cnnExists || chdExists">
+                                Child <i class="fa fa-long-arrow-right"></i> Check-in:
+                                {{getJsonFromString(data.baggageInfo, 'CNN')?.Amount}}
+                                {{getJsonFromString(data.baggageInfo, 'CNN')?.Units}}
+                                <br />
+                              </ng-container>
+                              <ng-container *ngIf="infExists">
+                                Infant
+                                <i class="fa fa-long-arrow-right"></i> Check-in:
+                                {{getJsonFromString(data.baggageInfo, 'INF')?.Amount}}
+                                {{getJsonFromString(data.baggageInfo, 'INF')?.Units}}
+                              </ng-container>
+                            </td>
+                          </tr>
+                          <tbody>
+                          </tbody>
+                        </table>
+                        <div style="padding: .5rem" *ngIf="i < x.data.length-1"></div>
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="table-head" *ngIf="!hideFare">
+                  <b>Fare Details</b>
+                </div>
+
+                <table class="table bg-white" style="font-size: 14px; margin-top: 10px" *ngIf="!hideFare">
+                  <tbody>
+                    <tr class="text-right">
+                      <th style="text-align: left">Type</th>
+                      <th>Base Fare</th>
+                      <th>Tax</th>
+                      <th>AIT</th>
+                      <th *ngIf="invoiceFare">Commission</th>
+                      <th>Additional Collection</th>
+                      <th>Person</th>
+                      <th>Total</th>
+                    </tr>
+                    <ng-container *ngFor="let data of breakdownList; let i = index">
+                      <tr class="text-right">
+                        <td style="text-align: left">{{data?.passengerTypeFull}}</td>
+                        <td>{{(data.basePrice + individualMarkup)| number: '1.2-2'}}</td>
+                        <td>{{(data.tax | number: '1.2-2')}}</td>
+                        <td>{{(data.ait | number: '1.2-2')}}</td>
+                        <td *ngIf="invoiceFare">{{(data.discount+data.totalTaxCommission | number: '1.2-2')}}</td>
+                        <td>{{(data.reissueCharge | number: '1.2-2')}}</td>
+                        <td>{{data.passengerCount}}</td>
+                        <td>{{((data.totalPrice + this.individualMarkup - (invoiceFare ? 0 : data.discount) +
+                          (this.ticketInfo?.ticketType === 'Manual' ? data.ait : 0)) * data.passengerCount | number:
+                          '1.2-2')}}
+                        </td>
+                      </tr>
+                    </ng-container>
+                    <ng-container>
+                      <tr *ngIf="penalty?.length > 0">
+                        <th *ngIf="invoiceFare" class="text-right" colspan="7">Additional Collection</th>
+                        <th *ngIf="!invoiceFare" class="text-right" colspan="6">Additional Collection</th>
+                        <th class="text-right">{{totalAdditionalPrice | number: '1.2-2'}}</th>
+                      </tr>
+                      <tr *ngIf="extraServiceExists">
+                        <th *ngIf="invoiceFare" class="text-right" colspan="7">Total Extra Service Price</th>
+                        <th *ngIf="!invoiceFare" class="text-right" colspan="6">Total Extra Service Price</th>
+                        <th class="text-right">{{totalExtraServiceCharge | number: '1.2-2'}}</th>
+                      </tr>
+                      <tr *ngIf="totalServiceCharge>0">
+                        <th *ngIf="invoiceFare" class="text-right" colspan="7">Total Ticket Import Service Charge</th>
+                        <th *ngIf="!invoiceFare" class="text-right" colspan="6">Total Ticket Import Service Charge</th>
+                        <th class="text-right">{{totalServiceCharge | number: '1.2-2'}}</th>
+                      </tr>
+                      <tr>
+                        <th *ngIf="invoiceFare" class="text-right" colspan="7">Grand Total</th>
+                        <th *ngIf="!invoiceFare" class="text-right" colspan="6">Grand Total</th>
+                        <th class="text-right">
+                          {{TotalPrice + totalAdditionalPrice + totalExtraServiceCharge + totalServiceCharge +
+                          (invoiceFare ? 0 : (0 - totalDiscount)) | number: '1.2-2'}}
+                        </th>
+                      </tr>
+                      <tr *ngIf="penalty?.length > 0">
+                        <th *ngIf="invoiceFare" class="text-right" colspan="7">Exchange Penalty</th>
+                        <th *ngIf="!invoiceFare" class="text-right" colspan="6">Exchange Penalty</th>
+                        <th class="text-right">{{totalPenalty | number: '1.2-2'}}</th>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+
+                <div class="table-head" *ngIf="extraServiceExists">
+                  <b>Extra Services</b>
+                </div>
+
+                <table class="table bg-white" style="font-size: 14px; margin-top: 10px" *ngIf="extraServiceExists">
+                  <tbody>
+                    <tr class="text-center">
+                      <th style="text-align: left">Passenger Name</th>
+                      <th style="text-align: left">Type Of Service</th>
+                      <th style="text-align: left">Segment</th>
+                      <th style="text-align: left">Service Name</th>
+                      <th style="text-align: right">Price</th>
+                    </tr>
+                    <ng-container *ngFor="let data of extraService; let i = index">
+                      <tr *ngIf="data.valid===true">
+                        <td> {{data.paxName}}</td>
+                        <td>{{data?.typeOfServices}}</td>
+                        <td>{{data?.segment}}</td>
+                        <td>{{data?.name}}</td>
+                        <th class="text-right">
+                          {{data?.price | number:'1.2-2'}}
+                        </th>
+                      </tr>
+                    </ng-container>
+                    <tr>
+                      <th colspan="4" class="text-right">Total Extra Service Price</th>
+                      <th class="text-right">{{totalExtraServiceCharge | number:'1.2-2'}}</th>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="notice-head">
+                  <b>Important Notice</b>
+                </div>
+
+                <table class="notice-table">
+                  <thead>
+                    <tr>
+                      <th>E-Ticket Notice:</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        Carriage and other services provided by the carrier are subject to conditions of carriage which
+                        are
+                        here by incorporated by reference. These conditions may be obtained from the issuing carrier.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <table class="notice-table">
+                  <thead>
+                    <tr>
+                      <th>Passport/Visa/Health:</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        Please ensure that you have all the required travel documents for your entire journey - i.e.
+                        valid
+                        passport & necessary Visas - and that you have had the recommended vaccinations / immunizations
+                        for
+                        your destination(s).
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <table class="notice-table">
+                  <thead>
+                    <tr>
+                      <th>Carry-on Baggage Allowance:</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        LIMIT: 1 Carry-On bag per passenger / SIZE LIMIT: 22in x 15in x 8in (L+W+H=45 inches) / WEIGHT
+                        LIMIT:
+                        Max weight 7 kg / 15 lb.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <table class="notice-table">
+                  <thead>
+                    <tr>
+                      <th>Reporting Time:</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        Flights open for check-in 1 hour before scheduled departure time on domestic flights and 3 hours
+                        before scheduled departure time on international flights. Passengers must check-in 1 hour before
+                        flight departure. Check -in counters close 30 minutes before flight departure for domestic, and
+                        90
+                        minutes before the scheduled departure for international flights.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

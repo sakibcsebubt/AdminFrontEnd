@@ -1,0 +1,265 @@
+<div class="modal-header">
+  <h4 class="modal-title">Partial Refund |
+    Booking Id <span style="color:gray">{{ticketInfo.uniqueTransID}}</span> |
+    PNR <span style="color:gray">{{ticketInfo.pnr}}</span> |
+    Agent <span style="color:gray">{{ticketInfo.agentName}} ({{ticketInfo.agentCode}})</span>
+  </h4>
+  <div class="btn btn xs" [ngClass]="showSegmentDetails?'btn-outline-primary':'btn-outline-success'"
+       (click)="showSegmentDetails = !showSegmentDetails">
+    {{showSegmentDetails ? 'Hide' : 'Show'}} Segment Details
+  </div>
+</div>
+
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+
+    <table class="table" style="font-size: 14px; margin-top: 10px">
+      <tbody>
+      <tr class="text-center">
+        <th colspan="6">
+          Ticket Information
+          <span style="color:darkred;">[Note: Selected Segments Will Be Cancelled For The Following Ticket(s)]</span>
+        </th>
+      </tr>
+      <tr class="text-center">
+        <th style="text-align: left">Name</th>
+        <th>Type</th>
+        <th>E-Ticket Number</th>
+        <th>Booking ID</th>
+        <th>Ticket Issue Date</th>
+      </tr>
+      <ng-container *ngFor="let data of passengerInfo; let i = index">
+        <tr>
+          <td> {{(data?.title + ' ' + data?.first + ' ' + data?.last).toUpperCase()}}</td>
+          <td class="text-center">{{getPassengerType(data?.passengerType)}}</td>
+          <td class="text-center">{{data?.ticketNumbers}}</td>
+          <ng-container *ngIf="i===0">
+            <td class="text-center" style="vertical-align: middle" [attr.rowspan]="passengerInfo.length">
+              {{data?.uniqueTransID}}
+            </td>
+            <td class="text-center" style="vertical-align: middle"
+                [attr.rowspan]="passengerInfo.length">{{ticketInfo?.issueDate | date: 'EEE, dd MMM,YY'}}
+            </td>
+          </ng-container>
+        </tr>
+      </ng-container>
+      </tbody>
+    </table>
+
+    <div class="bordered-div">
+      <div class="bordered-div1" style="text-align: center; font-size: .8rem">
+        Segment List
+        <span style="color:darkred;">[Note: Selected Segments Will Be Cancelled]</span>
+        <br>
+        <i class="fa fa-square" style="color:red"></i>
+        <span style="border-right: 1px solid gray">&nbsp; Non Refundable &nbsp;</span>&nbsp;
+        <i class="fa fa-square-o"></i>
+        <span style="border-right: 1px solid gray">&nbsp; Refundable &nbsp;</span>&nbsp;
+        <i class="fa fa-square" style="color:darkslateblue"></i>
+        <span>&nbsp; Already Cancelled</span>
+      </div>
+      <div class="bordered-div1">
+        <div class="bordered-div" *ngFor="let x of segmentByGroup">
+          <ng-container *ngFor="let data of x.data; let i=index">
+            <table>
+              <tr>
+                <td style="width:50px; border-right: 1px solid lightgray">
+                  <i *ngIf="data.groupName === firstGroup" class="fa fa-square fa-2x"
+                     title="This Segment Can Not Be Canceled"
+                     style="color:red;cursor: not-allowed"></i>
+                  <i *ngIf="AlreadyCancelled(data.id)" class="fa fa-square fa-2x"
+                     title="This Segment Already Canceled"
+                     style="color:darkslateblue;cursor: not-allowed"></i>
+                  <i *ngIf="data.groupName !== firstGroup && !AlreadyCancelled(data.id)"
+                     class="fa fa-2x" style="cursor: pointer"
+                     [ngClass]="SegmentSelected(data.id)?'fa-check-square-o':'fa-square-o'"
+                     (click)="SelectSegment(data.groupName, data.id)"></i>
+                </td>
+                <td>
+                  <div>
+                    <div>
+                      <div class="pull-left">
+                        <span class="ser-des">
+                          {{data.originCity}} ({{data.origin}}) <i class="fa fa-long-arrow-right"></i>
+                          {{data.destinationCity}} ({{data.destination}})
+                        </span>
+                        <br/>
+                        <span>
+                          <img [src]="GetAirlineLogoSrc(data.operationCarrier)" class="airline-logo" alt="">
+                        </span>
+                        <span class="airlineName">
+                          {{data.operationCarrierName}} ({{data.operationCarrier}}-{{data.flightNumber}})
+                        </span>
+                      </div>
+                      <div class="pull-right"
+                           *ngIf="autoRefund && data.groupName !== firstGroup && SegmentSelected(data.id) && showCheckBox(data.groupName, data.id)">
+                        <label style="font-size: .8rem;">Refund Amount</label>
+                        <input type="number" class="form-control" id="refundAmount{{data.id}}"
+                               (keyup)="SetRefundAmount(data.groupName, $event)">
+                      </div>
+                    </div>
+                    <table *ngIf="showSegmentDetails" class="table2"
+                           style="border: none; font-size: 14px; margin-top: 10px">
+                      <thead>
+                      <tr style="background-color: gray">
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Flight Info</th>
+                        <th>Flight Time</th>
+                        <th>Cabin</th>
+                        <th>Baggage</th>
+                      </tr>
+                      </thead>
+                      <tr>
+                        <td>
+                          {{data.departure | date: 'EEE, dd MMM,YY'}}<br/>
+                          {{data.arrival | date: 'EEE, dd MMM,YY'}}
+                        </td>
+                        <td>
+                          {{data.departure | date: clientInfo.timeFormat}}<br/>
+                          {{data.arrival | date:clientInfo.timeFormat}}
+                        </td>
+                        <td>
+                          Departs <b>{{data.originCity}} ({{data.origin}})</b>
+                          <span *ngIf="data.originTerminal !== null"> | Terminal: {{data.originTerminal}}</span>
+                          <br/>
+                          Arrives <b>{{data.destinationCity}} ({{data.destination}})</b>
+                          <span
+                            *ngIf="data.destinationTerminal !== null"> | Terminal: {{data.destinationTerminal}}</span>
+                        </td>
+                        <td>{{data.travelTime}}</td>
+                        <td>{{data.cabinClass}}({{data.bookingCode}})</td>
+                        <td>
+                          <ng-container *ngIf="adtExists">
+                            Adult
+                            <i class="fa fa-long-arrow-right"></i> Check-in:
+                            {{getJsonFromString(data.baggageInfo, 'ADT')?.Amount}}
+                            {{getJsonFromString(data.baggageInfo, 'ADT')?.Units}}
+                            <br/>
+                          </ng-container>
+                          <ng-container *ngIf="cnnExists || chdExists">
+                            Child <i class="fa fa-long-arrow-right"></i> Check-in:
+                            {{getJsonFromString(data.baggageInfo, 'CNN')?.Amount}}
+                            {{getJsonFromString(data.baggageInfo, 'CNN')?.Units}}
+                            <br/>
+                          </ng-container>
+                          <ng-container *ngIf="infExists">
+                            Infant
+                            <i class="fa fa-long-arrow-right"></i> Check-in:
+                            {{getJsonFromString(data.baggageInfo, 'INF')?.Amount}}
+                            {{getJsonFromString(data.baggageInfo, 'INF')?.Units}}
+                          </ng-container>
+                        </td>
+                      </tr>
+                      <tbody>
+                      </tbody>
+                    </table>
+                    <div style="padding: .5rem" *ngIf="i < x.data?.length-1"></div>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="bordered-div1" style="color: gray">
+        <label style="font-size: .8rem">Auto Refund</label> &nbsp;
+        <span>
+            <i class="fa fa-2x" style="cursor: not-allowed" [ngClass]="autoRefund?'fa-check-square-o':'fa-square-o'"
+            ></i> <!--(click)="SelectAutoRefund()"-->
+          </span> &nbsp;
+        <label *ngIf="autoRefund" style="color:darkred; font-size: .8rem">
+          [Please Note Auto Refund Will Result In Instant Adjustment]
+        </label>
+
+        <table class="table bg-white" style="font-size: 14px; margin-top: 10px" *ngIf="autoRefund">
+          <tbody>
+          <tr>
+            <th colspan="8" style="text-align: center">
+              Fare Details
+              <span style="color:darkred; font-size: .8rem">
+                [Note: The following fare details is only for reference]
+              </span>
+            </th>
+          </tr>
+          <tr class="text-right">
+            <th style="text-align: left">Type</th>
+            <th>Base Fare</th>
+            <th>Tax</th>
+            <th>AIT</th>
+            <th>Discount</th>
+            <th>Additional Collection</th>
+            <th>Person</th>
+            <th>Total</th>
+          </tr>
+          <ng-container *ngFor="let data of breakdownList; let i = index">
+            <tr class="text-right">
+              <td style="text-align: left">{{getPassengerType(data?.passengerType)}}</td>
+              <td>{{(data.basePrice + individualMarkup)| number: '1.2-2'}}</td>
+              <td>{{(data.tax | number: '1.2-2')}}</td>
+              <td>{{(data.ait | number: '1.2-2')}}</td>
+              <td *ngIf="ticketInfo?.ticketType && ticketInfo?.ticketType==='Manual'">
+                {{(data.agentAdditionalPrice | number: '1.2-2')}}
+              </td>
+              <td>{{(data.discount | number: '1.2-2')}}</td>
+              <td>{{(data.reissueCharge | number: '1.2-2')}}</td>
+              <td>{{data.passengerCount}}</td>
+              <td>{{((data.totalPrice + this.individualMarkup + (this.ticketInfo?.ticketType === 'Manual' ?
+                data.ait : 0)) * data.passengerCount | number: '1.2-2')}}</td>
+            </tr>
+          </ng-container>
+          <tr *ngIf="penalty?.length === 0">
+            <th *ngIf="!ticketInfo?.ticketType ||  ticketInfo?.ticketType!=='Manual'" class="text-right"
+                colspan="7">Grand Total
+            </th>
+            <th *ngIf="ticketInfo?.ticketType && ticketInfo?.ticketType==='Manual'" class="text-right"
+                colspan="8">
+              Grand Total
+            </th>
+            <th class="text-right">{{TotalPrice | number: '1.2-2'}}</th>
+          </tr>
+          <ng-container *ngIf="penalty?.length > 0">
+            <tr>
+              <th *ngIf="!ticketInfo?.ticketType ||  ticketInfo?.ticketType!=='Manual'" class="text-right"
+                  colspan="7">Additional Collection
+              </th>
+              <th *ngIf="ticketInfo?.ticketType && ticketInfo?.ticketType==='Manual'" class="text-right"
+                  colspan="8">
+                Additional Collection
+              </th>
+              <th class="text-right">{{totalAdditionalPrice | number: '1.2-2'}}</th>
+            </tr>
+            <tr>
+              <th *ngIf="!ticketInfo?.ticketType ||  ticketInfo?.ticketType!=='Manual'" class="text-right"
+                  colspan="7">Grand Total
+              </th>
+              <th *ngIf="ticketInfo?.ticketType && ticketInfo?.ticketType==='Manual'" class="text-right"
+                  colspan="8">
+                Grand Total
+              </th>
+              <th class="text-right">{{TotalPrice + totalAdditionalPrice | number: '1.2-2'}}</th>
+            </tr>
+            <tr>
+              <th *ngIf="!ticketInfo?.ticketType ||  ticketInfo?.ticketType!=='Manual'" class="text-right"
+                  colspan="7">Exchange Penalty
+              </th>
+              <th *ngIf="ticketInfo?.ticketType && ticketInfo?.ticketType==='Manual'" class="text-right"
+                  colspan="8">
+                Exchange Penalty
+              </th>
+              <th class="text-right">{{totalPenalty | number: '1.2-2'}}</th>
+            </tr>
+          </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<!--  <pre>{{backendData|json}}</pre>-->
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+  <button type="button" class="btn btn-success" (click)="dataValidityChecker()">{{ btnOkText }}</button>
+</div>
+

@@ -1,0 +1,107 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <div class="float-left">
+                <h5>Item List |
+                  <span style="color:teal">{{showingFor | slice:0:60}}</span>
+                  <span style="color:teal" *ngIf="showingFor.length > 60">...</span>
+                </h5>
+            </div>
+
+            <div class="float-right">
+                <table>
+                    <tr>
+                        <td>
+                            Search By Items &nbsp;
+                        </td>
+                        <td style="width: 240px">
+                          <input class="form-control" [(ngModel)]="itemSearchString" (keyup.enter)="getItemList()">
+                        </td>
+                        <td style="width: 80px">Language</td> 
+                        <td style="width: 80px">
+                          <ng-select [(ngModel)]="languageSearchString">
+                            <ng-option [value]=languages.En>En</ng-option>
+                            <ng-option [value]=languages.Bn>Bn</ng-option>
+                          </ng-select>
+                        </td>
+                        <td>
+                            &nbsp;
+                            <button class="btn btn-outline-success" (click)="getItemList()">
+                                Search
+                            </button>
+                        </td>
+                        <td>
+                          &nbsp;
+                          <button class="btn btn-outline-info" (click)="clearFilter()">
+                              Clear
+                          </button>
+                      </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div style="height: 55px;">
+                <div class="float-right mb-2">
+                    <button *ngIf="entryListActive === false && nowUpdating === null" class="btn btn-outline-warning ml-2"
+                     (click)="openItemRearrangeModal(activeItems)">
+                        Rearrange
+                    </button>
+                    <button  class="btn btn-outline-primary ml-2" 
+                      (click)="openTopicItemModal(topicId)">
+                        Add New
+                    </button>
+                    <button *ngIf="entryListActive === false && nowUpdating === null" class="btn btn-outline-danger ml-2" 
+                    (click)="goBack()">
+                        Back
+                    </button>
+                </div>
+                
+                <table class="table table-striped">
+                  <thead>
+                    <tr>
+                      <th style="width: 20px">SL</th>
+                      <th style="width: auto">Item</th>
+                      <th style="width: 80px">Status</th>
+                      <th style="width: 70px">Language</th>
+                      <th style="width: 100px">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      *ngFor="let item of allowedItems | paginate: {id: 'for-main',itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                      <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>                      
+                      <td> {{ item.itemName }} </td>
+                      <td>
+                        <button class="btn btn" (click)="changeIsRemoveStatus(item)"
+                        [title]="item.isActive ? 'Click To Deactive' : 'Click To Active'"
+                        [ngClass]="item.isActive ? 'btn-outline-success w-100' : 'btn-outline-primary w-100'">
+                        {{ item.isActive ? 'active' : 'deactive' }}
+                        </button>
+                      </td>
+                      <td> {{ item.language }}</td>
+                      <td>
+                        <button class="btn btn-outline-danger mx-1" title="Update" (click)="openUpdateModal(item)">
+                          U
+                        </button>
+                        <a class="mx-1 item_css" title="Delete" (click)="openDeleteModal(item)">
+                          <i class="fa fa-trash-o p-0"></i>
+                        </a>
+                        <button class="btn btn-outline-info mx-1" title="Log History" (click)="openLogHistory(item.id, item.itemName)">
+                          H
+                        </button>
+                      </td>
+                    </tr>
+                </table>
+                <div class="pull-right">
+                  <pagination-controls id="for-main" *ngIf="allowedItems.length > 0" (pageChange)="pageChangeEvent($event)">
+                  </pagination-controls>
+                </div>
+                <div *ngIf="allowedItems?.length < 1">
+                  <h5 style="text-align: center; color: red; font-style: italic;">No Data Found</h5>
+                </div>                
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,250 @@
+.headingFixedTop {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+th,
+tr,
+td {
+  text-align: center;
+  vertical-align: middle;
+  // padding: 6px !important;
+}
+
+.mrb-5 {
+  margin-bottom: 10px;
+}
+
+.al-r {
+  text-align: right;
+  color: #2e3334;
+}
+
+.customTb {
+  font-family: Arial, Helvetica, sans-serif;
+  border-collapse: collapse;
+  width: 50%;
+}
+
+.customTb td,
+.customTb th {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+.customTb tr:nth-child(odd) {
+  background-color: #f2f2f2;
+}
+
+.boro-gol-btn {
+  font-size: 0.9rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 50rem;
+}
+
+.pinky {
+  background-color: #EA005E;
+  color: white;
+}
+
+.total-price {
+  display: flex;
+  align-items: center;
+  padding: 0.3rem 0.5rem;
+
+  h3 {
+    font-size: 1.2rem;
+    color: white;
+    margin: 0;
+  }
+
+  .customBgColor {
+    background-color: #194821;
+  }
+}
+
+.nav-tabs .nav-link.active {
+  background-color: #f0f2f5;
+  // background-color: #cfcfe4;
+  /* Ash color */
+  color: #000;
+  font-weight: 600;
+}
+
+// .header-color {
+//   background-color: #f0f2f5 !important;
+// }
+
+
+.priceRight {
+  text-align: right;
+}
+
+.bg1 {
+  background-color: #FFF6F9;
+}
+
+.bg2 {
+  background-color: #F6F8FF;
+}
+
+.bg3 {
+  background-color: #FFFBF2;
+}
+
+.bg4 {
+  background-color: #F6F3FF;
+}
+.bg5 {
+  background-color: #EBEEFF !important;
+}
+.bg6 {
+  background-color: #F6FFFB;
+}
+
+.sticky-column {
+  position: sticky;
+  background-color: white;
+  z-index: 5;
+  border: 1px solid #ddd;
+}
+
+.stc-1{
+  left: 0px;
+  min-width: 20px;
+  max-width: 20px;
+  background-color: #f0f2f5 !important;
+}
+.stc-2{
+  left: 20px;
+  min-width: 130px;
+  max-width: 130px;
+  text-align: left !important;
+  background-color: #ffffff !important;
+}
+.stc-3{
+  left: 150px;
+  min-width: 100px;
+  max-width: 100px;
+  background-color: #ffffff !important;
+}
+.stc-4{
+  left: 250px;
+  min-width: 60px;
+  max-width: 60px;
+  background-color: #ffffff !important;
+}
+.stc-5{
+  left: 310px;
+  min-width: 60px;
+  max-width: 60px;
+  background-color: #ffffff !important;
+}
+.stc-6{
+  left: 370px;
+  min-width: 60px;
+  max-width: 60px;
+  background-color: #ffffff !important;
+}
+
+.stc-7{
+  left: 430px;
+  min-width: 60px;
+  max-width: 60px;
+  background-color: #ffffff !important;
+}
+
+.stc-8{
+  left: 490px;
+  min-width: 100px;
+  max-width: 100px;
+  background-color: #ffffff !important;
+}
+
+.stc-9{
+  left: 590px;
+  min-width: 100px;
+  max-width: 100px;
+  background-color: #ffffff !important;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.priceRed {
+  color: red;
+  font-weight: bold;
+}
+
+.priceBlack {
+  color: black;
+}
+
+.priceBlue {
+  color: blue !important;
+  font-weight: bold !important;
+}
+
+.pricePink {
+  color: rgb(213, 39, 198) !important;
+  font-weight: bold !important;
+}
+
+.supplier-name-color {
+  color: #1995a4;
+}
+
+.route-color {
+  color: #af7a18;
+}
+
+.tnx-number-color {
+  color: #079455;
+}
+
+.supplier-agent-color {
+  color: #1995a4;
+}
+
+.bg-supplier {
+  background-color: #ffccdd !important;
+}
+
+.bg-portal {
+  background-color: #d4deff !important;
+}
+
+.bg-agency {
+  background-color: #ffefc7 !important;
+}
+
+.bg-difference {
+  background-color: #c9baff !important;
+}
+
+.bg-findings {
+  background-color: #ced7ff !important;
+}
+
+.bg-profit {
+  background-color: #abe9cd !important;
+}
+
+.badge.badge-primary {
+  background-color: #e4f4f6 !important;
+  color: #20a9b9 !important;
+  border-radius: 5px;
+  padding: 5px 10px;
+  display: inline-block;
+  border: 2px solid #20a9b9;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.bg-remarks {
+  background-color: rgb(164, 142, 108);
+}

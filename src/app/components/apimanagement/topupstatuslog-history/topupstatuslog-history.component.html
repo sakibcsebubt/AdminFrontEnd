@@ -1,0 +1,53 @@
+<div class="container-fluid">
+    <h4>Topup status log history</h4>
+    <div class="card">
+        <div class="card-body">
+            <!-- <div class="card-title">
+                <ul>
+                    <li><b>Agent:</b> {{'('+historyData.agentCode+')'}} {{historyData.agentName}}</li>
+                    <li><b>Request Amount :</b> {{historyData.amount}}</li>
+                    <li><b>Running Balance :</b> {{historyData.runningBalance}}</li>
+                    <li><b>Tnx Number :</b> {{historyData.tnxNumber}}</li>
+                    <li><b>Topup Amount Admin:</b> {{historyData.topUpAmountAdmin}}</li>
+                </ul>
+            </div> -->
+            <div style="overflow-y: hidden;">
+                <table class="table cart-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Request Date</th>
+                            <th>Status</th>
+                            <th>Status Date</th>
+                            <th>Topup Amount Admin</th>
+                            <th>Amount</th>
+                            <th>Balance Amount</th>
+                            <!-- <th>Modified Date</th>
+                            <th>Removed Date</th> -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of logHistory| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                            <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                            <td>{{item.fullName}}</td>
+                            <td>{{item.email}}</td>
+                            <td>{{item.createdDate | date:'dd-MM-yyyy HH:mm:ss a'}}</td>
+                            <td>{{item.status==1?"Proccessing":item.status==2?"Cancelled":item.status==3?"Rejected":item.status==4?"Approved":"Requested"}}</td>
+                            <td>{{item.statusDate | date:'dd-MM-yyyy HH:mm:ss a'}}</td>
+                            <!-- <td>{{item.modifiedDate | date:'dd-MM-yyyy hh:mm:ss a'}}</td>-->
+                            <td>{{item.topupAmountAdmin |number:'1.2-2'}}</td>
+                            <td>{{item.amount |number:'1.2-2'}}</td>
+                            <td>{{item.balanceAmount |number:'1.2-2'}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="text-center">
+                    <pagination-controls *ngIf="logHistory?.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,29 @@
+Release Date: 21-01-2024
+
+Version: 1.10.0
+
+New Requirement Implementation:
+	1. Partial Payment Information On Global Search
+	2. Partial Payment Information On PNR Life Cycle
+	3. Agent Partial Payment Limit Is Now Visible On Ticket Process Screen.
+	4. Re-Issue History On Ticket Details Screen
+	5. Excel Download Option ON Following Partial Payment Menu(s):
+		a. Adjusted Payment
+		b. Due Payment
+		c. Due Payment Summary
+	6. Pnr Search On Admin Support List
+	7. Cashback Amount On Topup Approve Screen
+	8. For 30 Minuet(s) Inactivity Auto Logout And Auto Logout On Password Change
+	9. Wheel Chair Added in PAX Info (Only for Adult) [B2B]
+	10. SignIn & SignUp Page Design [B2B]
+	11. Download Options in Partial Payment [B2B]
+	12. Payment GateWay Dynamic options(Payment Type) [B2B]
+ 	13. Zone Filter On Ticket List
+
+Improvement:
+	1. Improved Global Search (For Multiple Booking With Same PNR).
+
+Bug Fix:
+	1. B2B Quick Passenger Validation issue fixed.
+	2. Resolve phone number and dialCode validation in Pax Info [B2B]
+	And Other Bugs.

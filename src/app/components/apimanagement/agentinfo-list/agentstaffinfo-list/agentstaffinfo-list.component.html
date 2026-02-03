@@ -1,0 +1,266 @@
+
+<div class="modal-header">
+    <h5 class="modal-title">
+        Agent Staff List :
+        <b>{{ "(" + currentItem.code + ") " + currentItem.name }}</b>
+    </h5>
+</div>
+<div class="modal-body">
+
+    <div class="card" style="overflow: auto">
+        <div class="card-body" style="overflow: auto; overflow-x: hidden; min-height: 10rem;">
+            <div
+                *ngFor="let data of agentStaffinfo_list | paginate: {itemsPerPage: pageSizeofStaff, currentPage: pageNoOfStaff, totalItems: totalRecordsList}; let i = index">
+                <table style="width: 100% " class="unit-box">
+                    <tr [ngStyle]="{'background': data.isActive!= true ? 'rgb(255,240,240)':'white'}">
+                        <th
+                            style="width: 50px;text-align: center;background: gray;color: white;">
+                            {{ (pageNoOfStaff - 1) * pageSizeofStaff+
+                            i+1 }}
+                        </th>
+                        <td style="width: 5px"></td>
+                        <td style="width: auto" >
+                            <div class="row">
+                                <!-- <div
+                                            class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                            style="text-align: left">
+                                            <b
+                                                style="text-decoration: underline">
+                                                Age
+                                            </b>
+                                            ({{ data?.code }})
+                                            {{ data?.name }}
+                                        </div> -->
+
+                                <div
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        Email Address
+                                    </b><br />
+                                    {{ data?.userEmail }}
+                                </div>
+                                <div
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        Account Name
+                                    </b><br />
+                                    {{ data?.apiUserName }}<br />
+                                </div>
+                                <div
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        Contact Number
+                                    </b><br />
+                                    {{ data?.mobileNo }}<br />
+                                </div>
+                                <div
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b
+                                        style="text-decoration: underline">Status</b><br />
+                                    <!-- <a href="javascript:void(0)" (click)="openTicket(data?.uniqueTransID)">
+                                              {{data?.uniqueTransID}}
+                                          </a> -->
+                                    <div 
+                                        [ngClass]="data.isActive == true ? 'green' : 'red'">
+                                        {{ data.isActive == true ? "Active" :
+                                        "Inactive" }}
+                                    </div>
+                                    <!-- <div style="width: 100%; color: blueviolet; text-decoration: underline; cursor: pointer;"
+                                              (click)="GetHistory(data.bookingID,data.uniqueTransID)">
+                                              History
+                                          </div> -->
+                                </div>
+                                <div
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        Balance Limit
+                                    </b><br />
+                                    {{ data.balanceLimit | number : "1.2-2" }}
+                                </div>
+                                <div
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        Creation Date
+                                    </b><br />
+                                    {{ data.createdDate | date :
+                                    clientInfo.dateFormat + " " +
+                                    clientInfo.timeFormat}}
+                                </div>
+                                <div
+                                    *ngIf="data.isRemoved != null && data.isRemoved ==1 "
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        IsDelete
+                                    </b>
+                                    <div
+                                        [ngClass]="data.isRemoved == true ? 'green' : 'red'">
+                                        {{ data.isActive == true ? "Deleted" :
+                                        "" }}
+                                    </div>
+                                </div>
+                                <div *ngIf=" data.isRemoved ==false "
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        Email Verified
+                                    </b> <br />
+                                    <div
+                                        [ngStyle]="{  color: data.emailVerified === true ? 'green' : 'red'}">
+                                        {{ data.emailVerified === true ? "Yes" :
+                                        "No" }}
+                                    </div>
+                                </div>
+                                <div *ngIf=" data.isRemoved ==false"
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        2FA Active
+                                    </b><br />
+                                    <div
+                                        [ngStyle]="{ color: data.is2FAActive === true ? 'green' : 'red'   }">
+                                        <button class="btn"
+                                            [ngClass]="  data.is2FAActive === true ? 'btn-success' : 'btn-primary'   "
+                                            (click)="toggle2FA(data)">
+                                            {{ data.is2FAActive === true ? "Yes"
+                                            : "No" }}
+                                        </button>
+                                    </div>
+                                </div>
+                                <div
+                                    *ngIf=" data.isRemoved ==false"
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        OTP Delivery
+                                    </b><br />
+                                    <button
+                                        (click)="changeOTPDeliveryMethod(data)"
+                                        class="btn btn-primary">
+                                        {{ data.deliveryMethodToShow}}
+                                    </button>
+                                </div>
+                                <div *ngIf=" data.isRemoved ==false"
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        Location Required
+                                    </b><br />
+                                    <div
+                                        [ngStyle]="{ color: data.isUserLatLongActive === true ? 'green' : 'red'}">
+                                        <button class="btn"
+                                            [ngClass]=" data.isUserLatLongActive === true ? 'btn-success' : 'btn-primary' "
+                                            (click)="toggleLatLongRequired(data)">
+                                            {{ data.isUserLatLongActive === true
+                                            ? "Yes" : "No"}}
+                                        </button>
+                                    </div>
+                                </div>
+                                <div *ngIf=" data.isRemoved ==false "
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        Force Pass Change
+                                    </b><br />
+
+                                    <span class="btn btn-success"
+                                        *ngIf="data.forcePasswordChange === true"
+                                        style="cursor: not-allowed">
+                                        Yes
+                                    </span>
+                                    <span class="btn btn-primary"
+                                        *ngIf="data.forcePasswordChange !== true"
+                                        (click)="setForcefullyPassword(data)">
+                                        No
+                                    </span>
+
+                                </div>
+                                <div
+                                    *ngIf=" data.isRemoved ==false"
+                                    class="col-xm-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1"
+                                    style="text-align: left">
+                                    <b style="text-decoration: underline">
+                                        Action
+                                    </b><br />
+                                    <div ngbDropdown placement="left" class="d-inline-block">
+                                        <button type="button"
+                                            class="btn btn-outline-secondary"
+                                            id="mbaDropDownAction"
+                                            ngbDropdownToggle>
+                                            Actions
+                                        </button>
+                                        <div ngbDropdownMenu
+                                            aria-labelledby="mbaDropDownAction">
+                                            <a
+                                                class="dropdown-item"
+                                                (click)="changePass(data)"
+                                                style="color: red; font-size: smaller;">
+                                                <i
+                                                    class="fa fa-pencil-square-o"></i>
+                                                Change Password
+                                            </a>
+                                            <a
+                                                class="dropdown-item"
+                                                (click)="PasswordChangeLogHistory(data)"
+                                                style="color: gray; font-size: smaller;">
+                                                <i class="fa fa-history"></i>
+                                                Change Password Log
+                                            </a>
+
+                                            <a
+                                                class="dropdown-item"
+                                                (click)="TwoFALogHistory(data)"
+                                                style="color: gray;font-size: smaller;">
+                                                <i class="fa fa-history"></i>
+                                                Change 2FA Log
+                                            </a>
+                                            <a
+                                                class="dropdown-item"
+                                                (click)="OTPChangeMethodLogHistory(data)"
+                                                style="color: gray;">
+                                                <i class="fa fa-history"></i>
+                                                Change OTP Delivery Method Log
+                                            </a>
+                                            <a
+                                                class="dropdown-item"
+                                                (click)="LocationRequiredLogHistory(data)"
+                                                style="color: gray;font-size: smaller;">
+                                                <i class="fa fa-history"></i>
+                                                Change Location Log
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div *ngIf="agentStaffinfo_list?.length < 1"
+                style="  color: darkred;  width: 100%; text-align: center;  font-size: 1rem; ">
+                No Content
+            </div>
+        </div>
+
+    </div>
+
+</div>
+<div class="modal-footer" style="display: unset;">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+        
+        <pagination-controls *ngIf="agentStaffinfo_list.length > 0" class="pagination-style"
+            (pageChange)="pageChangeEventForStaff($event)">
+        </pagination-controls>    
+    
+    <button class="btn btn-danger pull-right" (click)="decline()" >
+        Close
+    </button>
+    </div>
+</div>

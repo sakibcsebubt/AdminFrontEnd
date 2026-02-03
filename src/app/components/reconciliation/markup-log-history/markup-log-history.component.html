@@ -1,0 +1,65 @@
+<div class="container-fluid">
+    <h4><br>Markup Log History | Issue Date: {{data.bookingDate | date : "dd-MM-yyyy HH:mm:ss"}}</h4>
+    <div class="card">
+        <div class="card-body">
+            <div style="overflow-y: hidden;">
+                <table class="table cart-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <!-- <th>Markup Id</th> -->
+                            <th>Markup Type</th>
+                            <!-- <th>Modified By</th> -->
+                            <th>Modified Date</th>
+                            <th>Markup TypeId</th>
+                            <th>Markup Value</th>
+                            <th>Commission TypeId</th>
+                            <th>Commission Value</th>
+                            <!-- <th>Role Name</th> -->
+                            <th>Valid From</th>
+                            <th>Valid To</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of logHistory; let i = index">
+                            <td>{{i+1}}</td>
+                            <td>{{item.fullName}}</td>
+                            <td>{{item.email}}</td>
+                            <!-- <td>{{item.markupId}}</td> -->
+                            <td>{{item.markupType}}</td>
+                            <!-- <td>{{item.modifiedBy}}</td> -->
+                            <td>{{item.modifiedDate | date : "dd-MM-yyyy HH:mm:ss"}}</td>
+                            <td>
+                                {{
+                                item.markupTypeId === 0
+                                ? ''
+                                : item.markupTypeId === 1
+                                ? 'Percentage'
+                                : item.markupTypeId === 2
+                                ? 'Flat'
+                                : 'Unknown'
+                                }}
+                            </td>
+                            <td>{{item.markupValue}}</td>
+                            {{
+                                item.commissionTypeId === 0
+                                ? ''
+                                : item.commissionTypeId === 1
+                                ? 'Percentage'
+                                : item.commissionTypeId === 2
+                                ? 'Flat'
+                                : 'Unknown'
+                                }}
+                            <td>{{item.commissionValue}}</td>
+                            <!-- <td>{{item.roleName}}</td> -->
+                            <td>{{item.validFrom | date : "dd-MM-yyyy HH:mm:ss"}}</td>
+                            <td>{{item.validTo | date : "dd-MM-yyyy HH:mm:ss"}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

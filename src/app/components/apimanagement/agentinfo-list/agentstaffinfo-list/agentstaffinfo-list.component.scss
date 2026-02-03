@@ -1,0 +1,58 @@
+.ng-dropdown-panel .scroll-host {
+    max-height: 200px;
+}
+
+.partial-border-table {
+    width: 100%;
+    text-align: left;
+    min-width: 1250px;
+
+    th,
+    td {
+        border-right: 1px solid lightgray;
+    }
+}
+
+.modal-body{
+    padding: 0rem;
+}
+
+.unit-box {
+    padding: .5rem;
+    box-shadow: 5px 5px 5px gray;
+    padding: .5rem;
+    border-radius: 10px;
+    margin-bottom: .5rem;
+    margin-left: .3rem;
+    margin-right: .3rem;
+
+    td {
+        vertical-align: top;
+    }
+}
+a{
+    cursor: pointer;
+    margin: 0 2px;
+  }
+
+  .pagination-style {
+    margin-left: 40%; margin-top: 0.5rem;
+
+    @media(max-width: 1000px) {
+        margin-left: 30%;
+    }
+    @media(max-width: 700px) {
+        margin-left: 20%;
+    }
+  }
+
+a.dropdown-item{
+  padding: 1px 0px !important;  
+}
+.dropdown-width {
+ width: 260px !important;
+
+  @media (max-width: 768px) {
+    width: auto !important;
+  }
+}

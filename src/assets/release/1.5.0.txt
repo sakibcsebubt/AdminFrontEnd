@@ -1,0 +1,19 @@
+Release Date: 22-08-2023
+
+Version: 1.5.0
+
+New Requirement Implementation:
+	1. Active-Inactive option for allowed airline
+	2. Account manager, category (Form Of Payment) and zone wise filter on topup
+	3. Related transaction (For the whole booking) history on global search
+	4. Issue before time (last ticketing time) would show 2 hour less time if booking time and last ticking time has at least 6h difference.
+	5. Sales Report details
+	6. Dynamic Markup Duplicate Option
+	7. Notification Settings
+		i. Mark All As Read
+		ii. Sound Setting
+	8. Filter option in Commission Matrix List
+	9. Admin Account Ledger show RunningBalance in GrandTotal
+
+Bug Fix:
+	Various Bugs.

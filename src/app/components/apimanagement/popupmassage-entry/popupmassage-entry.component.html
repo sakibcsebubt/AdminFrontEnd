@@ -1,0 +1,87 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card tab2-card">
+        <div class="card-header">
+          <h5> {{isEdit === false ? "Add" : "Edit"}} Image</h5>
+        </div>
+        <div class="card-body tab2-card">
+          <form [formGroup]="popupMassageForm" class="needs-validation user-add" enctype='multipart/form-data'>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Image Name<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <input class="col-12 form-control" formControlName="name" maxlength="100">
+                      <small
+                        *ngIf="this.popupMassageForm.get('name').hasError('required') && (this.popupMassageForm.get('name').touched)"
+                        style="color:red">Please Insert Value</small>
+                    </div>
+
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Image Type<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <ng-select class="col-12" formControlName="popupTypeId" (change)="OnPopupTypeChange()">
+                        <ng-option *ngFor="let catergory of UserCatergoryList"
+                          [value]="catergory.id">{{catergory.name}}</ng-option>
+                      </ng-select>
+                      <small
+                        *ngIf="this.popupMassageForm.get('popupTypeId').hasError('required') && (this.popupMassageForm.get('popupTypeId').touched)"
+                        style="color:red">Please Insert Value</small>
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Start Date<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <input type="datetime-local" class="form-control" formControlName="startDate">
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">End/Expiry Date<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <input type="datetime-local" class="form-control" formControlName="expireDate">
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Priority<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <input type="number" class="form-control" formControlName="priority">
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Is Active?</label>
+                    <input type="radio" formControlName="isActive" [value]="true"> Active
+                    &nbsp;<input type="radio" formControlName="isActive" [value]="false"> Inactive
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Image</label>
+                    <img id="blah" class="col-xl-2 col-md-2" [src]="imageSrc || '/assets/images/default-logo.jpg'"
+                      alt="your image" style="width: 60px;" />
+                    <div class="col-xl-6 col-md-6">
+                      <input #InputFile class="form-control form-control " (change)="onImageSelected($event)"
+                        type="file" accept="image/*" />
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+          <div class="pull-right">
+            <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+            <button type="submit" (click)="onSubmit()" [disabled]="popupMassageForm.invalid"
+              class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Container-fluid Ends [disabled]="!AgentInfoForm.valid" -->

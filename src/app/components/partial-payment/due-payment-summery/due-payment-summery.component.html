@@ -1,0 +1,153 @@
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5>Partial Payment Due Payment Summary List [State: {{this.status}}]
+          <span *ngIf="oldFromDate">[Date:
+            <span *ngIf="oldFromDate===oldToDate">{{oldFromDate | date:'dd MMM, yyyy'}}]</span>
+            <span *ngIf="oldFromDate!==oldToDate">
+              {{oldFromDate|date:'dd MMM, yyyy'}} - {{oldToDate | date:'dd MMM, yyyy'}}]
+            </span></span>
+          <span *ngIf="!oldFromDate">[Date: Any]</span>
+          <span *ngIf="oldAgentId">[Agent: {{getAgentName()}}]</span>
+          <span *ngIf="!oldAgentId">[Agent: Any]</span>
+        </h5>
+        <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+          (click)="searchCollapse()">
+          <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+            [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+        </button>
+      </div>
+      <div class="card tab2-card" id="collapseExample" [ngbCollapse]="isCollapsed">
+        <div class="card-body tab2-card">
+          <div class="row">
+            <div class="col-md-3">
+              <label>State</label>
+              <ng-select [(ngModel)]="status" [clearable]="false" (change)="SetDateForStatusChange()">
+                <ng-option *ngFor="let a of statusList" [value]="a.name">{{a.name}}</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-3">
+              <label>Agent</label>
+              <ng-select [(ngModel)]="agentId" (change)="pageNoToSend=1">
+                <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+              </ng-select>
+            </div>
+            <div class="col-md-3">
+              <label>Last Payment Date From</label>
+              <input type="date" class="form-control" [(ngModel)]="fromDate" (change)="pageNoToSend=1" disabled>
+            </div>
+            <div class="col-md-3">
+              <label>Last Payment Date To</label>
+              <input type="date" class="form-control" [(ngModel)]="toDate" (change)="pageNoToSend=1" disabled>
+            </div>
+            <div class="col-12" style="padding-top: 1rem">
+              <ng-container *ngIf="status==='UpComing'">
+                <div class="pull-left">
+                  <button type="button" class="btn btn-info" (click)="setUpComingDay(1)">1 Day</button>&nbsp;
+                  <button type="button" class="btn btn-info" (click)="setUpComingDay(2)">2 Days</button>&nbsp;
+                  <button type="button" class="btn btn-info" (click)="setUpComingDay(3)">3 Days</button>&nbsp;
+                  <button type="button" class="btn btn-info" (click)="setUpComingDay(4)">4 Days</button>&nbsp;
+                  <button type="button" class="btn btn-info" (click)="setUpComingDay(5)">5 Days</button>&nbsp;
+                  <button type="button" class="btn btn-info" (click)="setUpComingDay(6)">6 Days</button>&nbsp;
+                  <button type="button" class="btn btn-info" (click)="setUpComingDay(7)">7 Days</button>&nbsp;
+                  <button type="button" class="btn btn-info" (click)="setUpComingDay(8)">8 Days</button>&nbsp;
+                  <button type="button" class="btn btn-info" (click)="setUpComingDay(800)">All</button>&nbsp;
+                </div>
+              </ng-container>
+              <div class="pull-left">
+                <button type="button" (click)="clear()" class="btn btn-warning">Clear</button>&nbsp;
+                <button type="button" (click)="getDuePayments()" class="btn btn-primary">Search</button>
+              </div>
+              <div class="float-right col-md-2">
+                <ng-select class="col-xl-10 col-md-10 mb-3 btn btn-primary" (change)="exportSearch($event)"
+                  placeholder="Select Type">
+                  <ng-option class="bg-warning"*ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                  </ng-option>
+                </ng-select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div style="overflow-x: auto; max-height: 42vh;overflow-y: auto; margin: 1px;" id="auto-height">
+        <table class="table table-cart table-bordered" style="min-width: 1000px; width: 100%;">
+          <thead class="headingFixedTop">
+            <tr class="text-center">
+              <th colspan="6">
+                Partial Payment Due Payment List [State: {{this.status}}]
+                <span *ngIf="oldFromDate">[Date:
+                  <span *ngIf="oldFromDate===oldToDate">{{oldFromDate|date:'dd MMM, yyyy'}}]</span>
+                  <span *ngIf="oldFromDate!==oldToDate">
+                    {{oldFromDate|date:'dd MMM, yyyy'}} - {{oldToDate|date:'dd MMM, yyyy'}}]
+                  </span></span>
+                <span *ngIf="!oldFromDate">[Date: Any]</span>
+                <span *ngIf="oldAgentId">[Agent: {{getAgentName()}}]</span>
+                <span *ngIf="!oldAgentId">[Agent: Any]</span>
+              </th>
+            </tr>
+            <tr>
+              <th>SL</th>
+              <th>Agent name</th>
+              <th>Agent Code</th>
+              <th class="text-center">Due PNR Count</th>
+              <th class="text-right">Due Amount</th>
+              <th class="text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let data of dueList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+              <td>{{((pageNo - 1) * pageSize) + i + 1 }}</td>
+              <td>{{ data.agentName }}</td>
+              <td>{{ data.agentCode }}</td>
+              <td class="text-center">
+                {{data.dueCount}}
+              </td>
+              <td class="text-right">
+                {{data.dueAmount | number:'1.2-2'}}
+              </td>
+              <td class="text-center">
+                <a href="javascript:void(0)" title="Show Details" (click)="openDetails(data)">
+                    <i class="fa fa-info-circle"></i>
+                  </a>
+              </td>
+            </tr>
+
+          </tbody>
+          <tfoot class="totalFixedSH">
+            <tr *ngIf="!dueList || dueList.length === 0">
+              <td colspan="18" class="text-danger text-center" style="font-size: 1rem; font-style: italic">
+                No Content Found!!
+              </td>
+            </tr>
+            <tr *ngIf="dueList.length !== 0">
+              <td colspan="3" style="text-align: right;"><strong>Sub Total</strong></td>
+              <td><strong>{{dueCount}}</strong></td>
+              <td class="text-right"><strong>{{dueAmountSubTotal | number:'1.2-2'}}</strong></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="dueList.length !== 0">
+              <td colspan="3" style="text-align: right;"><strong>Grand Total</strong></td>
+              <td class="text-center"><strong>{{ grandTotal.totalDueCount}}</strong></td>
+              <td class="text-right"><strong>{{ grandTotal.grandTotalDue| number:'1.2-2'}}</strong></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="dueList.length>0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>
+<!--<pre>{{dueList|json}}</pre>-->

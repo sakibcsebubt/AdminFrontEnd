@@ -1,0 +1,157 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>GDS Comission List</h5>
+        </div>
+        <div class="search-block" id="search">
+            <form [formGroup]="searchForm" class="needs-validation user-add">
+                <div class="row">
+                    <div class="col-2">
+                        <label class="form-label"> Supplier</label>
+                        <ng-select class="form-select" formControlName="apiId" placeholder="Supplier">
+                            <ng-option *ngFor="let a of apiList" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-2">
+                        <label class="form-label"> Airline</label>
+                        <ng-select class="form-select" formControlName="airlineCode" placeholder="Airline">
+                            <ng-option *ngFor="let a of airlineList" [value]="a.code">{{a.name}}</ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="col-2">
+                        <label class="form-label"> Source Airports</label>
+                        <input type="text" class="form-control" formControlName="sourceAirports"
+                            placeholder="Source Airports">
+                    </div>
+                    <div class="col-2">
+                        <label class="form-label"> Destination Airports</label>
+                        <input type="text" class="form-control" formControlName="destinationAirports"
+                            placeholder="Destination Airports">
+                    </div>
+                    <div class="col-2">
+                        <label class="form-label">Commission</label>
+                        <input type="number" class="form-control" formControlName="Commission"
+                            placeholder="Commission">
+                    </div>
+                    <div class="col text-right">
+                        <a class="btn btn-secondary mt-4" (click)="apiComissionListFilter()">Search</a>
+                        <a class="btn btn-primary mt-4 mx-2" (click)="onClickClear()">Clear</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="card-body">
+            <div class="btn-popup pull-right">
+                <a *ngIf=" _commonService.CheckPermission(_commonService.Create,actionPermission_list)"
+                    class="btn btn-secondary" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+            </div>
+            <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto; margin-top:6vh;" id="auto-height">
+            <table class="table table-hover" style="min-width: 700px; width: 100%">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Name </th>
+                        <th>Carrier Code</th>
+                        <th>SourceAirports</th>
+                        <th>Comission</th>
+                        <th>Dest Airports</th>
+                        <th>Action</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let user of apicomissionMatrix_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{(pageNo-1)*pageSize+i+1}}</td>
+                        <td>{{ user.apiName }}</td>
+                        <td>{{ user.carrierCode }}</td>
+                        <td>{{ user.sourceAirports }}</td>
+                        <td>{{ user.exceptComission }}</td>
+                        <td>{{ user.destinationAirports }}</td>
+                        <td>
+                            <a class="btn btn-outline-primary btn-sm m-1" *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('editEvent',user)"><i
+                                    class="fa fa-pencil-square-o"></i></a>
+                            <a class="btn btn-outline-primary btn-sm m-1" *ngIf=" _commonService.CheckPermission(_commonService.Delete,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('deleteEvent',user)"><i
+                                    class="fa fa-trash-o"></i></a>
+                            <a class="btn btn-outline-primary btn-sm m-1" 
+                            (click)="openApiComMatrixStatusLogHistory(user)"
+                                    title="Show History">
+                                    <i class="fa fa-history"></i>
+                             </a>
+                            <!-- <button *ngIf="user.modifiedDate != null" class="btn btn-outline-info btn-sm mb-2 mx-1"
+                                href="javascript:void(0)"
+                                (click)="openApiComMatrixStatusLogHistory(contentApiComMatrixStatusLog,user)">H</button> -->
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls (pageChange)="pageChangeEvent($event)"></pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+
+
+<ng-template #contentApiComMatrixStatusLog let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Api comission matrix status log History</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <!-- <h4>Api info status log history</h4> -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- <div class="card-title">
+                    </div> -->
+                    <div style="overflow-y: hidden;">
+                        <table class="table cart-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>SL</th>
+                                    <th>Modified By</th>
+                                    <th>Modified Date</th>
+                                    <th>Api Name</th>
+                                    <th>sourceAirports</th>
+                                    <th>Source Airport Comission</th>
+                                    <th>Destination Airports</th>
+                                    <th>Destination Airport Comission</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let item of Log_History| paginate: { itemsPerPage: pageSizeLog, currentPage: pageNoLog, totalItems: totalRecords };let i=index">
+                                    <td>{{i+1}}</td>
+                                    <td>{{item.email}}</td>
+                                    <td>{{item.modifiedDate | date:clientInfo.dateFormat}}</td>
+                                    <td>{{item.apiName}}</td>
+                                    <td>{{item.sourceAirports}}</td>
+                                    <td class="text-right">{{item.sourceAirportComission}}</td>
+                                    <td>{{item.destinationAirports}}</td>
+                                    <td class="text-right">{{item.destinationAirportComission}}</td>
+                                    <td>{{item.isActive == 1 ? 'Active' :'Inactive'}}</td>
+                                    <td>{{item.action == 5 ? 'Update':''}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-center">
+                            <pagination-controls *ngIf="Log_History.length>0"
+                                (pageChange)="pageChangeEventLogHistory($event)">
+                            </pagination-controls>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

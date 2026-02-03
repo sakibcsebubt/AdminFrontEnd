@@ -1,0 +1,46 @@
+<div class="container-fluid">
+    <h4>Admin status log history</h4>
+    <div class="card">
+        <div class="card-body">
+            <div class="card-title">
+                <ul>
+                    <li><b>Agent:</b> {{'('+historyData.agentCode+')'}} {{historyData.agentName}}</li>
+                    <li><b>Booking ID :</b> {{historyData.uniqueTransID}}</li>
+                    <li><b>Route :</b> {{historyData.routes}}</li>
+                    <li><b>Pax Name :</b> {{historyData.leadPaxName}}</li>
+                    <li><b>Journey Type:</b> {{historyData.journeyType}}</li>
+                </ul>
+                
+            </div>
+            <div style="overflow-y: hidden;">
+                <table class="table cart-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Status Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of logHistory; let i = index">
+                            <td>{{i+1}}</td>
+                            <td>{{item.statusByFullName}}</td>
+                            <td>{{item.statusByEmail}}</td>
+                            <td>{{item.statusDate}}</td>
+                            <td>{{item.status}}</td>
+                            <td>{{item.status=='Confirmed' && (item.reissueStatus =='R' || item.reissueStatus =='RC')? 'Reissued': 
+                                  item.status=='Confirmed' && item.reissueStatus == null ? 'Confirmed Ticket':
+                                  item.status=='Cancelled'?'Ticket Canceled': 
+                                  item.status=='Void' ? 'Void Ticket':
+                                  item.status=='Failed' ?'Failed Ticket':'' 
+                                }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

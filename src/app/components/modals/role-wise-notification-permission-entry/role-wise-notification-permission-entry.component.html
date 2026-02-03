@@ -1,0 +1,21 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ title }} For
+    Type: <span>{{data.notificationName}}</span> |
+    Channel: <span>{{data.channel}}</span>
+  </h4>
+</div>
+<div class="modal-body" style="min-height: 300px">
+  <form [formGroup]="modalForm">
+    <div class="form-group">
+      <ng-select formControlName="roleIds" placeholder="Roles" multiple="true">
+        <ng-option *ngFor="let a of roleList" [value]="a.id">{{a.name}}</ng-option>
+      </ng-select>
+    </div>
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+  <button type="button" class="btn btn-success"
+          (click)="onSubmit()">{{ btnOkText }}</button>
+</div>

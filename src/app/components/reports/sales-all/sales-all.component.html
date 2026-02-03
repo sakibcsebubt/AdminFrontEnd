@@ -1,0 +1,123 @@
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="toggle-search">
+                <h5>Summary Report</h5>
+                <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                    (click)="searchCollapse()">
+                    <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                        [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+                </button>
+            </div>
+            <div class="card tab2-card sals-all" id="collapseExample" [ngbCollapse]="isCollapsed">
+                <div class="card-body tab2-card">
+                    <form [formGroup]="reportForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Zone</label>
+                                <ng-select class="col-xl-10 col-md-10" formControlName="zoneId" placeholder="Zone">
+                                  <ng-option *ngFor="let a of zoneList" [value]="a.id">{{a.name}}</ng-option>
+                                </ng-select>
+                              </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Booking Date From</label>
+                                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Booking Date From</label>
+                                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                            </div>
+                            <div *ngIf="hideAutoComplete" class="ng-autocomplete col-2 mt-3 search-form">
+                                <ng-autocomplete [data]="data" [searchKeyword]="keyword" placeholder="Select user"
+                                    (selected)='selectEvent($event)' (inputChanged)='onChangeSearch($event)'
+                                    (inputFocused)='onFocused($event)' [itemTemplate]="itemTemplate"
+                                    [notFoundTemplate]="notFoundTemplate">
+                                </ng-autocomplete>
+                                <ng-template #itemTemplate let-item>
+                                    <a [innerHTML]="item.name"></a>
+                                </ng-template>
+                                <ng-template #notFoundTemplate let-notFound>
+                                    <div [innerHTML]="notFound"></div>
+                                </ng-template>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 mt-4">
+                                <button type="button" class="btn btn-primary" (click)="SetDate(0)">Today</button>&nbsp;
+                                <button type="button" class="btn btn-primary" (click)="SetDate(6)">7 Days</button>&nbsp;
+                                <button type="button" class="btn btn-primary" (click)="SetDate(29)">30
+                                    Days</button>&nbsp;
+                                <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                                <button type="button" (click)="search()" class="btn btn-primary">Search</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="card summary-card">
+        <div class="card-body">
+            <h3 style="margin-left:30%;">Total summary at a glance</h3>
+            <hr>
+            <div class="row">
+                <div class="col-4 total-price badge rounded-pill bg-secondary">
+                    <h3 class="mt">Selling Price:<b
+                            class="badge rounded-pill bg-secondary">{{TPtotalSellingPrice.toLocaleString("en-US")}}</b>
+                    </h3>
+                </div>
+                <div class="col-4 total-price badge rounded-pill bg-secondary">
+                    <h3 class="mt">Supplier Payable:<b
+                            class="badge rounded-pill bg-secondary">{{TPtotalBuingPrice.toLocaleString("en-US")}}</b>
+                    </h3>
+                </div>
+                <div class="col-4 total-price badge rounded-pill bg-secondary">
+                    <h3 class="mt">Profit/Loss:<b
+                            class="badge rounded-pill bg-secondary">{{TPtotalProfitLoss.toLocaleString("en-US")}}</b>
+                    </h3>
+                </div>
+                <div class="mt-3" style="margin-left:45%;" *ngIf="TPtotalSellingPrice > 0">
+                    <button type="button" (click)="detailsView()" class="btn btn-info">{{isDetailsViewButtonText==true ?
+                        "VIEW DETAILS" : "HIDE DETAILS" }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div *ngIf="isDetailsView">
+        <div class="card" *ngIf="TPtotalSellingPrice > 0 ">
+            <div class="card-body">
+                <div style="overflow-x: scroll;">
+                    <table class="table table-cart table-bordered" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Sl</th>
+                                <th>Chanel</th>
+                                <th>Total Selling Price</th>
+                                <th>Total Supplier Payable</th>
+                                <th>Profit/Loss</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index;">
+                                <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                                <td><a href="javascript:void(0)"
+                                        (click)="getChannelDetails(data.salsFor)">{{data.salsFor}}</a> </td>
+                                <td>{{data.totalSellingPrice.toLocaleString("en-US")}}</td>
+                                <td>{{data.totalBuyingPrice.toLocaleString("en-US")}}</td>
+                                <td>{{data.profit.toLocaleString("en-US")}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="text-center">
+                        <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)">
+                        </pagination-controls>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,8 @@
+.ng-select {
+  padding-left: 0;
+  padding-right: 0;
+}
+.required:after {
+  content: " *";
+  color: red;
+}

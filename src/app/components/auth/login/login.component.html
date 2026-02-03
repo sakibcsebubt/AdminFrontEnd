@@ -1,0 +1,66 @@
+<div class="page-wrapper"
+  style="background-image: linear-gradient(to right top,#00c6ec, #00c6ec);">
+  <div class="authentication-box">
+    <div class="container">
+
+      <div class="row">
+        <div class="col-md-5 p-0 card-left">
+          <div class="card bg-primary">
+            <div class="svg-icon">
+              <img src="assets/images/logo_1.jpg" style="height: 100%;border-radius: 50%;">
+            </div>
+            <div class="single-item">
+              <div>
+                <h3>{{clientInfo?.title}}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-7 p-0 card-right">
+          <div class="card">
+            <div class="card-header">
+              <i class="fa" [ngClass]="otpRequired !== true? 'fa-user-circle-o':'fa-clock-o'"></i>
+              {{otpRequired !== true? 'Login': 'Login With OTP'}}
+            </div>
+            <div class="card-body">
+              <div *ngIf="otpRequired !== true">
+                <form [formGroup]="loginForm" class="form-horizontal auth-form" novalidate="">
+                  <div class="input-group form-group">
+                    <input required formControlName="email" type="text" class="form-control" placeholder="Email">
+                  </div>
+                  <div class="input-group form-group">
+                    <input formControlName="password" [type]="password?'password':'text'" class="form-control"
+                      placeholder="Password">
+                    <i class="fa fa-2x input-group-append input-group-text" style="padding-top: .5rem"
+                      (click)="password=!password" [ngClass]="password?'fa-eye':'fa-eye-slash'"></i>
+                  </div>
+                </form>
+              </div>
+              <div *ngIf="otpRequired === true" style="margin-bottom: 0">
+                <div class="form-horizontal auth-form">
+                  <p style="margin-bottom: 0; font-size: .8rem; color: gray">{{message}}</p>
+                  <div class="input-group form-group">
+                    <input class="form-control" placeholder="OTP" [(ngModel)]="otp">
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="form-button pull-left">
+                  <button class="btn btn-primary m-0" [disabled]="!loginForm.valid" type="button"
+                    (click)="otpRequired !== true? onLogin(): otpLogin()">
+                    Login
+                  </button>
+                </div>
+                <div class="pull-right pull-right pt-3"
+                  [ngStyle]="{color: commonService.locAllowed === true? 'green': 'gray'}">
+                  <i class="fa fa-spinner fa-pulse" *ngIf="commonService.locAllowed !== true"></i>
+                  <i class="fa fa-check" *ngIf="commonService.locAllowed === true"></i>
+                  {{commonService.locAllowed !== true? 'Waiting For Location Info': 'Location Accrued'}}
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>

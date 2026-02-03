@@ -1,0 +1,297 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <h5> Search Result For [{{searchValue}}]
+        <span class="btn btn-info" (click)="search()">
+          Refresh
+        </span>
+      </h5>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <ng-container *ngFor="let item of groupData; let p=index">
+    <div class="card">
+      <div class="card-body">
+        <div style="overflow: scroll;">
+          <table class="table table-striped" style="width: 100%;">
+            <thead>
+              <tr>
+                <th>SL</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Re-Issue</th>
+                <th>Refund</th>
+                <th>Void</th>
+                <th>Booking Id</th>
+                <th>Supplier PNR</th>
+                <th>Airline PNR</th>
+                <th>Ticket Number</th>
+                <th>Passenger</th>
+                <th>Airline</th>
+                <th>Supplier</th>
+                <th>Create Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let data of item.data; let i = index" class="center-align">
+                <td>{{i + 1}}</td>
+                <td>{{data.type}}</td>
+                <td>{{data.status}}
+                </td>
+                <td>
+                  <span *ngIf="data?.isReissued === true">
+                    &nbsp;
+                    <span style="background: #00c292; padding: .1rem; border-radius: 5px;">Yes</span>
+                  </span>
+                <td>
+                  {{data.refundStatus !== null ? data.refundStatus : ''}}
+                </td>
+                <td>
+                  {{data.voidStatus !== null ? data.voidStatus : ''}}
+                </td>
+                <td><a (click)="customEvent($event,3,data)">{{data.uniqueTransID}}</a></td>
+                <td><a (click)="customEvent($event,3,data)">{{data.pnr}}</a></td>
+                <td><a (click)="customEvent($event,3,data)">{{data.airlinePNR}}</a></td>
+                <td>{{data.ticketNumber}}</td>
+                <td>
+                  {{data.passengerName}}
+                  <span *ngIf="data.passengerName">({{data.passengerType}})</span>
+                </td>
+                <td>{{data.airline}}</td>
+                <td>{{data.supplier}}</td>
+                <td>{{data.createdDate| date: 'dd-MM-yyyy HH:mm'}}</td>
+              </tr>
+              <tr>
+                <td colspan="14">
+                  <div style="width: 100%; font-size: .8rem;">
+                    <ng-container *ngIf="item.hasPartialPayment === true">
+                      <div class="pp-info">
+                        <table class="table table-striped" style="margin: 0;">
+                          <thead>
+                            <tr>
+                              <th colspan="10" style="text-align: center;">
+                                Partial Payment Details For PNR:
+                                <span class="non-button">
+                                  {{item.partialPayment.pnr}}
+                                </span>
+                                | Airline:
+                                <span class="non-button">
+                                  {{item.partialPayment.airlineCode}}
+                                </span>
+                                <span *ngIf="item.partialPayment.isCanceled  === true" style="color:darkred"
+                                  class="ml-1">
+                                  [Has Been Canceled]
+                                </span>
+                                <span class="btn btn-primary ml-1 float-right" style="width: 140px;"
+                                  (click)="getAgentPartialPaymentLimit(item.partialPayment.agentId, item.groupName)">
+                                  {{item.showAgentLimit === true ? 'Hide' : 'Show'}} Agent Limit
+                                </span>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody [ngClass]="item.partialPayment.isCanceled  === true?'gray blurred':''">
+                            <tr>
+                              <td class="text-right">
+                                Partial Payment
+                              </td>
+                              <td>
+                                <strong>YES</strong>
+                              </td>
+                              <td class="text-right">
+                                Paid Amount
+                              </td>
+                              <td class="right">
+                                <strong class="green">
+                                  {{item.partialPayment.paidAmount | number:'1.2-2'}}
+                                </strong>
+                              </td>
+                              <ng-container *ngIf="item.partialPayment.isFullPaid !== true">
+                                <td class="text-right">
+                                  Next Payment Date
+                                </td>
+                                <td>
+                                  <strong>
+                                    {{item.partialPayment.lastSettlementDate | date:clientInfo.dateFormat}}
+                                  </strong>
+                                </td>
+                              </ng-container>
+                            </tr>
+                            <tr>
+                              <td class="text-right">
+                                Fully Paid
+                              </td>
+                              <td>
+                                <strong [ngClass]="item.partialPayment.isFullPaid === true? 'green':'red'">
+                                  {{item.partialPayment.isFullPaid === true ? 'YES' : 'NO'}}
+                                </strong>
+                              </td>
+                              <td class="text-right">
+                                Due Amount
+                              </td>
+                              <td class="right">
+                                <strong class="red">
+                                  {{item.partialPayment.dueAmount | number:'1.2-2'}}
+                                </strong>
+                              </td>
+                              <ng-container *ngIf="item.partialPayment.isFullPaid !== true">
+                                <td class="text-right">
+                                  Remaining Time to Pay
+                                </td>
+                                <td>
+                                  <strong class="red">
+                                    {{commonService.GetRemainingTime(item.partialPayment.lastSettlementDate)}}
+                                  </strong>
+                                </td>
+                              </ng-container>
+                            </tr>
+                            <tr>
+                              <td class="text-right">
+                                Initial Payment Percentage
+                              </td>
+                              <td>
+                                <strong>
+                                  {{item.partialPayment.percentage | number:'1.2-2'}}%
+                                </strong>
+                              </td>
+                              <td class="text-right">
+                                Total Ticket Price
+                              </td>
+                              <td class="right">
+                                <strong>
+                                  {{item.partialPayment.totalTicketFare | number:'1.2-2'}}
+                                </strong>
+                              </td>
+                              <ng-container *ngIf="item.partialPayment.isFullPaid !== true">
+                                <td class="text-right">
+                                  Initially Allocated Day(s) For Payment
+                                </td>
+                                <td>
+                                  {{item.partialPayment.eligibleSettlementDays}}
+                                </td>
+                              </ng-container>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      <table class="table table-striped center-align" *ngIf="item.showAgentLimit === true"
+                        style="margin: 0;">
+                        <thead>
+                          <tr>
+                            <th colspan="10">
+                              Agent Partial Payment Limit
+                            </th>
+                          </tr>
+                          <tr>
+                            <th>Agent</th>
+                            <th>Approval Status</th>
+                            <th>Activation Status</th>
+                            <th>Max Limit</th>
+                            <th>Unpaid</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let item of item.agentLimit">
+                            <td>{{item.agentName}} ({{item.agentCode}})</td>
+                            <td>
+                              <span *ngIf="item.isApproved === null">Approval Pending</span>
+                              <span *ngIf="item.isApproved === true" style="color:green">Approved</span>
+                              <span *ngIf="item.isApproved === false" style="color:red">Rejected</span>
+                            </td>
+                            <td>
+                              <span *ngIf="item.isActive === null">Activation Pending</span>
+                              <span *ngIf="item.isActive === true" style="color:green">Active</span>
+                              <span *ngIf="item.isActive === false" style="color:red">De-Active</span>
+                            </td>
+                            <td>{{item.agentLimit ?? 0}}</td>
+                            <td>{{item.unpaid ?? 0}}</td>
+                          </tr>
+                      </table>
+                    </ng-container>
+                    <ng-container *ngIf="item.hasPartialPayment !== true">
+                      Partial Payment : <strong>No</strong>
+                    </ng-container>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="14">
+                  <div class="float-right">
+                    <button class="btn btn-primary mr-1" (click)="GetLedger(item.groupName)">
+                      {{item.showLedger === true ? 'Hide' : 'Show'}} Related Transaction(s)
+                    </button>
+                    <button class="btn btn-primary" (click)="GetHistory(item.groupName)" style="width: 140px;">
+                      Show Life Cycle
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="item.showLedger === true">
+                <td colspan="14">
+                  <table class="table table-cart table-bordered" style="width: 100%; margin: 0">
+                    <thead class="headingFixedTop">
+                      <tr>
+                        <th>SL</th>
+                        <th>Agent Code</th>
+                        <th>Agent Name</th>
+                        <th>Booking Id</th>
+                        <th style="width: 15px;">PNR</th>
+                        <!-- <th>Ticket Number</th> -->
+                        <th>Tnx Number</th>
+                        <!-- <th>Passenger Name</th> -->
+                        <th>Created Date</th>
+                        <th>Type</th>
+                        <th>Remarks/Route</th>
+                        <th class="text-right">Debit Amount</th>
+                        <th class="text-right">Credit Amount</th>
+                        <th class="text-right">Running Balance</th>
+                        <th>Created By</th>
+                      </tr>
+                      <tr *ngIf="isOpeningBalance && OpeningBalance>0" style="background-color: #ababc2; font-weight: bold;">
+                        <td colspan="8">  </td>
+                        <td colspan="3" style="text-align: center;">Opening/Previous balance </td>
+                        <td colspan="1" style="text-align: right;">{{OpeningBalance | number:'1.2-2'}}</td>
+                        <td colspan="4">  </td>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let data of item.ledger;let i=index">
+                        <td>{{i + 1}}</td>
+                        <td>{{data.agentCode}}</td>
+                        <td>{{data.agentName}}</td>
+                        <td>{{data.uniqueTransID}}</td>
+                        <td>{{data.pnr}}</td>
+                        <!-- <td>{{data.ticketNumbers}}</td> -->
+                        <td>{{data.tnxNumber}}</td>
+                        <!-- <td>{{data.passengerName}}</td> -->
+                        <td>{{data.createdDate | date:clientInfo.dateFormat + ' ' + clientInfo.timeFormat}}</td>
+                        <td>{{data.transactionType }}</td>
+                        <td>{{data.description }}</td>
+                        <td class="text-right">{{data.debitAmount | number:'1.2-2'}}</td>
+                        <td class="text-right">{{data.creditAmount | number:'1.2-2'}}</td>
+                        <td class="text-right">{{data.balanceAmount | number:'1.2-2'}}</td>
+                        <td>{{data.createdByName }}</td>
+                      </tr>
+                      <tr *ngIf="item.ledger.length===0">
+                        <td colspan="14" style="color: red; text-align: center">
+                          No Data Found
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="groupData.length<1">
+    <div style="width: 100%;color: red; text-align: center; font-size: 1rem; font-style: italic;">
+      No Data Found
+    </div>
+  </ng-container>
+</div>

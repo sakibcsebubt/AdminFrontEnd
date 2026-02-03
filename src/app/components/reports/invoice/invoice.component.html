@@ -1,0 +1,123 @@
+<!----------------------------------------------------Invoice mail templete------------------------------------------------------>
+<div id="Invoice" class="container mt-3 pb-5 py-2">
+  <div class="d-flex flex-row-reverse bd-highlight mb-2">
+    <button class="btn btn-success me-1" (click)="openPDF()">Download</button>
+    <button (click)="print()" class="btn btn-outline-info btn-sm mr-1">Print</button>
+  </div>
+
+  <div id="ui-view" data-select2-id="ui-view">
+    <div>
+      <div class="card box-shadow">
+        <!-- <div class="card-header">
+        </div> -->
+        <div class="card-body">
+          <p class="text-center"><b>INVOICE</b></p>
+          <div class="row">
+            <div class="brand-logo">
+              <img src="{{clientInfo?.logoName}}" alt="" class="blur-up lazyloaded mx-1"
+                style="height: 70px; width: 230px; object-fit: contain;">
+            </div>
+          </div>
+          <table style="width:100%">
+            <tr>
+              <td>
+                <ul *ngIf="agent != null" class="list-inline" style="list-style-type: none;">
+                  <li><b>Customer</b></li>
+                </ul>
+                <ul class="list-inline" style="list-style-type: none;">
+                  <li *ngIf="agent != null">{{agent?.code != null && agent?.code != "" ? "(" + agent?.code + ") " +
+                    agent?.name : ""}}</li>
+                  <li *ngIf="agent != null">{{agent?.address}}</li>
+                  <li *ngIf="agent != null">{{agent?.mobileNo}}</li>
+                  <li *ngIf="agent != null">{{agent?.email}}</li>
+                  <br>
+                  <li><b>Invoice for :</b></li>
+                  <li>Lead Pax : {{ticketInfo?.leadPaxName}}</li>
+                  <li>PNR : {{ticketInfo?.pnr}}</li>
+                  <li>Journey Type : {{ticketInfo?.journeyType}}</li>
+                </ul>
+              </td>
+              <td>
+                <ul class="list-inline text-right" style="list-style-type: none;">
+                  <li style="margin-left: 200px; text-align: right;"><b>{{clientInfo?.companyName}}</b></li>
+                  <li style="margin-left: 200px; text-align: right;">{{clientInfo?.address1}},</li>
+                  <li style="margin-left: 200px; text-align: right;">{{clientInfo?.address2}}</li>
+                  <li style="margin-left: 200px; text-align: right;">{{clientInfo?.address3}}</li>
+                  <li style="margin-left: 200px; text-align: right;">Phone: {{clientInfo?.phonNo}}</li>
+                  <li style="margin-left: 200px; text-align: right;">Email: {{clientInfo?.email}}</li>
+                  <br>
+                  <li style="margin-left: 200px; text-align: right;"><b>Invoice Number: </b> {{ticketInfo?.tnxNumber}}
+                  </li>
+                  <li style="margin-left: 200px; text-align: right;"><b>Invoice
+                      Date:</b> {{ticketInfo?.issueDate | date:"yyyy-MM-dd"}}</li>
+                  <li style="margin-left: 200px; text-align: right;"><b>Booking Id:</b>{{ticketInfo?.uniqueTransID}}
+                  </li>
+                </ul>
+              </td>
+            </tr>
+          </table>
+
+          <br />
+          <table class="table table-cart table-bordered">
+            <tr>
+              <td colspan="3"><b>Purpose:</b> Air Ticket</td>
+            </tr>
+            <tr>
+              <td><b>Details</b></td>
+            </tr>
+            <tr>
+              <span *ngFor="let item of segmentInfo; let i = index">
+                <td>{{item.origin}} - {{item.destination}} <br> {{item.departure | date}} </td>
+              </span>
+              <td>
+                <table style="width: 100%;" class="table table-cart table-bordered">
+                  <tr style="background-color: aliceblue; color: black;">
+                    <th style="width: 20%;">PNR</th>
+                    <th>Passenger</th>
+                    <th style="width: 20%;">Ticket No</th>
+                    <th style="width: 20%;">Price</th>
+                  </tr>
+                  <tr *ngFor="let data of reportList; let i = index">
+                    <td style="width: 20%;">{{ticketInfo?.pnr}}</td>
+                    <td>{{data.title}} {{data.first}} {{data.last}}</td>
+                    <td style="width: 20%;">{{data.ticketNumbers}}</td>
+                    <td style="width: 20%;">{{data.totalPrice}}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: right;" colspan="3"><b>Total Additional Collection: {{totalAdditionalPrice}}</b>
+              </td>
+            </tr>
+            <tr *ngIf="totalExtraServiceCharge>0">
+              <td style="text-align: right;" colspan="3"><b>Extra Services: {{totalExtraServiceCharge}}</b></td>
+            </tr>
+            <tr>
+              <td style="text-align: right;" colspan="3"><b>Grand Total: {{TotalPrice + totalAdditionalPrice +
+                  totalExtraServiceCharge}}</b></td>
+            </tr>
+            <ng-container *ngIf="penalty?.length > 0">
+              <ng-container *ngFor="let item of penalty">
+                <tr>
+                  <th colspan="2" style="text-align: right;">Exchange Penalty Reissue No {{item.reissueNo}}
+                    : {{item.panalty | number: '1.2-2'}}</th>
+                </tr>
+              </ng-container>
+
+            </ng-container>
+          </table>
+
+          <div class="row mx-1">
+            <ul style="list-style-type: none;">
+              <li><small><b>Terms & Conditions :</b></small></li>
+              <li><small>This is a computer generated statement, hence does not require any signature.</small></li>
+              <li><small>Refunds & Cancellations are subject to Airline's approval.</small></li>
+              <li><small>Kindly check all details carefully to avoid unnecessary complications.</small></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

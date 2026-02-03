@@ -1,0 +1,283 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    <span *ngIf="data === undefined || data === null">{{loadingTitle}}</span>
+    <span *ngIf="data !== undefined && data !== null">{{title}}</span>
+  </h4>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+    <div class="" *ngIf="data !== undefined && data?.statusFor === 'Booking'">
+      <form [formGroup]="changeStatusForm">
+        <div class="form-group">
+          <div class="row">
+            <div class="col-6">
+              <label><strong>Lead Pax Name:</strong> {{currentItem?.leadPaxName}}</label><br />
+              <label><strong>Reference No:</strong> {{currentItem?.uniqueTransID}}</label><br />
+              <label><strong>Airline Pnr:</strong> {{data?.pnr}}</label>
+            </div>
+
+            <div class="col-6">
+              <label><strong>Agent Name:</strong> {{currentItem?.agentName}}</label><br />
+              <label><strong>Current Balance:</strong> {{agentCurrentBalance??0}}</label><br />
+              <label><strong>Airline Pnr:</strong> {{data?.airlinePNRs}}</label>
+            </div>
+          </div>
+
+        </div>
+        <div class="form-group">
+          <label><strong>Status</strong><span style="color: red">*</span></label>
+          <ng-select formControlName="status" placeholder="Status" (change)="statusOnChangeBooking($event)">
+            <ng-option *ngFor="let a of changeStatusList" [value]="a.id">{{a.name}}</ng-option>
+          </ng-select>
+        </div>
+        <div class="form-group" *ngIf="currentStatus=='BookingConfirmed' || currentStatus=='TicketConfirmed'">
+          <label><strong>PNR</strong><span style="color: red">*</span></label>
+          <input type="text" class="form-control" formControlName="pnr" placeholder="PNR" [maxlength]="6"
+            [minLength]="6"
+            (keyup)="changeStatusForm.controls.pnr.setValue(changeStatusForm.controls.pnr.value?.toUpperCase())" />
+          <small style="color: red"
+            *ngIf="changeStatusForm.get('pnr').hasError('maxlength') || changeStatusForm.get('pnr').hasError('minlength')">
+            PNR must be 6 digit
+          </small>
+        </div>
+        <div class="form-group">
+          <label><strong>Segments</strong></label>
+          <table class="table cart-table" style="width: 100%;">
+            <thead>
+              <tr>
+                <th>SL</th>
+                <th>Origin</th>
+                <th>Destination</th>
+                <th *ngIf="currentStatus=='TicketConfirmed'">RBD<span style="color: red">*</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let data of segmentInfos; let i = index">
+                <td>{{i + 1}}</td>
+                <td>{{data.origin}}</td>
+                <td>{{data.destination}}</td>
+                <td *ngIf="currentStatus=='TicketConfirmed'">
+                  <input type="text" value="{{data.bookingCode}}" class="form-control"
+                    (change)="onRBDChange(i,$event.target.value)">
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="form-group">
+          <label><strong>Passenger List</strong></label>
+          <table class="table cart-table" style="width: 100%;">
+            <thead>
+              <tr>
+                <th>SL</th>
+                <th>Name</th>
+                <th>Gender</th>
+                <th *ngIf="currentStatus=='TicketConfirmed'">Ticket Number<span style="color: red">*</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let data of passengerInfos; let i = index">
+                <td>{{i + 1}}</td>
+                <td>{{data.first + " " + data.middle + " " + data.last}}</td>
+                <td>{{data.gender}}</td>
+                <td *ngIf="currentStatus=='TicketConfirmed'"><input type="text" class="form-control"
+                    (change)="onTicketNoChange(i,$event.target.value)">
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="form-group">
+          <label><strong>Remarks</strong></label>
+          <textarea class="form-control" formControlName="remarks" rows="3" placeholder="Remarks"></textarea>
+        </div>
+        <div class="form-group" *ngIf="currentStatus==='BookingCancelled'">
+          <table>
+            <tr>
+              <td> <input type="checkbox" formControlName="cancelFromApi"> </td>
+              <td>
+                <span>
+                  <span class="pb-2 pl-2">Cancel From API</span>
+                </span>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="form-group">
+          <label><strong>PIN</strong><span style="color: red">*</span></label>
+          <input type="password" class="form-control" formControlName="pin" placeholder="PIN">
+        </div>
+        <div class="form-group" *ngIf="currentStatus=='TicketConfirmed'">
+          <input type="radio" formControlName="payMode" [value]="true">&nbsp; With Pay
+          <input type="radio" formControlName="payMode" [value]="false">&nbsp; Without Pay
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="container bootstrap snippets bootdey">
+    <div class="" *ngIf="data !== undefined && this.data?.statusFor === 'Ticket'">
+      <form [formGroup]="changeStatusForm">
+        <div class="form-group">
+          <div class="row">
+            <div class="col-6">
+              <label><strong>Lead Pax Name:</strong> {{currentItem?.leadPaxName}}</label><br />
+              <label><strong>Reference No:</strong> {{currentItem?.uniqueTransID}}</label><br />
+              <label><strong>PNR:</strong> {{data?.pnr}}</label>
+            </div>
+
+            <div class="col-6">
+              <label><strong>Agent Name:</strong> {{currentItem?.agentName}}</label><br />
+              <label><strong>Current Balance:</strong> {{agentCurrentBalance??0}}</label><br />
+              <label><strong>Airline Pnr:</strong> {{data?.airlinePNRs}}</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <ng-select formControlName="status" placeholder="Status" (change)="statusOnChangeTicket($event)">
+            <ng-option *ngFor="let a of changeStatusList" [value]="a.id">{{a.name}}</ng-option>
+          </ng-select>
+        </div>
+
+        <div class="form-group" *ngIf="currentStatus=='TicketCancelled'">
+          <div class="row">
+            <div class="col-12">
+              <hr style="margin: .2rem;">
+            </div>
+            <div class="col-12">
+              <label style="color:red">
+                For Split PNR Please Edit The Following Values
+              </label>
+            </div>
+            <div class="col-6">
+              <label>PNR</label>
+              <input type="text" class="form-control" formControlName="newPnr" placeholder="PNR" />
+            </div>
+            <div class="col-6">
+              <label>Airline PNR</label>
+              <input type="text" class="form-control" formControlName="newAirlinePnr" placeholder="Airline PNR" />
+            </div>
+            <div class="col-12">
+              <hr style="margin: .2rem;">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="currentStatus=='TicketConfirmed'">
+          <label>PNR</label>
+          <input type="text" class="form-control" formControlName="pnr" placeholder="PNR" />
+        </div>
+        <div class="form-group">
+          <label>Passenger List</label>
+          <table class="table cart-table" style="width: 100%;">
+            <thead>
+              <tr>
+                <th>SL</th>
+                <th>Select</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Ticket Number</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody *ngIf="passengerInfos.length>0">
+              <ng-container *ngFor="let data of passengerInfos; let i = index">
+                <tr>
+                  <td>{{i + 1}}</td>
+                  <td>
+                    <input type="checkbox" [checked]="IfPassengerChecked(data)" id="passenger{{data.ticketId}}"
+                      (change)="onTicketNoChecked(i,$event.target.checked,data)"
+                      [disabled]="changeStatusForm.get('status').value==='TicketVoid' || (urlStatus==='Failed' && data.ticketStatus === 'Confirmed')">
+                  </td>
+                  <td>{{data.first + " " + data.middle + " " + data.last}}</td>
+                  <td>{{data.passengerType}}</td>
+                  <td
+                    *ngIf="currentStatus!=='TicketConfirmed' || (currentStatus =='TicketConfirmed' && data.ticketStatus === 'Confirmed')">
+                    <span>{{data.ticketNumbers}}</span>
+                  </td>
+                  <td *ngIf="currentStatus=='TicketConfirmed' && (data.ticketStatus !== 'Confirmed')"><input type="text"
+                      class="form-control" [value]="data.ticketNumbers" [disabled]="data.ticketStatus === 'Confirmed'"
+                      (change)="onTicketNoChange(i,$event.target.value)">
+                  </td>
+                  <td class="text-right">{{data.totalPrice}}</td>
+                </tr>
+              </ng-container>
+              <tr>
+                <td colspan="4" class="text-right">Old Price {{totalPrice | number : '.2-2'}}</td>
+                <td colspan="3" class="text-right">Splitted Price {{newTicketingPrice | number : '.2-2'}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="form-group" style="border: 1px solid gray; border-radius: 5px; padding: .5rem"
+          *ngIf="currentStatus==='TicketVoid'">
+          <label>Auto Refund</label> &nbsp;
+          <span>
+            <i class="fa fa-2x" [ngClass]="autoRefund?'fa-check-square-o':'fa-square-o'"
+              (click)="autoRefund = !autoRefund"></i>
+          </span> &nbsp;
+          <label *ngIf="autoRefund" style="color:darkred">
+            [Please Note Auto Refund Will Result In Instant Adjustment]
+          </label>
+
+          <div *ngIf="autoRefund">
+            <form [formGroup]="refundForm">
+              <div class="row">
+                <div class="col-md-3">
+                  <Label>Airline Charge</Label> <br />
+                  <input type="number" (keyup)="onChargeChange()" formControlName="cancellationCharge"
+                    class="form-control" placeholder="cancellation Charge">
+                </div>
+                <div class="col-md-3">
+                  <Label>Service Charge</Label> <br />
+                  <input type="number" (keyup)="onChargeChange()" class="form-control" formControlName="serviceCharge"
+                    placeholder="Service Charge">
+                </div>
+                <div class="col-md-3">
+                  <Label>Ticket Price</Label> <br />
+                  <label class="form-label">{{ticketingPrice}}</label>
+                </div>
+                <div class="col-md-3">
+                  <Label>Refund Amount</Label><br />
+                  <label class="form-label">{{ refundForm.controls.amount.value | number }}</label>
+                </div>
+              </div>
+              <div class="row" style="margin-top: 1rem">
+                <div class="col-12">
+                  <Label>Auto Refund Remarks</Label>
+                  <input type="text" formControlName="remarks" class="form-control" placeholder="Remarks">
+                </div>
+              </div>
+            </form>
+          </div>
+          <!--          <pre>{{refundForm.value|json}}</pre>-->
+        </div>
+
+        <div class="form-group">
+          <label>Remarks</label>
+          <textarea class="form-control" formControlName="remarks" rows="3" placeholder="Remarks"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>PIN<span style="color: red">*</span></label>
+          <input type="password" class="form-control" formControlName="pin" placeholder="PIN">
+        </div>
+        <div class="form-group" *ngIf="currentStatus=='BookingConfirmed' || currentStatus=='TicketConfirmed'">
+          <input type="radio" formControlName="payMode" [value]="true">&nbsp; With Pay
+          <input type="radio" formControlName="payMode" [value]="false">&nbsp; Without Pay
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+  <button *ngIf="data !== undefined && this.data?.statusFor === 'Booking'" type="button" class="btn btn-success"
+    (click)="onBookingChangeStatusSubmit()">{{ btnOkText }}</button>
+  <button *ngIf="data !== undefined && this.data?.statusFor === 'Ticket'" type="button" class="btn btn-success"
+    (click)="onTicketChangeStatusSubmit()">{{ btnOkText }}</button>
+</div>

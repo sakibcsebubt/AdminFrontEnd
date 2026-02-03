@@ -1,0 +1,10 @@
+Release Date 28-01-2025
+Version: 1.28.0
+
+New Requirement Implementation: 
+	1. Reconciliation with ledger and sales.
+	2. Suspicious discount detector. 
+	3. Carry forward list showing for Reconciliation.
+	4. Import PNR calculating feature update.
+
+   

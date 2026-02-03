@@ -1,0 +1,100 @@
+<div class="container-fluid" id="search">
+    <h5>Category List</h5>
+    <div class="card" style="min-height: 80px">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-9">
+                    <label>Category</label>
+                    <input class="form-control" type="text" [(ngModel)]="categorySearchString">
+                </div>
+                <div class="col-md-3">
+                    <label>Language</label>
+                    <ng-select [(ngModel)]="languageSearchString">
+                        <ng-option [value]=languages.All>All</ng-option>
+                        <ng-option [value]=languages.En>English</ng-option>
+                        <ng-option [value]=languages.Bn>বাংলা</ng-option>
+                    </ng-select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <div style="padding-top: 1.8rem">
+                        <button type="button" (click)="clear()" class="btn btn-warning">
+                            Clear</button>&nbsp;
+                        <button type="button" (click)="search()" class="btn btn-primary">
+                            Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <div>
+                <button type="button" (click)="openCreateUpdateModal(false, null)" class="btn btn-primary float-right mb-2">
+                    Add New
+                </button>
+                <table class="table table-cart table-bordered">
+                    <thead class="headingFixedTop">
+                        <tr>
+                            <th style="width:50px">SL</th>
+                            <th style="width: auto">Category Name</th>
+                            <th style="width:150px">Code</th>
+                            <th style="width:80px">Language</th>
+                            <th style="width:150px">Created Date</th>
+                            <th style="width: 120px;">Status</th>
+                            <th style="width:150px">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            *ngFor="let data of allowedCategoryList | paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                            <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                            <td>{{ data.categoryName }} </td>
+                            <td>{{ data.code }} </td>
+                            <td>{{ data.language }} </td>
+                            <td>{{ data.createdDate | date : "yyyy-MM-dd" }} </td>
+                            <td>
+                                <button class="btn btn" (click)="changeIsActiveStatus(data)"
+                                [title]="data.isActive ? 'Activated': 'Click To Active'"
+                                [ngClass]="data.isActive ? 'btn-success w-100 disabled':'btn-outline-success w-100'">
+                                {{ data.isActive ? 'Inactive' : 'Active'}}
+                              </button>
+                            </td>
+                            <td>
+                                <button title="Update" class="btn btn-outline-warning btn-sm mr-1"
+                                    (click)="openCreateUpdateModal(true, data)">
+                                    <i class="fa fa-pencil-square-o"></i>
+                                </button>
+                                <button title="Delete" class="btn btn-outline-primary btn-sm mr-1"
+                                    (click)="openDeleteModal(data)">
+                                    <i class="fa fa-trash-o"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" (click)="openLogHistory(data)"
+                                      title="Show History">
+                                      <i class="fa fa-history"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr *ngIf="!allowedCategoryList || allowedCategoryList.length === 0">
+                            <td colspan="14" class="text-danger text-center"
+                                style="font-size: 1rem; font-style: italic">
+                                No Content Found!!
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls id="main" *ngIf="allowedCategoryList.length > 0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+              </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,106 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card tab2-card">
+        <div class="card-header">
+          <h5> {{isEdit === false ? "Add" : "Edit"}} {{roleType == 1 ? "Employee" : "B2C"}} User </h5>
+        </div>
+        <div class="card-body tab2-card">
+          <ngb-tabset class="tab-coupon">
+            <ngb-tab title="Account">
+              <ng-template ngbTabContent>
+                <div class="tab-pane fade active show" id="account" role="tabpanel"
+                     aria-labelledby="account-tab">
+                  <form [formGroup]="accountForm" class="needs-validation user-add">
+                    <h4>Account Details</h4>
+                    <div class="form-group row">
+                      <label class="col-xl-3 col-md-4"><span>*</span> Role Permission</label>
+                      <ng-select class="col-xl-8 col-md-7" formControlName="roleId" placeholder="Choose a Role">
+                        <ng-option *ngFor="let a of role_List" [value]="a.id">{{a.name}}</ng-option>
+                      </ng-select>
+                    </div>
+
+                    <div class="form-group row">
+                      <label class="col-xl-3 col-md-4"><span>*</span> Full Name</label>
+                      <input class="form-control col-xl-8 col-md-7" placeholder="Full Name" formControlName="fullName"
+                             type="text">
+                    </div>
+
+                    <div class="form-group row">
+                      <label class="col-xl-3 col-md-4"><span>*</span> Email</label>
+                      <div class="col-xl-8 col-md-7" style="padding: 0">
+                        <input class="form-control col-12" placeholder="Email" formControlName="email"
+                               type="text">
+                        <small
+                          *ngIf="this.accountForm.get('email').hasError('pattern') && (this.accountForm.get('email').touched)"
+                          style="color: red">Please Insert a valid email</small>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-xl-3 col-md-4"><span>*</span> Mobile</label>
+                      <input class="form-control col-xl-8 col-md-7" placeholder="Mobile" formControlName="mobile"
+                             type="text">
+                    </div>
+                    <div class="form-group row" *ngIf="isEdit==false">
+                      <label class="col-xl-3 col-md-4"><span>*</span> Password</label>
+                      <div class="col-xl-8 col-md-7" style="padding: 0">
+                        <input class="form-control col-12" placeholder="Password" formControlName="password"
+                               type="password">
+                        <small
+                          *ngIf="this.accountForm.get('password').hasError('pattern') && (this.accountForm.get('password').touched)"
+                          style="color: red">Please Insert At Least 1 Capital, 1 Small, 1 Numeric & 1 Special Character.
+                          Min Length 8. Max Length 32</small>
+                      </div>
+                    </div>
+                    <div class="form-group row" *ngIf="isEdit==false">
+                      <label class="col-xl-3 col-md-4"><span>*</span> Confirm Password</label>
+                      <div class="col-xl-8 col-md-7" style="padding: 0">
+                        <input class="form-control col-12" placeholder="Confirm Password"
+                               formControlName="confirmpassword" type="password">
+                        <small
+                          *ngIf="this.accountForm.get('password').value !== this.accountForm.get('confirmpassword').value && (this.accountForm.get('confirmpassword').touched)"
+                          style="color: red">Woo!! Confirm Password Does Not Match With Password</small>
+                      </div>
+                    </div>
+
+                    <div class="" *ngIf="roleType==1">
+                      <div class="form-group row">
+                        <label class="col-xl-3 col-md-4"><span></span> Employee Id</label>
+                        <input class="form-control col-xl-8 col-md-7" placeholder="Employee Id"
+                               formControlName="employeeId" type="text">
+                      </div>
+                      <div class="form-group row">
+                        <label class="col-xl-3 col-md-4"><span></span> Department</label>
+                        <ng-select class="col-xl-8 col-md-7" formControlName="departmentId" placeholder="Department">
+                          <ng-option *ngFor="let a of department_list" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                      </div>
+                      <div class="form-group row">
+                        <label class="col-xl-3 col-md-4"><span></span> Designation</label>
+                        <ng-select class="col-xl-8 col-md-7" formControlName="designationId" placeholder="Designation">
+                          <ng-option *ngFor="let a of designation_list" [value]="a.id">{{a.name}}</ng-option>
+                        </ng-select>
+                      </div>
+                    </div>
+
+                  </form>
+                </div>
+              </ng-template>
+            </ngb-tab>
+            <ngb-tab>
+
+            </ngb-tab>
+          </ngb-tabset>
+          <div class="pull-right">
+            <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+            <!-- <button type="button" (click)="onSubmit()" [disabled]="accountForm.invalid" class="btn btn-primary">Save</button> -->
+            <button type="button" (click)="onSubmit()" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- <pre>{{accountForm.value |json}}</pre> -->
+</div>
+<!-- Container-fluid Ends-->

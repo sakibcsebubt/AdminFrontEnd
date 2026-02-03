@@ -1,0 +1,252 @@
+<div class="container-fluid" id="search">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="toggle-search">
+                <h5> Reissue Quotation List |
+                    <span style="color: teal;">
+                        Status: {{ stateText }}
+                    </span>
+                </h5>
+                <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                    (click)="searchCollapse()">
+                    <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                        [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+                </button>
+            </div>
+            <div class="card" [ngbCollapse]="isCollapsed" style="margin-bottom: 5px;">
+                <div class="card-body">
+                    <form [formGroup]="searchForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label>Agent</label>
+                                <ng-select formControlName="agentId" placeholder="Agent">
+                                    <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3" *ngIf="urlStatus=='Quoted'">
+                                <label>Status</label>
+                                <ng-select formControlName="status" placeholder="Status" [clearable]="false">
+                                    <ng-option *ngFor="let a of statusList" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3">
+                                <label>{{SearchDateOn}} Date From</label>
+                                <input type="date" class="form-control" formControlName="dateFrom">
+                            </div>
+                            <div class="col-md-3">
+                                <label>{{SearchDateOn}} Date To</label>
+                                <input type="date" class="form-control" formControlName="dateTo">
+                            </div>
+                            <div class="col-md-3">
+                                <label>Supplier PNR</label>
+                                <input type="text" class="form-control" placeholder="PNR" formControlName="pnr">
+                            </div>
+                            <div class="col-md-3">
+                                <label>Booking Id</label>
+                                <input type="text" class="form-control" placeholder="Booking Id"
+                                    formControlName="uniqueTransId">
+                            </div>
+                            <div class="col-md-3">
+                                <label>Item Per page</label>
+                                <ng-select formControlName="pageSize" placeholder="Item Per Page" [clearable]="false">
+                                    <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-12" style="padding-top: 1rem">
+                                <div class="pull-left">
+                                    <div class="btn-group" *ngIf="currentStatus !== 'Quoted'">
+                                        <button type="button" class="btn btn-primary" (click)="SetDate(0)">Today
+                                        </button>&nbsp;
+                                        <button type="button" class="btn btn-primary" (click)="SetDate(6)">7
+                                            Days
+                                        </button>&nbsp;
+                                        <button type="button" class="btn btn-primary" (click)="SetDate(29)">30
+                                            Days
+                                        </button> &nbsp;&nbsp;
+                                    </div>
+
+                                    <div class="btn-group">
+                                        <button type="button" (click)="clearForm()" class="btn btn-warning">
+                                            Clear
+                                        </button>&nbsp;
+                                        <button type="button" (click)="search()" class="btn btn-primary">
+                                            Search
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- <div class="pull-right">
+                                    <div class="btn-group">
+                                        <button class="btn btn-success" (click)="fileDownloadExcel('CSV')">CSV
+                                        </button>
+                                        <button class="btn btn-info" (click)="fileDownloadExcel('EXCEL')">EXCEL
+                                        </button>
+                                    </div>
+                                    &nbsp;
+                                    <button class="btn btn-primary" (click)="OpenEntry(null)">Add New
+                                    </button>
+                                </div> -->
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid">
+    <div style="margin: 1px">
+        <div class="card" id="auto-height" style="overflow: auto;">
+            <div class="card-body" style="overflow: auto;">
+                <table class="table" style="width:max-content; min-width: 100%; border-spacing: 0;"
+                    *ngIf="dataList?.length>0">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">#</th>
+                            <th rowspan="2">Booking Id</th>
+                            <th rowspan="2">Agent</th>
+                            <th rowspan="2"
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important; ">
+                            </th>
+                            <th rowspan="2">Supplier PNR</th>
+                            <th rowspan="2"
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important; ">
+                            </th>
+                            <th rowspan="2">Ticket Numbers</th>
+                            <th rowspan="2">Passenger</th>
+                            <th rowspan="2"
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important; ">
+                            </th>
+                            <th rowspan="2" class="text-right">Airline Fee</th>
+                            <th rowspan="2" class="text-right">Service Charge</th>
+                            <th colspan="6" class="text-center bg-colored-deep">Fare Difference</th>
+                            <th rowspan="2" class="text-right">Total Amount</th>
+                            <th rowspan="2"
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important; ">
+                            </th>
+                            <th rowspan="2">Quotation Date</th>
+                            <th rowspan="2">Last Update</th>
+                            <th rowspan="2">Action</th>
+                        </tr>
+                        <tr>
+                            <th class="text-right bg-colored-deep">Base</th>
+                            <th class="text-right bg-colored-deep">Tax</th>
+                            <th class="text-right bg-colored-deep">AIT</th>
+                            <th class="text-right bg-colored-deep">Markup</th>
+                            <th class="text-right bg-colored-deep">Discount</th>
+                            <!-- <th class="text-right">Commission</th> -->
+                            <th class="text-right bg-colored-deep">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            *ngFor="let item of dataList | paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                            <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                            <td>
+                                <span (click)="openTicket(item.bookingId)" style="color:deeppink; cursor: pointer;">
+                                    {{item.bookingId}}
+                                </span>
+                            </td>
+                            <td>
+                                <span style="color:gray">
+                                    ({{item.agentCode}})
+                                </span><br>
+                                {{item.agentName}}
+                            </td>
+                            <td
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important;">
+                                <span style="color: rgb(51, 51, 126);">|</span>
+                            </td>
+                            <td>{{item.supplierPNR}}</td>
+                            <td
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important;">
+                                <span style="color: rgb(51, 51, 126);">|</span>
+                            </td>
+                            <td>{{item.ticketNumbers}}</td>
+                            <td>
+                                <span style="color:gray">
+                                    ({{item.passengerType}})
+                                </span><br>
+                                {{item.passengerName}}
+                            </td>
+                            <td
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important;">
+                                <span style="color: rgb(51, 51, 126);">|</span>
+                            </td>
+                            <td class="text-right">{{item.airlineFee | number:'0.2-2'}}</td>
+                            <td class="text-right">{{item.serviceCharge | number:'0.2-2'}}</td>
+                            <td class="text-right bg-colored">{{item.basePriceDifference || 0 | number:'0.2-2'}}</td>
+                            <td class="text-right bg-colored">{{item.taxPriceDifference || 0 | number:'0.2-2'}}</td>
+                            <td class="text-right bg-colored">{{item.aitDifference || 0 | number:'0.2-2'}}</td>
+                            <td class="text-right bg-colored">{{item.markupDifference || 0 | number:'0.2-2'}}</td>
+                            <td class="text-right bg-colored">{{item.discountDifference || 0 | number:'0.2-2'}}</td>
+                            <!-- <td class="text-right">{{item.commissionDifference || 0 | number:'0.2-2'}}</td> -->
+                            <td class="text-right bg-colored">{{item.totalFareDifference | number:'0.2-2'}}</td>
+                            <td class="text-right">{{item.totalReissueAmount | number:'0.2-2'}}</td>
+                            <td
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important;">
+                                <span style="color: rgb(51, 51, 126);">|</span>
+                            </td>
+                            <td>
+                                {{item.quotationDate|date:'dd-MM-yyyy'}}<br>
+                                <span style="color:gray">
+                                    ({{item.quotationDate|date:'hh:mm:ss a'}})
+                                </span>
+                            </td>
+                            <td>
+                                <span *ngIf="item.acceptedBy === null" [ngStyle]="{color: item.isExpired ? 'red' : ''}">
+                                    {{item.isExpired===true ? 'Expired' : 'Quoted | Expire Date'}} <br>
+                                    {{item.expireDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
+                                </span>
+                                <span *ngIf="item.acceptedBy && item.reissueStatus === 'Agent_Accepted'"
+                                    style="color: green">
+                                    Accepted By Agent <br>
+                                    <span style="color: gray">
+                                        {{item.acceptedDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
+                                    </span>
+                                </span>
+                                <span
+                                    *ngIf="item.rejectedBy && (item.reissueStatus === 'Admin_Rejected' || item.reissueStatus === 'Agent_Rejected')"
+                                    style="color: red">
+                                    <br>Rejected By {{item?.isRejectedByAdmin ? "Admin" : "Agent"}} <br>
+                                    <span style="color: gray">
+                                        {{item.rejectionDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
+                                    </span>
+                                </span>
+                                <span *ngIf="item.reissueStatus === 'Reissued'" style="color: green">
+                                    Reissued <br>
+                                    <span style="color: gray">
+                                        {{item.reissueDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
+                                    </span>
+                                </span>
+                            </td>
+
+                            <td>
+                                <i class="fa fa-quote-left fa-2x" title="View Quotation" style="cursor: pointer;"
+                                    (click)="openQuotationView(item?.requestId, item?.editCount)"
+                                    *ngIf="urlStatus=='Quoted'"></i>&nbsp;
+                                <i class="fa fa-quote-left fa-2x" title="Make Reissue" style="cursor: pointer;"
+                                    (click)="openMakeReissueForm(item?.requestId)"
+                                    *ngIf="urlStatus=='Pending'"></i>&nbsp;
+                                <i class="fa fa-history fa-2x" (click)="OpenHistory(item.ticketId)"
+                                    style="color:teal; cursor:pointer;"></i>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div *ngIf="dataList?.length<1"
+                    style="color: darkred; width: 100%; text-align: center; font-size: 1rem;">
+                    No Content
+                </div>
+            </div>
+            <div class="card-footer" style="padding: .5rem; padding-bottom: 0;">
+                <div class="text-center">
+                    <pagination-controls *ngIf="dataList.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

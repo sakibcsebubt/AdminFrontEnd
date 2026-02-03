@@ -1,0 +1,533 @@
+<div class="container-fluid">
+  <div id="ui-view" class="card">
+    <div>
+      <div class="card box-shadow">
+        <div class="card-body py-5">
+          <div class="px-5">
+            <h4 class="text-center pb-2">E-Ticket</h4>
+
+            <table class="table1 bg-white" style="border: none">
+              <tbody>
+                <tr>
+                  <td>
+                    <img src="{{ticketInfo?.isS3? (clientInfo?.s3URL+ticketInfo?.agentLogo):clientInfo?.logoName}}"
+                      alt="" style="width: 160px" id="agent-logo" (error)="ImageLoadFailed()">
+                  </td>
+                  <td class="text-right">
+                    <address>
+                      <span style="font-weight: bold; font-size: 1rem!important">{{ticketInfo?.agentName}}</span><br />
+                      <span style="font-size: 12px; margin-top:.5rem!important">{{ticketInfo?.agentAddress}}</span><br>
+                      <span style="font-size: 12px;"><i class="fa fa-phone"
+                          style="padding-right: 5px"></i>{{ticketInfo?.agentPhone}}</span><br>
+                      <span style="font-size: 12px;"><i class="fa fa-envelope"
+                          style="padding-right: 5px"></i>{{ticketInfo?.agentEmail}}</span><br>
+                    </address>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="row" style="font-size: 14px;">
+              <div class="col-sm-5">
+                <table style="border: none;">
+                  <tr>
+                    <th style="border: none !important; padding: 0 !important;">
+                      Booking Reference:
+                    </th>
+                    <th style="border: none!important; padding: 0 !important;">
+                      <input type="text" class="form-control" [value]="pnrInfo?.pnr" id="pnrInfo?.pnr"
+                        (keyup)="ChangePnrNumber('PNR', $event)">
+                    </th>
+                  </tr>
+                </table>
+              </div>
+              <div class="col-sm-4">
+
+              </div>
+              <div class="col-sm-3">
+                <table style="border: none;">
+                  <tr>
+                    <th style="border: none !important; padding: 0 !important;">
+                      Airlines PNR:
+                    </th>
+                    <th style="border: none!important; padding: 0 !important;">
+                      <input type="text" class="form-control" [value]="pnrInfo?.airLinesPNR" id="pnrInfo?.airLinesPNR"
+                        (keyup)="ChangePnrNumber('airLinesPNR', $event)">
+                    </th>
+                  </tr>
+                </table>
+              </div>
+            </div>
+            <div class="table-head">
+              <b>Passenger Information</b>
+            </div>
+            <table class="table bg-white" style="font-size: 14px; margin-top: 10px">
+              <tbody>
+                <tr class="text-center">
+                  <th style="text-align: left">Name</th>
+                  <th>Type</th>
+                  <th *ngIf="ticketInfo?.status !== 'Booked'">E-Ticket Number</th>
+                  <th>Booking ID</th>
+                  <th *ngIf="ticketInfo?.status !== 'Booked'">Ticket Issue Date</th>
+                  <th colspan="2" *ngIf="ticketInfo?.status === 'Booked'">Last Ticketing Time</th>
+                </tr>
+                <ng-container *ngFor="let data of reportList; let i = index">
+                  <tr>
+                    <td style="vertical-align: middle"> {{data.fullName.toUpperCase()}}</td>
+                    <td class="text-center" style="vertical-align: middle">{{data?.passengerTypeFull }}</td>
+                    <td class="text-center" style="vertical-align: middle" *ngIf="ticketInfo?.status !== 'Booked'">
+                      <table class="in-table">
+                        <tr>
+                          <td>
+                            <span *ngIf="data.prevoiusTicketNUmbers !== undefined && data.showPTN === true">
+                              <p *ngFor="let item of data.prevoiusTicketNUmbers"
+                                style="font-size: .7rem; margin:0; text-align: left">
+                                {{item.reissueNo === 0 ? 'Original' : 'Reissue No: ' + item.reissueNo}}
+                                => {{item.ticketNumbers}}
+                              </p>
+                            </span>
+                            <input type="text" class="form-control" [value]="data?.ticketNumbers"
+                              id="ticket{{data.ticketId}}" (keyup)="ChangeTicketNumber(data?.ticketId, $event)">
+                          </td>
+                          <td *ngIf="ticketInfo.isReissued === true">
+                            <i class="fa fa-info-circle" title="Previous Ticket Number(s)"
+                              (click)="GetPreviousTicketNumbers(ticketInfo.bookingId, data.fullName, data.ticketId)">
+                            </i>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                    <ng-container *ngIf="i===0">
+                      <td class="text-center" style="vertical-align: middle" [attr.rowspan]="reportList.length">
+                        {{data?.uniqueTransID}}</td>
+                      <td class="text-center" style="vertical-align: middle" *ngIf="ticketInfo?.status !== 'Booked'"
+                        [attr.rowspan]="reportList.length">{{ticketInfo?.issueDate | date: 'EEE, dd MMM,YY'}}</td>
+                      <td *ngIf="ticketInfo?.status === 'Booked'" [attr.rowspan]="reportList.length"
+                        style="vertical-align: middle">
+                        <input type="datetime-local" class="form-control" id="cltt"
+                          [value]="ticketInfo?.lastTicketingTime | date:'yyyy-MM-ddTHH:mm'">
+                      </td>
+                      <td *ngIf="ticketInfo?.status === 'Booked'" [attr.rowspan]="reportList.length"
+                        (click)="onLastTicketingTimeChange()" title="Update" style="vertical-align: middle">
+                        <i class="fa fa-check-circle-o" aria-hidden="true" style="cursor: pointer"></i>
+                      </td>
+                    </ng-container>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+
+            <div class="table-head">
+              <b>Flight Details</b>
+            </div>
+
+            <div class="bordered-div" *ngIf="segmentByGroup.length>0">
+              <div class="bordered-div" *ngFor="let x of segmentByGroup; let gIndex=index">
+                <div [ngClass]="x.canceled === true?'lineThrow':''">
+                  <ng-container *ngFor="let data of x.data; let segmentIndex=index">
+                    <span class="pull-left">
+                      <span class="ser-des">
+                        {{data.originCity}} ({{data.origin}}) <i class="fa fa-long-arrow-right"></i>
+                        {{data.destinationCity}}
+                        ({{data.destination}})
+                      </span>
+                      <br />
+                      <span class="airlineName">
+                        <table style="border: none;">
+                          <tr>
+                            <th style="border: none !important; padding: 0 !important;">
+                              <img [src]="GetAirlineLogoSrc(data.operationCarrier)" class="airline-logo" alt="">
+                              {{data.operationCarrierName}} ({{data.operationCarrier}} -
+                            </th>
+                            <th style="border: none!important; padding: 0 !important;" *ngIf="!x.canceled === true">
+                              <input id="flight{{data.id}}" type="text" [value]="data.flightNumber" class="form-control"
+                                style="width:80px; margin: 2px !important;"
+                                (keyup)="FlightNumberChanged($event, data.id, x.group)">
+                            </th>
+                            <th *ngIf="x.canceled === true" style="border: none!important; padding: 0 !important;">
+                              {{data.flightNumber}}
+                            </th>
+                            <th style="border: none!important; padding: 0 !important;">)</th>
+                          </tr>
+                        </table>
+                      </span>
+                    </span>
+                    <span *ngIf="x.canceled === true && segmentIndex===0" class="pull-right ser-des"
+                      style="color: darkred">
+                      CANCELED <br>
+                      <span style="font-size: .8rem">
+                        Refunded Amount: {{x.refundAmount}}
+                      </span>
+                    </span>
+
+                    <table class="table2" style="border: none; font-size: 14px; margin-top: 10px">
+                      <thead>
+                        <tr style="background-color: rgba(150,150,150,.5)">
+                          <th>Date</th>
+                          <th>Time</th>
+                          <th>Flight Info</th>
+                          <th>Flight Time</th>
+                          <th>Cabin</th>
+                          <th>Baggage</th>
+                        </tr>
+                      </thead>
+                      <tr>
+                        <td *ngIf="x.canceled === true">
+                          {{data.departure | date: 'EEE, dd MMM,YY'}}<br />
+                          {{data.arrival | date: 'EEE, dd MMM,YY'}}
+                        </td>
+                        <td *ngIf="!x.canceled === true">
+                          <div class="input-group input-grp-p" style="margin-bottom: 0.25rem; margin-top: 0.25rem">
+                            <input class="datepicker-here form-control digits" id="departureDate{{data.id}}"
+                              (click)="f.toggle()" readonly ngbDatepicker #f="ngbDatepicker"
+                              (dateSelect)="DateChanged($event, data.id, true, x.group)"
+                              [value]="commonService.GetNgDateFromString(data.departure)"
+                              [minDate]="commonService.GetNgDateFromString(today,true)">
+                            <div class="input-group-append">
+                              <button class="btn calendar" (click)="f.toggle()" type="button">
+                                <i class="fa fa-calendar"></i>
+                              </button>
+                            </div>
+                          </div>
+                          <div class="input-group input-grp-p">
+                            <input class="datepicker-here form-control digits" id="arrivalDate{{data.id}}"
+                              (click)="g.toggle()" readonly ngbDatepicker #g="ngbDatepicker"
+                              (dateSelect)="DateChanged($event, data.id, false, x.group)"
+                              [value]="commonService.GetNgDateFromString(data.arrival)"
+                              [minDate]="commonService.GetNgDateFromString(today,true)">
+                            <div class="input-group-append">
+                              <button class="btn calendar" (click)="g.toggle()" type="button"><i
+                                  class="fa fa-calendar"></i></button>
+                            </div>
+                          </div>
+                        </td>
+                        <td *ngIf="x.canceled === true">
+                          {{data.departure | date: clientInfo.timeFormat}}<br />
+                          {{data.arrival | date:clientInfo.timeFormat}}
+                        </td>
+                        <td *ngIf="!x.canceled === true">
+                          <input id="departureTime{{data.id}}" type="time" class="form-control"
+                            [value]="data.departure| date:'HH:mm'" (change)="TimeChanged($event, data.id,true, x.group)"
+                            style="margin-bottom: 0.25rem; margin-top: 0.25rem">
+
+                          <input id="arrivalTime{{data.id}}" type="time" class="form-control"
+                            [value]="data.arrival| date:'HH:mm'" (change)="TimeChanged($event, data.id,false, x.group)">
+                        </td>
+                        <td>
+                          Departs <b>{{data.originCity}} ({{data.origin}})</b>
+                          <span *ngIf="data.originTerminal !== null"> | Terminal: {{data.originTerminal}}</span>
+                          <br />
+                          Arrives <b>{{data.destinationCity}} ({{data.destination}})</b>
+                          <span *ngIf="data.destinationTerminal !== null"> | Terminal:
+                            {{data.destinationTerminal}}</span>
+                        </td>
+                        <td>{{data.travelTime}}</td>
+                        <td>
+                          <table style="width: 100%">
+                            <tr>
+                              <td>
+                                {{data.cabinClass}}
+                                <span *ngIf="x.canceled === true">
+                                  ({{data.bookingCode}})
+                                </span>
+                              </td>
+                              <td *ngIf="!x.canceled === true">
+                                <input id="cabin{{data.id}}" type="text" class="form-control" [value]="data.bookingCode"
+                                  style="width:80px;" (keyup)="RbdChanged($event, data.id, x.group)">
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                        <td *ngIf="x.canceled === true">
+                          <ng-container *ngIf="adtExists">
+                            Adult
+                            <i class="fa fa-long-arrow-right"></i> Check-in:
+                            {{getJsonFromString(data.baggageInfo, 'ADT')?.Amount}}
+                            {{getJsonFromString(data.baggageInfo, 'ADT')?.Units}}
+                            <br />
+                          </ng-container>
+                          <ng-container *ngIf="cnnExists || chdExists">
+                            Child <i class="fa fa-long-arrow-right"></i> Check-in:
+                            {{getJsonFromString(data.baggageInfo, 'CNN')?.Amount}}
+                            {{getJsonFromString(data.baggageInfo, 'CNN')?.Units}}
+                            <br />
+                          </ng-container>
+                          <ng-container *ngIf="infExists">
+                            Infant
+                            <i class="fa fa-long-arrow-right"></i> Check-in:
+                            {{getJsonFromString(data.baggageInfo, 'INF')?.Amount}}
+                            {{getJsonFromString(data.baggageInfo, 'INF')?.Units}}
+                          </ng-container>
+                        </td>
+                        <td *ngIf="!x.canceled === true">
+                          <table style="font-size: .7rem; margin: 0; vertical-align: middle; width: 100%"
+                            class="table bg-white">
+                            <tbody>
+                              <ng-container *ngIf="adtExists">
+                                <tr>
+                                  <td style="vertical-align: middle; padding: 0 !important; text-align: right;">Adult
+                                    <i class="fa fa-long-arrow-right"></i> Check in:
+                                  </td>
+                                  <td style="vertical-align: middle; width: 60px">
+                                    <input type="number" class="form-control"
+                                      (keyup)="BagAmountChange(data.id, $event,gIndex, segmentIndex, 0)"
+                                      [value]="StringToNumber(getJsonFromString(data.baggageInfo,'ADT')?.Amount)">
+                                  </td>
+                                  <td style="vertical-align: middle; padding: 0 !important; width: 100px">
+                                    <ng-select [ngModel]="getJsonFromString(data.baggageInfo,'ADT')?.Units"
+                                      [clearable]="false"
+                                      (ngModelChange)="BagUnitChange(data.id, $event,gIndex, segmentIndex)">
+                                      <ng-option *ngFor="let item of unitesType"
+                                        [value]="item.id">{{item.name}}</ng-option>
+                                    </ng-select>
+                                  </td>
+                                </tr>
+                              </ng-container>
+                              <ng-container *ngIf="cnnExists || chdExists">
+                                <tr>
+                                  <td style="vertical-align: middle; padding: 0 !important; text-align: right;">Child <i
+                                      class="fa fa-long-arrow-right"></i> Check in:
+                                  </td>
+                                  <td style="vertical-align: middle; width: 60px">
+                                    <input type="number" class="form-control"
+                                      (keyup)="BagAmountChange(data.id, $event,gIndex, segmentIndex, 1)"
+                                      [value]="StringToNumber(getJsonFromString(data.baggageInfo,'CNN')?.Amount)">
+                                  </td>
+                                  <td style="vertical-align: middle; padding: 0 !important;">
+                                    <ng-select [ngModel]="getJsonFromString(data.baggageInfo,'CNN')?.Units"
+                                      [clearable]="false"
+                                      (ngModelChange)="BagUnitChange(data.id, $event,gIndex, segmentIndex)" class="a">
+                                      <ng-option *ngFor="let item of unitesType"
+                                        [value]="item.id">{{item.name}}</ng-option>
+                                    </ng-select>
+                                  </td>
+                                </tr>
+                              </ng-container>
+                              <ng-container *ngIf="infExists">
+                                <tr>
+                                  <td style="vertical-align: middle; padding: 0 !important; text-align: right;">Infant
+                                    <i class="fa fa-long-arrow-right"></i> Check in:
+                                  </td>
+                                  <td style="vertical-align: middle; width: 60px">
+                                    <input type="number" class="form-control"
+                                      (keyup)="BagAmountChange(data.id, $event,gIndex, segmentIndex, 2)"
+                                      [value]="StringToNumber(getJsonFromString(data.baggageInfo,'INF')?.Amount)">
+                                  </td>
+                                  <td style="vertical-align: middle; padding: 0 !important;">
+                                    <ng-select [ngModel]="getJsonFromString(data.baggageInfo,'INF')?.Units"
+                                      [clearable]="false"
+                                      (ngModelChange)="BagUnitChange(data.id, $event,gIndex, segmentIndex)" class="a">
+                                      <ng-option *ngFor="let item of unitesType"
+                                        [value]="item.id">{{item.name}}</ng-option>
+                                    </ng-select>
+                                  </td>
+                                </tr>
+                              </ng-container>
+                            </tbody>
+                          </table>
+                        </td>
+                      </tr>
+                      <tbody>
+                      </tbody>
+                    </table>
+                    <div style="padding: .5rem" *ngIf="segmentIndex < x.data.length-1"></div>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-head" *ngIf="!hideFare">
+              <b>Fare Details</b>
+            </div>
+
+            <table class="table bg-white" style="font-size: 14px; margin-top: 10px" *ngIf="!hideFare">
+              <tbody>
+                <tr class="text-right">
+                  <th style="text-align: left">Type</th>
+                  <th>Base Fare</th>
+                  <th>Tax</th>
+                  <th>AIT</th>
+                  <th>Discount</th>
+                  <th>Tax Discount</th>
+                  <th>Extra Baggage Charge</th>
+                  <th>Previous Additional Collection</th>
+                  <th>Additional Collection</th>
+                  <th>Person</th>
+                  <th>Total</th>
+                </tr>
+                <ng-container *ngFor="let data of breakdownList; let i = index">
+                  <tr class="text-right">
+                    <td style="text-align: left">{{data?.passengerTypeFull }}</td>
+                    <td>{{(data.basePrice + individualMarkup)| number: '1.2-2'}}</td>
+                    <td>{{(data.tax | number: '1.2-2')}}</td>
+                    <td>{{(data.ait | number: '1.2-2')}}</td>
+                    <td>{{(data.discount | number: '1.2-2')}}</td>
+                    <td>{{(data.totalTaxCommission | number: '1.2-2')}}</td>
+                    <td>{{(data.extraBaggageCharge | number: '1.2-2')}}</td>
+                    <td>{{(data.reissueCharge | number: '1.2-2')}}</td>
+                    <td>
+                      <input type="number" class="form-control" id="additional{{data.id}}"
+                        (keyup)="AdditionalCollectionChanged(data.passengerType, $event, 'additional'+data.id)">
+                    </td>
+                    <td>{{data.passengerCount}}</td>
+                    <td>{{((data.totalPrice + this.individualMarkup) * data.passengerCount | number: '1.2-2')}}</td>
+                  </tr>
+                </ng-container>
+
+                <tr *ngIf="penalty?.length > 0">
+                  <th class="text-right" colspan="10">Additional Collection</th>
+                  <th class="text-right">{{totalAdditionalPrice | number: '1.2-2'}}</th>
+                </tr>
+                <tr *ngIf="extraServiceExists">
+                  <th class="text-right" colspan="10">Total Extra Service Price</th>
+                  <th class="text-right">{{totalExtraServiceCharge | number: '1.2-2'}}</th>
+                </tr>
+                <tr *ngIf="totalServiceCharge>0">
+                  <th class="text-right" colspan="10">Total Ticket Import Service Charge</th>
+                  <th class="text-right">{{totalServiceCharge | number: '1.2-2'}}</th>
+                </tr>
+                <tr>
+                  <th class="text-right" colspan="10">Grand Total</th>
+                  <th class="text-right">
+                    {{TotalPrice + totalAdditionalPrice + totalExtraBaggageCharge + totalExtraServiceCharge +
+                    newAdditionalPrice+totalServiceCharge | number:'1.2-2'}}
+                  </th>
+                </tr>
+                <tr *ngIf="totalPenalty > 0">
+                  <th class="text-right" colspan="10">Total Previous Exchange Penalty</th>
+                  <th class="text-right">{{totalPenalty | number: '1.2-2'}}</th>
+                </tr>
+                <tr>
+                  <th class="text-right" colspan="10">Exchange Penalty</th>
+                  <th class="text-right">
+                    <input type="number" id="penalty" class="form-control" [(ngModel)]="dataToSendToServer.penalty"
+                      (keyup)="PenaltyChanged()">
+                  </th>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="table-head" *ngIf="extraServiceExists">
+              <b>Extra Services</b>
+            </div>
+
+            <table class="table bg-white" style="font-size: 14px; margin-top: 10px" *ngIf="extraServiceExists">
+              <tbody>
+                <tr class="text-center">
+                  <th style="text-align: left">Passenger Name</th>
+                  <th style="text-align: left">Type Of Service</th>
+                  <th style="text-align: left">Segment</th>
+                  <th style="text-align: left">Service Name</th>
+                  <th style="text-align: right">Price</th>
+                </tr>
+                <ng-container *ngFor="let data of extraService; let i = index">
+                  <tr *ngIf="data.valid===true">
+                    <td> {{data.paxName}}</td>
+                    <td>{{data?.typeOfServices}}</td>
+                    <td>{{data?.segment}}</td>
+                    <td>{{data?.name}}</td>
+                    <th class="text-right">
+                      {{data?.price | number:'1.2-2'}}
+                    </th>
+                  </tr>
+                </ng-container>
+                <tr>
+                  <th colspan="4" class="text-right">Total Extra Service Price</th>
+                  <th class="text-right">{{totalExtraServiceCharge | number:'1.2-2'}}</th>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="width:100%; height: 20px;" *ngIf="this.reportList[0]?.passengerType === 'INF'">
+              <button class="pull-right btn btn-secondary-gradien" style="cursor: not-allowed">Infant Ticket Can Not Be
+                Re-Issued
+              </button>
+            </div>
+            <div style="width:100%; height: 20px;" *ngIf="(this.reportList[0]?.passengerType !== 'INF') &&
+                        this.ticketInfo?.refundStatus === null">
+              <button class="pull-right btn btn-primary" (click)="isAgentHaultStatus()">Save</button>
+            </div>
+            <div style="width:100%; height: 20px;" *ngIf="this.ticketInfo?.refundStatus !== null">
+              <button class="pull-right btn btn-danger-gradien" style="cursor: not-allowed">Some or all the ticket in
+                this booking has been refunded or pending for refund. Can not be re-issued
+              </button>
+            </div>
+
+            <div class="notice-head">
+              <b>Important Notice</b>
+            </div>
+
+            <table class="notice-table">
+              <thead>
+                <tr>
+                  <th>E-Ticket Notice:</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    Carriage and other services provided by the carrier are subject to conditions of carriage which are
+                    here by incorporated by reference. These conditions may be obtained from the issuing carrier.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="notice-table">
+              <thead>
+                <tr>
+                  <th>Passport/Visa/Health:</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    Please ensure that you have all the required travel documents for your entire journey - i.e. valid
+                    passport & necessary Visas - and that you have had the recommended vaccinations / immunizations for
+                    your destination(s).
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="notice-table">
+              <thead>
+                <tr>
+                  <th>Carry-on Baggage Allowance:</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    LIMIT: 1 Carry-On bag per passenger / SIZE LIMIT: 22in x 15in x 8in (L+W+H=45 inches) / WEIGHT
+                    LIMIT:
+                    Max weight 7 kg / 15 lb.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="notice-table">
+              <thead>
+                <tr>
+                  <th>Reporting Time:</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    Flights open for check-in 1 hour before scheduled departure time on domestic flights and 3 hours
+                    before scheduled departure time on international flights. Passengers must check-in 1 hour before
+                    flight departure. Check -in counters close 30 minutes before flight departure for domestic, and 90
+                    minutes before the scheduled departure for international flights.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

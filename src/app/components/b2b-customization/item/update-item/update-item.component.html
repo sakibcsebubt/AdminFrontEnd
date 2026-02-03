@@ -1,0 +1,31 @@
+
+<div class="modal-header">
+    <h4>Update Item</h4>
+</div>
+
+<div class="modal-body" style="height: auto;">
+    <div class="row">
+            <div class="form-group col-12">
+                <label for="selectedLanguage">Language</label>
+                <ng-select id="selectedLanguage" [(ngModel)]="selectedLanguage">
+                    <ng-option [value]="languages.En">En</ng-option>
+                    <ng-option [value]="languages.Bn">Bn</ng-option>
+                </ng-select>
+            </div>
+            <div class="form-group col-12">
+                <div class="form-group">
+                    <label for="itemName">Item Description</label>
+                    <textarea id="itemName" class="form-control" [(ngModel)]="updateItem" style="height: 100px;"></textarea>
+                </div>
+            </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-outline-success ml-2" (click)="submitUpdate(data)" style="margin-top: .8rem">
+        Update
+    </button>
+    <button class="btn btn-outline-primary ml-2" (click)="CancelEntry()" style="margin-top: .8rem">
+        Cancel
+    </button>
+</div>

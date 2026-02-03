@@ -1,0 +1,50 @@
+.ng-select {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.card1 {
+  height: 60px !important;
+  margin: .1rem;
+}
+
+.card .card-body {
+  text-align: center;
+  z-index: 2;
+  background-color: transparent;
+}
+
+.basic-form {
+  .flight-type {
+    width: 20%;
+    padding-left: 25px;
+    padding-top: 15px;
+  }
+
+  .markup-type {
+    width: 30%;
+    padding-left: 25px;
+    padding-top: 15px;
+  }
+
+  .flat-type {
+    width: 20%;
+    padding-left: 25px;
+    padding-top: 15px;
+  }
+
+  .table1{
+    width: 100%;
+    border: 1px solid gray;
+    color: black;
+  }
+
+  .table1 th, .table1 td{
+    vertical-align: middle !important;
+    border: 1px solid gray;
+  }
+
+  table, table td,th{
+    vertical-align: middle;
+  }
+}

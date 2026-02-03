@@ -1,0 +1,46 @@
+<div class="container-fluid">
+    <h4>Default markup log history</h4>
+    <div class="card">
+        <div class="card-body">
+            <!-- <div class="card-title">
+                <ul>
+                    <li><b>Supplier :</b> {{historyData.apiTypeName}}</li>
+                    <li><b>Comission Type :</b> {{historyData.commissionTypeName}}</li>
+                    <li><b>Commission Value :</b> {{historyData.commissionValue}}</li>
+                    <li><b>Markup TypeName :</b> {{historyData.markupTypeName}}</li>
+                    <li><b>Markup Value:</b> {{historyData.markupValue}}</li>
+
+                </ul>
+                
+            </div> -->
+            <div style="overflow-y: hidden;">
+                <table class="table cart-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Update By</th>
+                            <th>Email</th>
+                            <th>Markup Type</th>
+                            <th>Markup Value</th>
+                            <th>Commission Type</th>
+                            <th>Commission Value</th>
+                            <th>Modified Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of logHistory; let i = index">
+                            <td>{{i+1}}</td>
+                            <td>{{item.fullName}}</td>
+                            <td>{{item.email}}</td>
+                            <td>{{item.markupTypeId === 1 ? 'Percent':'Flat'}}</td>
+                            <td>{{item.markupValue}}</td>
+                            <td>{{item.commissionTypeId === 1 ? 'Percent': item.commissionTypeId === 2 ? 'Flat' :''}}</td>
+                            <td>{{item.commissionValue}}</td>
+                            <td>{{item.modifiedDate | date:clientInfo.dateFormat }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

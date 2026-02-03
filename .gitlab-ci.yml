@@ -1,0 +1,28 @@
+variables:
+    Image_Name: adminfrontend
+    TAG: "${CI_PIPELINE_IID}"
+
+stages:
+    - build_stage
+    - deploy_stage
+
+build:
+    stage: build_stage
+    script:
+        - docker build -t $Image_Name:"$TAG" .
+    tags:
+        - tn-makefly-dev
+    only:
+        - Beta_ReCon_Report
+
+deploy:
+    stage: deploy_stage
+    image:
+        name: $Image_Name:"$TAG"
+    script:
+        - docker rm -f adminfrontend
+        - docker run -d -p 91:3000  --name adminfrontend --restart always $Image_Name:"$TAG"
+    tags:
+        - tn-makefly-dev
+    only:
+        - Beta_ReCon_Report

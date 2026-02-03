@@ -1,0 +1,126 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-12">
+      <div class="toggle-search">
+        <h5> Air Ticketing Report 
+          <!-- <span *ngIf="payloadFromDate===payloadToDate">{{payloadFromDate | date:'dd MMM, yyyy'}}]</span>
+          <span *ngIf="payloadFromDate!==payloadToDate">{{payloadFromDate | date:'dd MMM, yyyy'}}
+            - {{payloadToDate | date:'dd MMM, yyyy'}}]</span> -->
+        </h5>
+        <button type="button" class="btn btn-outline-primary" (click)="searchCollapse()"
+          [attr.aria-expanded]="!isCollapsed">
+          Search Ticketing
+        </button>
+      </div>
+      <div [ngbCollapse]="isCollapsed">
+
+        <div class="card tab2-card">
+          <div class="card-body tab2-card">
+            <form [formGroup]="reportForm" class="needs-validation user-add">
+              <div class="row">
+                <div class="col-md-3">
+                  <label>Agent</label>
+                  <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Agent">
+                    <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Booking Date From</label>
+                  <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Booking Date To</label>
+                  <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">GDS PNR</label>
+                  <input type="text" class="form-control col-xl-10 col-md-10" placeholder="PNR" formControlName="pnr">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Booking Id</label>
+                  <input type="text" class="form-control col-xl-10 col-md-10" placeholder="Booking Id"
+                    formControlName="uniqueTransId">
+                </div>
+                <div class="col-12" style="padding-top: 25px;">
+                  <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                  <button type="button" (click)="search()" class="btn btn-primary">Search</button>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Container-fluid Ends-->
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div style="overflow: auto; margin: 1px" id="auto-height">
+        <table class="table" style="width: 100%;">
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th>Agent</th>
+              <th>Pax Name</th>
+              <th>Booking Type</th>
+              <th>Booking Date</th>
+              <th>Issue Date</th>
+              <th>Departure Date Time</th>
+              <th>Arrival Date Time</th>
+              <th>Route</th>
+              <th>Airline</th>
+              <th>Booking Id</th>
+              <th>PNR</th>
+              <th>Ticket Number</th>
+              <th>Total Price</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+              <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+              <td><span title="{{data.agentName}}">{{data.agentCode}}</span></td>
+              <td>{{data.leadPaxName}}</td>
+              <td>{{data.bookingType}}</td>
+              <td>{{data.bookingDate | date: 'dd-MM-yyyy hh:mm a'}}</td>
+              <td>{{data.issueDate | date: 'dd-MM-yyyy hh:mm a'}}</td>
+
+              <td>
+                <ng-container *ngFor="let item of data.segmentInfoes">
+                  {{item.departure | date: 'dd-MM-yyyy hh:mm a' }} <br />
+                </ng-container>
+              </td>
+              <td>
+                <ng-container *ngFor="let item of data.segmentInfoes">
+                  {{item.arrival | date: 'dd-MM-yyyy hh:mm a' }}<br />
+                </ng-container>
+              </td>
+              <td title="{{data.routes}}">{{data.routes?.length > 7 ? data.routes?.substring(0, 7) + "..." :
+                data.routes}}</td>
+              <td>{{data.platingCarrier}}</td>
+              <!-- <td>{{ (data.origin == null ? '' : data.origin) + (data.destination == null ? '' : (data.journeyType == 'One Way' ? "&#x2192;" : data.journeyType == 'Round Trip' ? "&hArr;" : "&rArr;") + data.destination)}}</td> -->
+              <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.uniqueTransID}}</a></td>
+              <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.pnr}}</a></td>
+              <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.ticketNumber}}</a></td>
+              <td>{{data.ticketingPrice}}</td>
+              <td title="{{data.statusReason}}">{{data.status}}
+                <br /> {{data.refundStatus == null ? "" : "Refund " + data.refundStatus}}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="text-center">
+        <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)"></pagination-controls>
+      </div>
+
+    </div>
+  </div>
+</div>

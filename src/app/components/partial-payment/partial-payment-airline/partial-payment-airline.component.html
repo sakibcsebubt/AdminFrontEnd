@@ -1,0 +1,280 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <div class="float-left">
+        <h5>Allowed Airlines For Partial Payment</h5>
+      </div>
+
+      <div class="float-right">
+        <table>
+          <tr>
+            <td>Search By Airline &nbsp;</td>
+            <td style="width: 240px">
+              <ng-select [(ngModel)]="selectedAirlineIdForSearch">
+                <ng-option *ngFor="let a of airlines" [value]="a.id">
+                  {{ a.name }}
+                </ng-option>
+              </ng-select>
+            </td>
+            <td>
+              &nbsp;
+              <button class="btn btn-outline-success" (click)="getList()">
+                Search
+              </button>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div style="height: 55px">
+        <div class="float-right">
+          <button
+            *ngIf="entryListActive === false && nowUpdating === null"
+            class="btn btn-outline-primary"
+            style="margin-top: 0.8rem"
+            (click)="entryListActive = true"
+          >
+            Add New
+          </button>
+        </div>
+        <div class="float-right" *ngIf="entryListActive === true">
+          <table>
+            <tr>
+              <td>
+                <button
+                  class="btn btn-outline-primary ml-2"
+                  (click)="CancelEntry()"
+                  style="margin-top: 0.8rem"
+                >
+                  Cancel
+                </button>
+              </td>
+
+              <td *ngIf="selectedAirlineId">
+                <button
+                  class="btn btn-outline-success ml-2"
+                  (click)="addToList()"
+                  style="margin-top: 0.8rem"
+                >
+                  Add To List
+                </button>
+              </td>
+              <td style="width: 250px" class="pl-2">
+                Airline
+                <ng-select [(ngModel)]="selectedAirlineId">
+                  <ng-option *ngFor="let a of airlines" [value]="a.id">
+                    {{ a.name }}
+                  </ng-option>
+                </ng-select>
+              </td>
+              <td class="pl-2">
+                Minimum Payment In Percentage
+                <input class="form-control" [(ngModel)]="percentage" />
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <div
+        style="
+          overflow-x: auto;
+          max-height: 60vh;
+          overflow-y: auto;
+          margin-top: 1vh;
+        "
+        id="auto-height"
+      >
+        <table
+          class="table table-striped"
+          style="min-width: 1000px; width: 100%"
+        >
+          <thead>
+            <tr>
+              <th style="min-width: 50px">SL</th>
+              <th>Name</th>
+              <th style="min-width: 50px">Code</th>
+              <th style="min-width: 100px">Status</th>
+              <th style="min-width: 100px">Partial Payment (%)</th>
+              <th style="min-width: 100px">Group Fare Status</th>
+              <th style="min-width: 100px">Group Fare Partial Payment (%)</th>
+              <th style="min-width: 70px">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="
+                let item of allowedAirlines
+                  | paginate
+                    : {
+                        id: 'for-main',
+                        itemsPerPage: pageSize,
+                        currentPage: pageNo,
+                        totalItems: totalRecords
+                      };
+                let i = index
+              "
+            >
+              <td>{{ (pageNo - 1) * pageSize + i + 1 }}</td>
+              <td>{{ item.name }}</td>
+              <td>{{ item.code }}</td>
+              <td>
+                <button
+                  class="btn"
+                  style="width: 90px"
+                  [ngClass]="
+                    item.activeForPartialPayment === true
+                      ? 'btn-outline-success'
+                      : 'btn-outline-primary'
+                  "
+                  (click)="toggle(item)"
+                >
+                  {{
+                    item.activeForPartialPayment === true
+                      ? "Active"
+                      : "In-Active"
+                  }}
+                </button>
+              </td>
+              <td
+                (mouseenter)="showUpdate(item.id + 'u')"
+                (mouseleave)="hideUpdate(item.id + 'u')"
+                style="vertical-align: middle"
+              >
+                <div class="float-left">
+                  <span *ngIf="item.id + 'u' !== nowUpdating">
+                    {{ item.partialPaymentPercentage | number : "0.2-2" }}
+                  </span>
+                  <span *ngIf="item.id + 'u' === nowUpdating">
+                    <input
+                      class="form-control"
+                      [(ngModel)]="updatePercentage"
+                    />
+                  </span>
+                </div>
+                <div class="float-right">
+                  <button
+                    *ngIf="
+                      item.id + 'u' === currentActiveUpdateBtnId &&
+                      nowUpdating === null
+                    "
+                    class="btn btn-outline-info"
+                    (click)="
+                      Update(item.id + 'u', item.partialPaymentPercentage)
+                    "
+                    id="{{ item.id + 'u' }}"
+                  >
+                    Update
+                  </button>
+                  <button
+                    *ngIf="item.id + 'u' === nowUpdating"
+                    class="btn btn-outline-primary mt-1"
+                    (click)="cancelUpdate()"
+                    id="{{ item.id + 'u' }}"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    (click)="submitUpdate(item.id)"
+                    *ngIf="item.id + 'u' === nowUpdating"
+                    class="btn btn-outline-success ml-1 mr-1 mt-1"
+                  >
+                    Save
+                  </button>
+                </div>
+              </td>
+              <td>
+                <button
+                  class="btn"
+                  style="width: 90px"
+                  [ngClass]="
+                    item.activeForGroupFarePartialPayment === true
+                      ? 'btn-outline-success'
+                      : 'btn-outline-primary'
+                  "
+                  (click)="toggleGF(item)"
+                >
+                  {{
+                    item.activeForGroupFarePartialPayment === true
+                      ? "Active"
+                      : "In-Active"
+                  }}
+                </button>
+              </td>
+              <td
+                (mouseenter)="showUpdateGF(item.id + 'u')"
+                (mouseleave)="hideUpdateGF(item.id + 'u')"
+                style="vertical-align: middle"
+              >
+                <div class="float-left">
+                  <span *ngIf="item.id + 'u' !== nowUpdatingGF">
+                    {{ item.groupFarePartialPaymentPercentage | number : "0.2-2" }}
+                  </span>
+                  <span *ngIf="item.id + 'u' === nowUpdatingGF">
+                    <input
+                      placeholder="Percentage"
+                      class="form-control"
+                      [(ngModel)]="updatePercentageGF"
+                    />
+                  </span>
+                </div>
+                <div class="float-right">
+                  <button
+                    *ngIf="
+                      item.id + 'u' === currentActiveGFUpdateBtnId &&
+                      nowUpdatingGF === null
+                    "
+                    class="btn btn-outline-info"
+                    (click)="
+                      UpdateGF(item.id + 'u', item.groupFarePartialPaymentPercentage)
+                    "
+                    id="{{ item.id + 'u' }}"
+                  >
+                    Update
+                  </button>
+                  <button
+                    *ngIf="item.id + 'u' === nowUpdatingGF"
+                    class="btn btn-outline-primary mt-1"
+                    (click)="cancelUpdateGF()"
+                    id="{{ item.id + 'u' }}"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    (click)="submitUpdateGF(item.id)"
+                    *ngIf="item.id + 'u' === nowUpdatingGF"
+                    class="btn btn-outline-success ml-1 mr-1 mt-1"
+                  >
+                    Save
+                  </button>
+                </div>
+              </td>
+              <td>
+                <button
+                  class="btn btn-outline-info"
+                  (click)="openHistory(item.id)"
+                >
+                  H
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls
+          id="for-main"
+          *ngIf="allowedAirlines.length > 0"
+          (pageChange)="pageChangeEvent($event)"
+        >
+        </pagination-controls>
+      </div>
+      <div *ngIf="allowedAirlines?.length < 1">
+        <h5 style="text-align: center; color: red; font-style: italic">
+          No Data Found
+        </h5>
+      </div>
+    </div>
+  </div>
+</div>

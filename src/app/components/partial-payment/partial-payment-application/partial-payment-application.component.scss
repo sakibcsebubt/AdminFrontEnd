@@ -1,0 +1,21 @@
+td,
+th {
+  vertical-align: middle !important;
+  text-align: center;
+}
+
+.customer-row {
+  cursor: pointer;
+  color: white;
+  --percentage-completion: calc(var(--current-transaction-count) / var(--max-transaction-limit) * 100);
+  background-color: color-mix(in oklab, rgb(255,0, 0) calc(var(--percentage-completion)*1%), rgb(0,128,0));
+}
+
+.ng-select {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.ng-dropdown-panel .scroll-host {
+  max-height: 200px;
+}

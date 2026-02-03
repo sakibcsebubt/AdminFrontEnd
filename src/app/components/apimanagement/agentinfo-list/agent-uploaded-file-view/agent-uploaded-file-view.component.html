@@ -1,0 +1,153 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        Uploaded Files
+    </h4>
+</div>
+<div class="modal-body">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th colspan="10">Files Showing For Bellow Agent</th>
+            </tr>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Contact No</th>
+                <th>Address</th>
+            </tr>
+        </thead>
+        <tbody>
+            <ng-container>
+                <tr>
+                    <td>{{data.code}}</td>
+                    <td>{{data.name}}</td>
+                    <td>{{data.email}}</td>
+                    <td>{{data.mobileNo}}</td>
+                    <td>{{data.address}}</td>
+                </tr>
+            </ng-container>
+    </table>
+
+    <div style="border: 1px solid lightgray; border-radius: 5px; padding: 1rem; margin-bottom: .2rem;">
+        <h4 style="text-decoration: underline; text-align: center;">
+            Trade License
+            <span *ngIf="data.uploadedTradelisence === true" class="btn btn-info float-right"
+                title="Click To Show History" (click)="openHistory('TradeLisence')">
+                <i class="fa fa-history"></i>
+            </span>
+        </h4>
+        <div *ngIf="data.uploadedTradelisence === true">
+            <a *ngIf="data.uploadedFileTradeLisenceImage !== true" href='{{data.uploadedFileTradeLisenceLink}}' download
+                target="_blank" style="width: 100%">
+                {{data.uploadedFileTradeLisenceName.length > 50 ? data.uploadedFileTradeLisenceName.substring(0, 50) +
+                '...'
+                : data.uploadedFileTradeLisenceName}}
+            </a>
+            <p *ngIf="data.uploadedFileTradeLisenceImage === true">
+                <a href='{{data.uploadedFileTradeLisenceLink}}' download target="_blank">
+                    <img src="{{data.uploadedFileTradeLisenceLink}}" alt="{{(data.uploadedFileTradeLisenceName?.length)??0 > 50 ? data.uploadedFileTradeLisenceName?.substring(0, 50) + '...'
+                    : data.uploadedFileTradeLisenceName}}" width="100%" height="300px" style="object-fit: contain;">
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <div style="border: 1px solid lightgray; border-radius: 5px; padding: 1rem; margin-bottom: .2rem;">
+        <h4 style="text-decoration: underline; text-align: center;">
+            National ID Card
+            <span *ngIf="data.uploadedNidFront === true" class="btn btn-info float-right" title="Click To Show History"
+                (click)="openHistory('NidFront')">
+                <i class="fa fa-history"></i>
+            </span>
+        </h4>
+        <div *ngIf="data.uploadedNidFront === true">
+            <a *ngIf="data.uploadedNidFrontImage !== true" href='{{data.uploadedNidFrontLink}}' download target="_blank"
+                style="width: 100%">
+                {{data.uploadedNidFrontName.length > 50 ? data.uploadedNidFrontName.substring(0, 50) + '...' :
+                data.uploadedNidFrontName}}
+            </a>
+            <p *ngIf="data.uploadedNidFrontImage === true">
+                <a href='{{data.uploadedNidFrontLink}}' download target="_blank">
+                    <img src="{{data.uploadedNidFrontLink}}" alt="{{data.uploadedNidFrontName.length > 50 ? data.uploadedNidFrontName.substring(0, 50) + '...' :
+                data.uploadedNidFrontName}}" width="100%" height="300px" style="object-fit: contain;">
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <!-- <div style="border: 1px solid lightgray; border-radius: 5px; padding: 1rem; margin-bottom: .2rem;">
+        <h4 style="text-decoration: underline; text-align: center;">
+            National ID Card (Back Side)
+            <span *ngIf="data.uploadedNidBack === true" class="btn btn-info float-right" title="Click To Show History"
+                (click)="openHistory('NidFront')">
+                <i class="fa fa-history"></i>
+            </span>
+        </h4>
+        <div *ngIf="data.uploadedNidBack === true">
+            <a *ngIf="data.uploadedNidBackImage !== true" href='{{data.uploadedNidBackLink}}' download target="_blank"
+                style="width: 100%">
+                {{data.uploadedNidBackName.length > 50 ? data.uploadedNidBackName.substring(0, 50) + '...' :
+                data.uploadedNidBackName}}
+            </a>
+            <p *ngIf="data.uploadedNidBackImage === true">
+                <a href='{{data.uploadedNidBackLink}}' download target="_blank">
+                    <img src="{{data.uploadedNidBackLink}}" alt="{{data.uploadedNidBackName.length > 50 ? data.uploadedNidBackName.substring(0, 50) + '...' :
+                data.uploadedNidBackName}}" width="100%" height="300px" style="object-fit: contain;">
+                </a>
+            </p>
+        </div>
+    </div> -->
+
+    <div style="border: 1px solid lightgray; border-radius: 5px; padding: 1rem; margin-bottom: .2rem;">
+        <h4 style="text-decoration: underline; text-align: center; text-transform: none !important;">
+            Ministry of Civil Aviation and Tourism Certificate (MOCAT)
+            <span *ngIf="data.uploadedAviationLicense === true" class="btn btn-info float-right"
+                title="Click To Show History" (click)="openHistory('CivilAviationCertificate')">
+                <i class="fa fa-history"></i>
+            </span>
+        </h4>
+        <div *ngIf="data.uploadedAviationLicense === true">
+            <a *ngIf="data.uploadedAviationLicenseImage !== true" href='{{data.uploadedAviationLicenseLink}}' download
+                target="_blank" style="width: 100%">
+                {{data.aviationLicense.length > 50 ? data.aviationLicense.substring(0, 50) + '...'
+                : data.aviationLicense}}
+            </a>
+            <p *ngIf="data.uploadedAviationLicenseImage === true">
+                <a href='{{data.uploadedAviationLicenseLink}}' download target="_blank">
+                    <img src="{{data.uploadedAviationLicenseLink}}" alt="{{data.aviationLicense.length > 50 ? data.aviationLicense.substring(0, 50) + '...'
+                : data.aviationLicense}}" width="100%" height="300px" style="object-fit: contain;">
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <div style="border: 1px solid lightgray; border-radius: 5px; padding: 1rem; margin-bottom: .2rem;">
+        <h4 style="text-decoration: underline; text-align: center;">
+            Logo
+            <span *ngIf="data.uploadedLogo === true" class="btn btn-info float-right" title="Click To Show History"
+                (click)="openHistory('Logo')">
+                <i class="fa fa-history"></i>
+            </span>
+        </h4>
+        <div *ngIf="data.uploadedLogo === true">
+            <a *ngIf="data.uploadedLogoImage !== true" href='{{data.uploadedLogoLink}}' download target="_blank"
+                style="width: 100%">
+                {{data.logoName.length > 50 ? data.logoName.substring(0, 50) + '...'
+                : data.logoName}}
+            </a>
+            <p *ngIf="data.uploadedLogoImage === true">
+                <a href='{{data.uploadedLogoLink}}' download target="_blank">
+                    <img src="{{data.uploadedLogoLink}}" alt="{{data.logoName.length > 50 ? data.logoName.substring(0, 50) + '...'
+                : data.logoName}}" width="100%" height="300px" style="object-fit: contain;">
+                </a>
+            </p>
+        </div>
+    </div>
+
+</div>
+<div class="modal-footer">
+    <button class="btn btn-danger" (click)="decline()">
+        Close
+    </button>
+</div>

@@ -1,0 +1,47 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <h5>Supplier Wise Reconciliation</h5>
+            <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                (click)="submitFormCollapse()">
+                <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                    [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+            </button>
+        </div>
+        <div class="card-body" *ngIf="!isCollapsed">
+            <div class="row">
+                <!-- Radio buttons for selecting Supplier or BSP -->
+                <div class="col-12">
+                    <label><span style="color: red;">*</span>Choose Type</label>
+                    <div>
+                        <label>
+                            <input type="radio" name="type" [(ngModel)]="selectedType" value="supplier"> Supplier
+                        </label>
+                        <label class="ml-3">
+                            <input type="radio" name="type" [(ngModel)]="selectedType" value="bsp"> BSP
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-4" *ngIf="selectedType ==='supplier'">
+                    <label class=""><span style="color: red;">*</span>Supplier</label>
+                    <ng-select class="" placeholder="Supplier" [(ngModel)]="supplierId" (change)="onSupplierChange()">
+                        <ng-option class="form-control" *ngFor="let s of supplierList"
+                            [value]="s.id">{{s.name}}</ng-option>
+                    </ng-select>
+                </div>
+                <div class="col-4">
+                    <label><span style="color: red;">*</span>Upload File</label>
+                    <input #fileInput class="form-control" (change)="onFileSelected($event)" type="file" />
+                </div>
+            </div>
+
+            <div class="row">
+                <button class="btn btn-danger mt-3 ml-3" (click)="clear(fileInput)">Clear</button>
+                <button class="btn btn-primary mt-3 ml-3" (click)="submit()"
+                    [disabled]="!isFileUploaded">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>

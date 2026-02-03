@@ -1,0 +1,143 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ title }} <small>Booking Id: {{passengerList[0]?.uniqueTransID}}
+      {{isPaid? '(Paid)': '(Unpaid)'}}, PNR: {{pnr}}</small></h4>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+    <div class="row">
+      <table class="table table-bordered">
+        <tr>
+          <th>SL</th>
+          <th>Passenger</th>
+          <th>Ticket Number</th>
+        </tr>
+        <tbody>
+          <tr *ngFor="let data of passengerList;let i=index">
+            <td>{{i + 1}}</td>
+            <td>{{data.title + " " + data.first + " " + data.middle + " " + data.last}}</td>
+            <td *ngIf="data.ticketStatus === 'Confirmed'">{{data.ticketNumbers}}<span
+                style="color: green; font-size: 0.5rem">&nbsp;&nbsp;&nbsp;Ticket Already Confirmed</span></td>
+            <td *ngIf="data.ticketStatus !== 'Confirmed'">
+              <input type="text" (keyup)="ticketNumberChange($event,data.ticketId)" value="{{data.ticketNumbers}}"
+                placeholder="Ticket Number" class="form-control">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div>
+    <p *ngIf="partialPaymentInfo?.isEligible === true " class="text-info f-10">
+      <span>
+        This booking is eligible for partial payment.<br>
+        {{partialpaymentStatus === true?'Partial payment has already been applied.':'Partial payment has not been
+        applied.'}}<br>
+        Total Price: {{partialPaymentInfo.totalTicketFare |number:'0.2-2'}}<br>
+        Paid Amount For Whole Booking: {{partialPaymentInfo.paidAmount??0| number:'0.2-2'}}<br>
+        <span class="text-danger">
+
+          Due Amount For Whole Booking: {{partialPaymentInfo.dueAmount?? partialPaymentInfo.totalTicketFare
+          |number:'0.2-2'}}<br>
+          Last Settlement Date: {{partialPaymentInfo.lastSettlementDate | date:'dd-MM-yyyy'}}<br>
+        </span>
+      </span>
+    </p>
+    <p *ngIf="partialPaymentInfo?.isEligible === true && isPaid === false" class="text-danger f-10">
+      <strong>NB:</strong> If your select <strong>Partial Payment</strong> then partially payable amount <strong>
+        {{partialPaymentInfo.instantPayAmount??0 | number:'0.2-2'}}</strong> will be deducted (If not already deducted).
+      If your select <strong>Full Payment</strong> then payable amount <strong> {{partialPaymentInfo.dueAmount??
+        partialPaymentInfo.totalTicketFare |number:'0.2-2'}}</strong> will be deducted (If not already deducted).
+    </p>
+
+    <table class="table table-striped center-align"
+      *ngIf="agentPartialPaymentLimit !== null && agentPartialPaymentLimit !== undefined && partialPaymentInfo?.isEligible === true && isPaid === false">
+      <thead>
+        <tr>
+          <th colspan="10">
+            Agent Partial Payment Limit
+          </th>
+        </tr>
+        <tr>
+          <th>Agent</th>
+          <th>Approval Status</th>
+          <th>Activation Status</th>
+          <th>Max Limit</th>
+          <th>Unpaid</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of agentPartialPaymentLimit">
+          <td>{{item.agentName}} ({{item.agentCode}})</td>
+          <td>
+            <span *ngIf="item.isApproved === null">Approval Pending</span>
+            <span *ngIf="item.isApproved === true" style="color:green">Approved</span>
+            <span *ngIf="item.isApproved === false" style="color:red">Rejected</span>
+          </td>
+          <td>
+            <span *ngIf="item.isActive === null">Activation Pending</span>
+            <span *ngIf="item.isActive === true" style="color:green">Active</span>
+            <span *ngIf="item.isActive === false" style="color:red">De-Active</span>
+          </td>
+          <td>{{item.agentLimit ?? 0}}</td>
+          <td>{{item.unpaid ?? 0}}</td>
+        </tr>
+    </table>
+  </div>
+
+  <table class="table table-cart table-bordered" style="width: 100%; margin: 0">
+    <thead class="headingFixedTop">
+      <tr>
+        <th>SL</th>
+        <th>Agent Code</th>
+        <th>Booking Id</th>
+        <th style="width: 15px;">PNR</th>
+        <th>Tnx Number</th>
+        <th>Created Date</th>
+        <th>Type</th>
+        <th class="text-right">Debit Amount</th>
+        <th class="text-right">Credit Amount</th>
+        <th class="text-right">Running Balance</th>
+        <th>Created By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of ledgerReport;let i=index">
+        <td>{{i + 1}}</td>
+        <td>{{data.agentCode}}</td>
+
+        <td>{{data.uniqueTransID}}</td>
+        <td>{{data.pnr}}</td>
+        <td>{{data.tnxNumber}}</td>
+        <td>{{data.createdDate | date:clientInfo.dateFormat + ' ' + clientInfo.timeFormat}}</td>
+        <td>{{data.transactionType }}</td>
+        <td class="text-right">{{data.debitAmount | number:'1.2-2'}}</td>
+        <td class="text-right">{{data.creditAmount | number:'1.2-2'}}</td>
+        <td class="text-right">{{data.balanceAmount | number:'1.2-2'}}</td>
+        <td>{{data.createdByName }}</td>
+      </tr>
+      <tr *ngIf="ledgerReport.length===0">
+        <td colspan="12" style="color: red; text-align: center">
+          No Data Found
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="modal-footer d-flex justify-content-between">
+  <form [formGroup]="modalForm">
+    <div class="d-flex align-items-center" *ngIf="isEligible === true && isPaid === false">
+      <input type="radio" id="partialpayment" formControlName="paymentType" value="PartialPayment" class="mr-1">
+      <label for="partialpayment" class="mb-0 mr-3">Partial Payment</label>
+      <input type="radio" id="fullpayment" formControlName="paymentType" value="FullPayment" class="mr-1">
+      <label for="fullpayment" class="mb-0">Full Payment</label>
+    </div>
+    <div *ngIf="partialpaymentStatus !== true"></div>
+  </form>
+
+  <div class="ml-auto">
+    <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+    <button type="button" class="btn btn-success ml-1" (click)="onSubmit()">{{ btnOkText }}</button>
+  </div>
+
+</div>

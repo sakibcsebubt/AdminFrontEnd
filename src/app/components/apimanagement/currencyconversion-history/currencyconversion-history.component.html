@@ -1,0 +1,44 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>Currency Conversion History</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>From Currency</th>
+                        <th>To Currency</th>
+                        <th>Buying Rate</th>
+                        <th>Rate</th>
+                        <th>Modified By</th>
+                        <th>Modified Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let item of currencyconversion_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ item.currencyName }}</td>
+                        <td>{{ item.targetCurrencyName }}</td>
+                        <td>{{ item.buyingRate }}</td>
+                        <td>{{ item.rate }}</td>
+                        <td>{{item.createdByName}}</td>
+                        <td>{{item.createdDate|date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="pull-right">
+                <pagination-controls *ngIf="currencyconversion_list.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+            <div class="pull-left">
+                <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+            </div>
+        </div>
+       
+    </div>
+</div>
+<!-- Container-fluid Ends-->

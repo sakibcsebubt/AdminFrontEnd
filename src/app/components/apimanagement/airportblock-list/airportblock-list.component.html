@@ -1,0 +1,124 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>Airport Block List</h5>
+            <div class="search-block">
+                <form [formGroup]="airportBlockSearchForm" class="needs-validation user-add">
+                    <div class="row">
+                        <div class="col-3">
+                            <label for="airportName" class="form-label"> Airport Name/Code</label>
+                            <input type="text" class="form-control" formControlName="airportName"
+                                placeholder="Airport Name or code">
+                        </div>
+                        <div class="col-3">
+                            <a class="btn btn-secondary mt-4" (click)="airportblockList()">Search</a>
+                            <a class="btn btn-primary mt-4 mx-2" (click)="onClickClear()">Clear</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="btn-popup pull-right">
+                <a *ngIf=" _commonService.CheckPermission(_commonService.Create,actionPermission_list)"
+                    class="btn btn-secondary mb-2" (click)="createEvent()"><i class="fa fa-plus"></i></a>
+            </div>
+            <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto; margin-top:6vh;" id="auto-height">
+            <table class="table table-hover" style="min-width: 700px; width: 100%">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Airport Name</th>
+                        <th>Is Blocked?</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let user of airportblock_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>({{ user.airportCode }}) {{ user.airportName }}</td>
+                        <td>{{ user.isBlocked == true ? "Blocked" : "Unblocked" }}</td>
+                        <td>
+                            <a *ngIf=" _commonService.CheckPermission(_commonService.Update,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('editEvent',user)"><i
+                                    class="fa fa-pencil-square-o"></i></a>
+                            <a *ngIf=" _commonService.CheckPermission(_commonService.Delete,actionPermission_list)"
+                                href="javascript:void(0)" (click)="customEvent('deleteEvent',user)"><i
+                                    class="fa fa-trash-o"></i></a>
+                            <button *ngIf="user.modifiedDate != null" class="btn btn-outline-info btn-sm mb-2 mx-1"
+                                href="javascript:void(0)"
+                                (click)="openAirportBlockStatusLogHistory(contentAirportStatusLog,user)">H</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="text-center">
+                <pagination-controls *ngIf="airportblock_list.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+
+
+<ng-template #contentAirportStatusLog let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Airport block status log History</h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <!-- <h4>Api info status log history</h4> -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- <div class="card-title">
+                    </div> -->
+                    <div style="overflow-y: hidden;">
+                        <table class="table cart-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <!-- <th>SL</th>
+                                    <th>Modified By</th>
+                                    <th>Email</th>
+                                    <th>Modified Date</th>
+                                    <th>Airport Name</th>
+                                    <th>Airport Code</th>
+                                    <th>IsBlock</th>
+                                    <th>Action</th> -->
+                                    <th>SL</th>
+        <th>Action</th>
+        <th>Action Details</th> 
+        <th>Date & Time</th>
+        <th>Acted By (Name)</th>
+        <th>Acted By (Email)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let item of Log_History| paginate: {id: 'pagination1',  itemsPerPage: pageSizeLog, currentPage: pageNoLog, totalItems: totalRecorLog };let i=index">
+                                    <td>{{i+1}}</td>
+                                    <td> {{item.action}}</td>
+          <td>{{item.actionDetails }}</td> 
+          <td>{{item.createdDate |date:'dd-MM-yyyy hh:mm:ss a'}}</td>
+          <td>{{item.createdByName}}</td>
+          <td>{{item.createdByEmail}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-center">
+                            <pagination-controls id="pagination1" *ngIf="Log_History.length>0"
+                                (pageChange)="pageChangeEventLogHistory($event)">
+                            </pagination-controls>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

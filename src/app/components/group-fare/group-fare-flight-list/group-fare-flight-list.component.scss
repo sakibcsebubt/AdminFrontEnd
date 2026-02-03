@@ -1,0 +1,85 @@
+$pink-shade: #FCE4EC;
+$gold-shade: #FFE082;
+
+td > a > i.fa.fa-download {
+    font-size: 20px !important;
+    padding: 4px !important;
+}
+
+.ng-select {
+    padding-left: 0px;
+    padding-right: 0px;
+}
+
+.incomplete{
+    background-color: yellow;
+}
+th, tr, td{
+    text-align: center;
+    vertical-align: middle !important;
+  }
+
+.img-airline-logo {
+    max-width: 50px;
+    max-height: auto;
+}
+
+
+.txt-important-1 {
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.txt-important-2 {
+    font-size: 0.75rem;
+}
+
+.txt-important-3 {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+
+.common-section {
+    background: rgb(255,255,255);
+    background: linear-gradient(90deg, rgba(255,255,255,1) 10%, rgba(252,228,236,1) 50%);
+
+    padding: 1.2rem !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.outer-card-body {
+    background-color: #f8f8f9;
+    padding: 0px !important;
+}
+
+.flight-card {
+    margin: 1rem 0.5rem;
+    overflow: hidden;
+
+    .card-body {
+        padding: 0px !important;
+    }
+}
+
+.segment-info-section {
+    padding: 1.2rem !important;
+}
+
+.btn-action {
+    font-size: 1.5rem;
+    margin-top: 10px;
+    margin-left: 7px;
+    margin-right: 7px;
+}
+
+.active-gold-gradient {
+    color: black;
+
+    &:hover {
+        background: rgb(255,255,255);
+        background: linear-gradient(310deg, rgba(255,255,255,1) 40%, rgba(255,224,130,1) 100%);
+    }
+}

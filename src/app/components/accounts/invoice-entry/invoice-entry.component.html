@@ -1,0 +1,308 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card tab2-card">
+        <div class="card-header">
+          <h5> {{isEdit === false ? "Add" : "Edit"}} Invoice </h5>
+        </div>
+        <div class="card-body tab2-card" style="padding-bottom: 0 !important;">
+          <form [formGroup]="baseForm" class="needs-validation user-add">
+            <div class="row">
+              <div class="col-md-3" style="padding-top:.5rem">
+                <div class="form-group row">
+                  <label class="col-xl-3 col-md-3">Channel <span>*</span></label>
+                  <input type="radio" formControlName="roleId" [value]=2 (change)="loadUsers(2)"> B2B
+                  &nbsp;<input type="radio" formControlName="roleId" [value]=3 (change)="loadUsers(3)"> B2C
+                  &nbsp;<input type="radio" formControlName="roleId" [value]=19 (change)="loadUsers(19)"> API
+                </div>
+              </div>
+              <div class="col-md-5">
+                <div class="form-group row">
+                  <label class="col-xl-3 col-md-4">Customer <span>*</span> </label>
+                  <ng-select class="col-xl-8 col-md-7" formControlName="userId" placeholder="Customer Name">
+                    <ng-option *ngFor="let a of agentsList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-group row">
+                  <label class="col-xl-3 col-md-3">Purpose <span>*</span></label>
+                  <ng-select class="col-xl-8 col-md-8 mb-2" (change)="purposeTypeChangeEvent($event)"
+                    placeholder="Purpose" formControlName="transtype">
+                    <ng-option *ngFor="let a of purposeList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+            </div>
+          </form>
+          <hr>
+
+          <form [formGroup]="invoiceForm" class="needs-validation user-add" *ngIf="!ticketInvoice">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-xl-3 col-md-4">Booking Id<span>*</span></label>
+                  <input type="text" class="form-control col-xl-8 col-md-7" placeholder="Booking Id"
+                    formControlName="uniqueTransID">
+                </div>
+                <div class="form-group row">
+                  <label class="col-xl-3 col-md-4">PNR<span>*</span></label>
+                  <input type="text" class="form-control col-xl-8 col-md-7" placeholder="PNR" formControlName="pnr"
+                    (change)="getTransactionHistory()">
+                </div>
+                <div class="form-group row">
+                  <label class="col-xl-3 col-md-4">Ticket Number</label>
+                  <input class="form-control col-xl-8 col-md-7" placeholder="Ticket Number"
+                    formControlName="ticketNumbers" type="text" (change)="getTransactionHistory()">
+                </div>
+                <div class="form-group row">
+                  <label class="col-xl-3 col-md-4">Transaction Mode <span>*</span></label>
+                  <ng-select class="col-xl-8 col-md-7" formControlName="tansactionMode" placeholder="Transaction Mode">
+                    <ng-option *ngFor="let a of TransactionMode" [value]="a.id">{{a.name}}
+                    </ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-xl-3 col-md-4">Amount<span>*</span></label>
+                  <input type="number" class="form-control col-xl-8 col-md-7" placeholder="Amount"
+                    formControlName="amount">
+                </div>
+                <div class="form-group row" *ngIf="isTrue">
+                  <label class="col-xl-3 col-md-3">{{labelText}}</label>
+                  <input type="text" class="form-control col-xl-8 col-md-8 mb-2" placeholder="{{placeHolderText}}"
+                    formControlName="reftransid">
+                </div>
+                <div class="form-group row">
+                  <label class="col-xl-3 col-md-4">Remarks / Details<span>*</span></label>
+                  <textarea class="form-control col-xl-8 col-md-7" formControlName="remarks" rows="6"
+                    cols="50"></textarea>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+
+        <div class="card-body tab2-card" *ngIf="ticketInvoice" style="padding-top: 0 !important;">
+          <form [formGroup]="ticketInvoiceForm" class="needs-validation user-add">
+            <div class="row">
+              <div class="form-group row col-md-4">
+                <label class="col-lg-4">PNR<span>*</span></label>
+                <input type="text" class="form-control col-lg-8" formControlName="pnr">
+              </div>
+              <div class="form-group row col-md-4">
+                <label class="col-lg-4">Supplier <span>*</span></label>
+                <ng-select class="col-lg-8 mb-2" formControlName="supplierId" placeholder="Supplier">
+                  <ng-option *ngFor="let a of apiInfoList" [value]="a.id">{{a.name}}
+                  </ng-option>
+                </ng-select>
+              </div>
+
+              <div class="form-group row col-md-4">
+                <label class="col-lg-4">Airline <span>*</span></label>
+                <ng-select class="col-lg-8 mb-2" formControlName="airlineId" placeholder="Airline">
+                  <ng-option *ngFor="let a of airlineList" [value]="a.code">{{a.name}}</ng-option>
+                </ng-select>
+              </div>
+              <div class="form-group row col-md-4">
+                <label class="col-lg-4">Journey Type <span>*</span></label>
+                <ng-select class="col-lg-8 mb-2" formControlName="journeyType">
+                  <ng-option *ngFor="let a of journeyTypes" [value]="a.id">{{a.name}}</ng-option>
+                </ng-select>
+              </div>
+
+              <div class="form-group row col-md-4">
+                <label class="col-lg-4">Segment Count <span>*</span></label>
+                <input id="sc" type="number" class="form-control col-lg-8" formControlName="segmentCount"
+                  (keyup)="SegmentCountChange($event.target.value)">
+              </div>
+
+              <div class="form-group row col-md-4"></div>
+
+              <div class="form-group row col-md-4">
+                <label class="col-lg-4">Origin <span>*</span></label>
+                <ng-select class="col-lg-8 mb-2" formControlName="origin" placeholder="Origin">
+                  <ng-option *ngFor="let Aircode of airportList" [value]="Aircode.code">{{Aircode.name}}</ng-option>
+                </ng-select>
+              </div>
+              <div class="form-group row col-md-4">
+                <label class="col-lg-4">Destination <span>*</span></label>
+                <ng-select class="col-lg-8 mb-2" formControlName="destination" placeholder="Destination">
+                  <ng-option *ngFor="let Aircode of airportList" [value]="Aircode.code">{{Aircode.name}}</ng-option>
+                </ng-select>
+              </div>
+            </div>
+          </form>
+          <div class="btn btn-outline-primary btn-sm mb-1" (click)="AddPax(pax)" style="width:100%">
+            Passenger (Click to add new)
+          </div>
+          <table class="table" *ngIf="paxList.length > 0">
+            <thead>
+              <tr>
+                <th rowspan="2" style="text-align: center">Sl</th>
+                <th rowspan="2">Pax Name</th>
+                <th rowspan="2">Pax Type</th>
+                <th rowspan="2">Ticket No</th>
+                <th colspan="3" style="text-align: center">Gross Fare</th>
+                <th colspan="3" style="text-align: center">Selling Fare</th>
+                <th rowspan="2" style="width:25px"></th>
+              </tr>
+              <tr>
+                <th class="text-right">Base</th>
+                <th class="text-right">Tax</th>
+                <th class="text-right">Ait</th>
+                <th class="text-right">Base</th>
+                <th class="text-right">Tax</th>
+                <th class="text-right">Ait</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of paxList; let i=index">
+                <td>{{i + 1}}</td>
+                <td>{{item.name}}</td>
+                <td>{{item.type}}</td>
+                <td>{{item.ticketNo}}</td>
+                <td class="text-right">{{item.grossBase}}</td>
+                <td class="text-right">{{item.grossTax}}</td>
+                <td class="text-right">{{item.grossAit}}</td>
+                <td class="text-right">{{item.sellingBase}}</td>
+                <td class="text-right">{{item.sellingTax}}</td>
+                <td class="text-right">{{item.sellingAit}}</td>
+                <td>
+                  <button class="btn btn-outline-primary" title="Click to remove" (click)="RemovePax(item.id)">
+                    <i class="fa fa-times"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-footer">
+          <div class="pull-right">
+            <button *ngIf="!ticketInvoice" type="button" (click)="isAgentHaultStatus()" class="btn btn-primary">Save
+            </button>
+            <button *ngIf="ticketInvoice" type="button" (click)="onSubmitTicketInvoice()" class="btn btn-primary">Ticket
+              Invoice Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #pax let-modal style="min-width: 70em;">
+  <form [formGroup]="paxEntryForm" class="needs-validation user-add">
+    <div class="modal-header">
+      <h5>Add Pax</h5>
+      <button type="button" class="close" aria-label="Close" (click)="closePaxModal()">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <div class="form-group row col-md-4">
+          <label class="col-lg-4">Name<span>*</span></label>
+          <input type="text" class="form-control col-lg-8" formControlName="name">
+        </div>
+        <div class="form-group row col-md-4">
+          <label class="col-lg-4">Type<span>*</span></label>
+          <ng-select formControlName="type" placeholder="Passenger Type" class="col-lg-8"
+            (change)="PassengerTypeChanged()">
+            <ng-option *ngFor="let a of passengerTypes" [value]="a.id">{{a.name}}</ng-option>
+          </ng-select>
+        </div>
+        <div class="form-group row col-md-4">
+          <label class="col-lg-4">Ticket No<span>*</span></label>
+          <input type="text" class="form-control col-lg-8" formControlName="ticketNo">
+        </div>
+        <div class="form-group row col-md-4">
+          <label class="col-lg-4">Gross Base<span>*</span></label>
+          <input type="number" class="form-control col-lg-8" formControlName="grossBase">
+        </div>
+        <div class="form-group row col-md-4">
+          <label class="col-lg-4">Gross Tax<span>*</span></label>
+          <input type="number" class="form-control col-lg-8" formControlName="grossTax" (keyup)="GrossTaxChanged()">
+        </div>
+        <div class="form-group row col-md-4">
+          <label class="col-lg-4">Gross Ait<span>*</span></label>
+          <input type="number" class="form-control col-lg-8" formControlName="grossAit" (keyup)="GrossAitChanged()">
+        </div>
+        <div class="form-group row col-md-4">
+          <label class="col-lg-4">Selling Base<span>*</span></label>
+          <input type="number" class="form-control col-lg-8" formControlName="sellingBase">
+        </div>
+        <div class="form-group row col-md-4">
+          <label class="col-lg-4">Selling Tax<span>*</span></label>
+          <input type="number" class="form-control col-lg-8" formControlName="sellingTax" (keyup)="SellingTaxChanged()">
+        </div>
+        <div class="form-group row col-md-4">
+          <label class="col-lg-4">Selling Ait<span>*</span></label>
+          <input type="number" class="form-control col-lg-8" formControlName="sellingAit" (keyup)="SellingAitChanged()">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="pull-right" style="padding: 15px;">
+        <button type="button" [disabled]="paxEntryForm.invalid" (click)="savePaxInfo()" class="btn btn-primary">Save
+        </button>
+      </div>
+    </div>
+  </form>
+</ng-template>
+
+<div class="row mt-1">
+  <p class="ml-5">{{massage}}</p>
+</div>
+<div class="container-fluid mt-1">
+  <div class="card">
+    <div class="card-body">
+      <div id="batchDelete">
+        <div class="table-responsive" style="overflow: auto" id="auto-height">
+          <table *ngIf="pnrTransHistoryData.length>0" class="table cart-table" style="height: 10vh; width: 100%">
+            <thead class="headingFixedTop">
+              <tr class="text-center">
+                <th>Sl</th>
+                <th>Agent Code</th>
+                <th>Agent Name</th>
+                <th>UniqueTransID</th>
+                <th>PNR</th>
+                <!-- <th>TicketNumbers</th> -->
+                <th>TnxNumber</th>
+                <th>Amount</th>
+                <!-- <th>TopupAmountAdmin</th> -->
+                <th>Running Balance</th>
+                <th>TransactionType</th>
+                <th>Purpose</th>
+                <th>Created/Approved Date</th>
+                <th>Approved By</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let data of pnrTransHistoryData| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                <td>{{data.agentCode}}</td>
+                <td>{{data.agentName}}</td>
+                <td>{{data.uniqueTransID}}</td>
+                <td>{{data.pnr}}</td>
+                <!-- <td>{{data.ticketNumbers}}</td> -->
+                <td>{{data.tnxNumber}}</td>
+                <td class="text-right">{{data.amount | number:'1.2-2'}}</td>
+                <td class="text-right">{{data.runningBalance | number:'1.2-2'}}</td>
+                <td>{{data.transactionType}}</td>
+                <td>{{data.purpose}}</td>
+                <td class="text-center">{{data.approvedDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}
+                </td>
+                <td>{{data.approvedBy}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

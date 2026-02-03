@@ -1,0 +1,447 @@
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5> Air Ticketing Report B2B [{{urlStatus}}]</h5>
+        <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+          (click)="searchCollapse()">
+          <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+            [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+        </button>
+      </div>
+      <div [ngbCollapse]="isCollapsed">
+        <div class="card tab2-card" [ngbCollapse]="isCollapsed">
+          <div class="card-body tab2-card">
+            <form [formGroup]="reportForm" class="needs-validation user-add">
+              <div class="row">
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Agent</label>
+                  <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Agent">
+                    <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Zone</label>
+                  <ng-select class="col-xl-10 col-md-10" formControlName="zoneId" placeholder="Zone">
+                    <ng-option *ngFor="let a of zoneList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Ticket Type</label>
+                  <div *ngIf="urlStatus!='Manual' ">
+                    <input type="text" class="form-control col-xl-10 col-md-10" [value]="urlStatus" disabled>
+                  </div>
+                  <div *ngIf="urlStatus == 'Manual' ">
+                    <ng-select class="col-xl-10 col-md-10" formControlName="status" placeholder="Ticket Type">
+                      <ng-option *ngFor="let type of ticketTypesArray" [value]="type.key">{{ type.value }}</ng-option>
+                    </ng-select>                    
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Booking Date From</label>
+                  <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Booking Date To</label>
+                  <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">GDS PNR</label>
+                  <input type="text" class="form-control col-xl-10 col-md-10" placeholder="PNR" formControlName="pnr">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Booking Id</label>
+                  <input type="text" class="form-control col-xl-10 col-md-10" placeholder="Booking Id"
+                    formControlName="uniqueTransId">
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Booking Type</label>
+                  <ng-select class="col-xl-10 col-md-10" formControlName="bookingType" placeholder="Booking Type">
+                    <ng-option *ngFor="let a of bookingTypeList" [value]="a.name">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-md-3">
+                  <label style="padding-top: 5px;">Item Per page</label>
+                  <ng-select class="col-xl-10 col-md-10" formControlName="pageSize" placeholder="Item Per Page">
+                    <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-9" style="padding-top: 1rem"></div>
+                <div class="col-9" style="padding-top: 1rem">
+                  <div class="pull-left">
+                    <button type="button" class="btn btn-primary" (click)="setDate(0)">Today</button>&nbsp;
+                    <button type="button" class="btn btn-primary" (click)="setDate(6)">7
+                      Days
+                    </button>&nbsp;
+                    <button type="button" class="btn btn-primary" (click)="setDate(29)">30
+                      Days
+                    </button>&nbsp;
+                    <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;
+                    <button type="button" (click)="search()" class="btn btn-primary">Search</button>
+                  </div>
+
+                </div>
+                <div class="float-right col-md-3" style="padding-top: 1rem">
+                  <ng-select class=" col-xl-10 col-md-10 mb-3 btn btn-primary" (change)="exportSearch($event)"
+                    placeholder="Select Type">
+                    <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                    </ng-option>
+                  </ng-select>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div style="overflow-x: auto; max-height: 60vh;overflow-y: auto; margin: 1px;" id="auto-height">
+        <table class="table table-cart table-bordered" style="min-width: 2500px; width: 100%;">
+          <thead class="headingFixedTop">
+            <tr>
+              <th>SL</th>
+              <th>Agent</th>
+              <th>Pax Name</th>
+              <th>Booking Type</th>
+              <th>Booking Date</th>
+              <th>Issue Date</th>
+              <th>Departure Date Time</th>
+              <th>Arrival Date Time</th>
+              <th>Route</th>
+              <th>Airline</th>
+              <th>Booking Id</th>
+              <th>Supplier PNR</th>
+              <th>Airline PNR</th>
+              <th>Ticket Number</th>
+              <th>Total Price</th>
+              <th>Status</th>
+              <th *ngIf="urlStatus=='Manual' || urlStatus== 'Import'">Created By</th>
+              <th *ngIf="urlStatus=='Manual' ||  urlStatus=='Import'">Full Name</th>
+              <th>Attachment</th>
+              <th>Partial Payment Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+              <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+              <td><span title="{{data.agentName}}">{{data.agentCode}}</span></td>
+              <td>{{data.leadPaxName}}</td>
+              <td>{{data.bookingType}}{{data.fromB2B === true ? ' (B2B)' : ''}}</td>
+              <td>{{data.bookingDate | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+              <td>{{data.issueDate | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+
+              <td>
+                <ng-container *ngFor="let item of data.segmentInfoes">
+                  {{item.departure | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat }} <br />
+                </ng-container>
+              </td>
+              <td>
+                <ng-container *ngFor="let item of data.segmentInfoes">
+                  {{item.arrival | date: clientInfo.dateFormat +' '+ clientInfo.timeFormat }}<br />
+                </ng-container>
+              </td>
+              <td title="{{data.routes}}">{{data.routes?.length > 7 ? data.routes?.substring(0, 7) + "..." :
+                data.routes}}</td>
+              <td>{{data.platingCarrier}}</td>
+              <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.uniqueTransID}}</a></td>
+              <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.pnr}}</a></td>
+              <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.airlinePNRs}}</a></td>
+              <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.ticketNumber}}</a></td>
+              <td *ngIf="data.status === 'Ticket Cancelled'" class="text-right"> {{data.ticketingPrice | number:
+                '1.2-2'}}</td>
+              <td *ngIf="data.status !== 'Ticket Cancelled'" class="text-right">
+                {{(data.ticketingPrice + data.reissueCharge) | number: '1.2-2'}}
+              </td>
+              <td>{{data.status}}
+                <br /> {{data.refundStatus === null ? "" : "Refund " + data.refundStatus}}
+              </td>
+              <td *ngIf="urlStatus=='Manual' || urlStatus== 'Import'">{{data.createdBy}}</td>
+              <td *ngIf="urlStatus=='Manual' || urlStatus== 'Import'">{{data.fullName}}</td>
+              <td *ngIf="data.isPassportS3 == true">
+                <a *ngIf="data.passportCopy!==null && data.passportCopy!==''" download target="_blank"
+                  href='{{clientInfo?.s3URL}}{{data.passportCopy}}'>Passport</a>
+              </td>
+              <td *ngIf="!data.isPassportS3">
+                <a *ngIf="data.passportCopy!==null && data.passportCopy!==''" download target="_blank"
+                  href='{{localURLPassport}}{{data.passportCopy}}'>Passport</a>
+              </td>
+              <td class="text-center" [ngStyle]="{'color': data.partialPaymentStatus == 1? 'red': 'green'}">
+                {{data.partialPaymentStatus === null ? "" : data.partialPaymentStatus == 1? "Pending": "Adjusted"}}
+              </td>
+              <td>
+                <button *ngIf="data.status!=='Ticket Cancelled'" class="btn btn-sm btn-outline-info"
+                  style="margin: 0.05rem; line-height:12px ;padding:1px" title="Invoice"><span
+                    (click)="customEvent($event,4,data)">IN</span>
+                </button>
+
+                <button
+                  *ngIf="data.status!=='Ticket Cancelled' && commonService.CheckPermission( commonService.MailInvoice,actionPermission_list)"
+                  class="btn btn-sm btn-outline-success" style="margin: 0.05rem; line-height:12px;padding:1px"
+                  title="Mail Invoice" data-toggle="modal"><span
+                    (click)="openMailInvoice(contentMailInvoice,data)">MI</span></button>
+
+                <button *ngIf="data.status!=='Ticket Cancelled'" class="btn btn-sm btn-outline-warning"
+                  style="margin: 0.05rem; line-height:12px;padding:1px" title="Voucher"><span
+                    (click)="customEvent($event,6,data)">VO</span></button>
+
+                <button *ngIf="data.status!=='Ticket Cancelled'" class="btn btn-sm btn-outline-info"
+                  style="margin: 0.05rem; line-height:12px;padding:1px" title="Mail Voucher" data-toggle="modal"><span
+                    (click)="openMailVouchar(contentMailVouchar,data)">MV</span></button>
+
+                <button
+                  *ngIf="data.agentId>0 && data.status!=='Ticket Cancelled' && data.status!=='Ticket Void' && data.refundStatus!='Adjusted' && commonService.CheckPermission( commonService.Update,actionPermission_list)"
+                  class="btn btn-sm btn-outline-danger" style="margin: 0.05rem; line-height:12px;padding:1px"
+                  title="Change Status"><span (click)="agentInfos(data)">ST</span></button>
+
+                <button
+                  *ngIf="data.agentId>0 && (data.status==='Ticket Cancelled' || data.status==='Ticket Void')
+                   && data.refundStatus!='Order Adjusted'&& data.refundStatus!='Adjusted' 
+                   && commonService.CheckPermission( commonService.Update,actionPermission_list)
+                   && !data.autoRefund && !data.autoVoid"
+                  class="btn btn-sm btn-outline-info" style="margin: 0.05rem; line-height:12px;padding:1px"
+                  title="Refund"><span (click)="openRefund(data)">$$</span>
+                </button>
+
+                <button
+                  *ngIf="data.agentId>0 && (data.status==='Ticket Cancelled' || data.status==='Issued') && data.refundStatus!='Adjusted' && data.refundStatus!='Order Adjusted' && data.refundStatus != 'Requested' && commonService.CheckPermission( commonService.Update,actionPermission_list)"
+                  class="btn btn-sm btn-outline-info" style="margin: 0.05rem; line-height:12px;padding:1px"
+                  title="Re-Issue Ticket"><span (click)="customEvent($event,10,data)">RT</span></button>
+
+                <button
+                  *ngIf="data.ticketType !=='Manual' && data.ticketType !== 'Import' && data.status !='Ticket Failed'  && data.refundStatus!='Order Adjusted'"
+                  class="btn btn-sm btn-outline-info" style="margin: 0.05rem; line-height:12px ;padding:1px"
+                  title="Status Log History"><span (click)="customEvent($event,11,data)">H</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="totalFixedSH">
+            <tr *ngIf="!reportList || reportList.length === 0">
+              <td colspan="24" class="text-danger text-center">No Content Found!!</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="reportList.length>0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #contentMailInvoice let-modal style="min-width: 70em;">
+    <div class="modal-header">
+      <h5 class="modal-title f-w-600">Mail Invoice </h5>
+      <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="container bootstrap snippets bootdey">
+        <div class="">
+          <form [formGroup]="mailInvoiceForm">
+            <div class="form-group">
+              <label>Mail To</label>
+              <input type="text" class="form-control" formControlName="mailTo" placeholder="Mail to">
+            </div>
+            <div class="form-group">
+              <label>Cc</label>
+              <input type="text" class="form-control" formControlName="ccTo" placeholder="Cc">
+            </div>
+            <div class="form-group">
+              <label>Subject</label>
+              <input type="text" class="form-control" formControlName="subject" placeholder="Subject">
+            </div>
+            <div class="text-right">
+              <button class="btn btn-primary" type="button" (click)="onClickMailSend()"
+                [disabled]="mailInvoiceForm.invalid"><i class="fa fa-paper-plane-o" aria-hidden="true"></i> Send
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template #contentMailVouchar let-modal style="min-width: 70em;">
+    <div class="modal-header">
+      <h5 class="modal-title f-w-600">Mail Voucher </h5>
+      <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="container bootstrap snippets bootdey">
+        <div class="">
+          <form [formGroup]="mailVoucharForm">
+            <div class="form-group">
+              <label>Mail To</label>
+              <input type="text" class="form-control" formControlName="mailTo" placeholder="Mail to">
+            </div>
+            <div class="form-group">
+              <label>Cc</label>
+              <input type="text" class="form-control" formControlName="ccTo" placeholder="Cc">
+            </div>
+            <div class="form-group">
+              <label>Subject</label>
+              <input type="text" class="form-control" formControlName="subject" placeholder="Subject">
+            </div>
+
+            <div class="form-group">
+              <label for="exampleFormControlTextarea1">Mail Body</label>
+              <textarea class="form-control" formControlName="mailBody" id="exampleFormControlTextarea1" rows="6"
+                placeholder="Mail Body"></textarea>
+            </div>
+
+            <div class="text-right">
+              <button class="btn btn-primary" type="button" (click)="onClickVoucharMailSend()"
+                [disabled]="mailVoucharForm.invalid"><i class="fa fa-paper-plane-o" aria-hidden="true"></i> Send
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+ 
+<div id="Invoice" class="container mt-3" style="display: none;">
+  <div id="ui-view1" data-select2-id="ui-view1">
+    <div>
+      <div class="card box-shadow">
+       
+        <div class="card-body">
+          <p style="text-align:center ;" class="text-center"><b>INVOICE</b></p>
+          <div class="row">
+        
+          </div>
+          <table style="width:100%">
+            <tr>
+              <td>
+                <ul *ngIf="agent != null" class="list-inline" style="list-style-type: none;">
+                  <li><b>Customer</b></li>
+                </ul>
+                <ul class="list-inline" style="list-style-type: none;">
+                  <li *ngIf="agent != null">{{agent?.code != null && agent?.code != "" ? "(" + agent?.code + ") " +
+                    agent?.name : ""}}</li>
+                  <li *ngIf="agent != null">{{agent?.address}}</li>
+                  <li *ngIf="agent != null">{{agent?.mobileNo}}</li>
+                  <li *ngIf="agent != null">{{agent?.email}}</li>
+                  <br>
+                  <li><b>Invoice for :</b></li>
+                  <li>Lead Pax : {{ticketInfo?.leadPaxName}}</li>
+                  <li>PNR : {{ticketInfo?.pnr}}</li>
+                  <li>Journey Type : {{ticketInfo?.journeyType}}</li>
+                </ul>
+              </td>
+              <td>
+                <ul class="list-inline text-right" style="list-style-type: none;">
+                  <li style="margin-left: 200px; text-align: right;"><b>{{clientInfo?.companyName}}</b></li>
+                  <li style="margin-left: 200px; text-align: right;">{{clientInfo?.address1}},</li>
+                  <li style="margin-left: 200px; text-align: right;">{{clientInfo?.address2}}</li>
+                  <li style="margin-left: 200px; text-align: right;">{{clientInfo?.address3}}</li>
+                  <li style="margin-left: 200px; text-align: right;">Phone: {{clientInfo?.phonNo}}</li>
+                  <li style="margin-left: 200px; text-align: right;">Email: {{clientInfo?.email}}</li>
+                  <br>
+                  <li style="margin-left: 200px; text-align: right;"><b>Invoice Number: </b> {{ticketInfo?.tnxNumber}}
+                  </li>
+                  <li style="margin-left: 200px; text-align: right;"><b>Invoice
+                      Date:</b> {{ticketInfo?.issueDate | date:"yyyy-MM-dd"}}</li>
+                  <li style="margin-left: 200px; text-align: right;"><b>Booking Id:</b>{{ticketInfo?.uniqueTransID}}
+                  </li>
+                </ul>
+              </td>
+            </tr>
+          </table>
+
+          <br />
+          <table   style="width: 100%; border:1px solid gray; border-collapse: collapse;">
+            <tr>
+              <td colspan="3" style="border: 1px solid gray;"><b>Purpose:</b> Air Ticket</td>
+            </tr>
+            <tr>
+         
+
+              <td style="vertical-align: top; border: none;">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr style="background-color: aliceblue; color: black;">
+                    <th style="border-bottom: 1px solid gray;"><b>Details</b></th>
+                  </tr>
+                  <tr>
+                    <td > <span *ngFor="let item of segmentInfo; let i = index">
+                      <td style="border-top: 1px solid gray;">{{item.origin}} - {{item.destination}} <br> {{item.departure | date}} </td>
+                    </span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+
+
+            
+              <td style="border: 1px solid gray;">
+                <table   style="width: 100%; border-collapse: collapse;">
+            
+                  <tr style="background-color: aliceblue; color: black;">
+                    <th style="border: 1px solid gray; border-top: none;border-left:none;text-align:left;">PNR</th>
+                    <th style="border: 1px solid gray; border-top: none;text-align:left;">Passenger</th>
+                    <th style="border: 1px solid gray; border-top: none;text-align:left;">Ticket No</th>
+                    <th style="border: 1px solid gray; border-top: none;text-align:left;">Total
+                      Price
+                    </th>
+                  </tr>
+                  <tr *ngFor="let data of passengerLists; let i = index">
+                    <td style="width: 20%; border: 1px solid gray;">{{ticketInfo?.pnr}}</td>
+                    <td style="border: 1px solid gray;">{{data.title}} {{data.first}} {{data.last}}</td>
+                    <td style="width: 20%; border: 1px solid gray;">{{data.ticketNumbers}}</td>
+                    <td style="width: 20%; border: 1px solid gray;">{{data.totalPrice}}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: right; border: 1px solid gray;" colspan="6" ><b>Total Additional Collection: {{totalAdditionalPrice}}</b>
+              </td>
+            </tr>
+            <tr *ngIf="totalExtraServiceCharge>0">
+              <td style="text-align: right; border: 1px solid gray;" colspan="6"><b>Extra Services: {{totalExtraServiceCharge}}</b></td>
+            </tr>
+            <tr>
+              <td style="text-align: right; border: 1px solid gray;" colspan="6"><b>Grand Total: {{TotalPrice + totalAdditionalPrice +
+                  totalExtraServiceCharge}}</b></td>
+            </tr>
+            <!-- <ng-container *ngIf="penalty?.length > 0">
+              <ng-container *ngFor="let item of penalty">
+                <tr>
+                  <th colspan="12" style="text-align: right;">Exchange Penalty Reissue No {{item.reissueNo}}
+                    : {{item.panalty | number: '1.2-2'}}</th>
+                </tr>
+              </ng-container>
+
+            </ng-container> -->
+          </table>
+
+          <div class="row mx-1">
+            <ul style="list-style-type: none;">
+              <li><small><b>Terms & Conditions :</b></small></li>
+              <li><small>This is a computer generated statement, hence does not require any signature.</small></li>
+              <li><small>Refunds & Cancellations are subject to Airline's approval.</small></li>
+              <li><small>Kindly check all details carefully to avoid unnecessary complications.</small></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+</div>

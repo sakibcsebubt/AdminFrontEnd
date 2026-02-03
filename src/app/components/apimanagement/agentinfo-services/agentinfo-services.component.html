@@ -1,0 +1,76 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5>User Services</h5>
+                </div>
+                <div class="card-body tab2-card">
+                <form [formGroup]="agentInfoForm" class="needs-validation user-add" enctype='multipart/form-data'>
+                    <!-- <div class="card service-type">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <div class="">
+                                    <input type="radio" formControlName="ChannelType" [value]="true">
+                                    B2B&nbsp;
+                                    <input type="radio" formControlName="ChannelType" [value]="false">
+                                    B2C&nbsp;&nbsp;
+                                </div>
+                            </h5>
+                        </div>
+                    </div> -->
+                    <div class="row" *ngIf="agentInfo?.code">
+                        <div><strong>Agent Name:</strong> </div>&nbsp;<div>({{agentInfo?.code}}) {{agentInfo?.name}}</div>
+                    </div>
+                    <div class="row" *ngIf="userInfo?.email">
+                        <div><strong>User Name:</strong> </div>&nbsp;<div>({{userInfo?.email}}) {{userInfo?.fullName}}</div>
+                    </div>
+                    <br>
+                    <!-- <form [formGroup]="agentInfoForm" class="needs-validation user-add" enctype='multipart/form-data'> -->
+
+
+                        <div class="col-sm-12">
+                            <div class="form-group row">
+                                <label class="col-xl-1 col-md-1"><span></span> Services</label>
+                            </div>
+                            <div *ngFor="let item of serviceList; let i=index">
+                                <label>
+                                  <input type="checkbox" [value]="item.id" [checked]="item.checked" (change)="onCheckboxChange($event)" />
+                                  {{item.name}}
+                                </label>
+                              </div>
+                        </div>
+
+                        <!-- <div class="col-sm-12" style="padding-top: 2%;">
+                            <div class="form-group row">
+                                <label class="col-xl-12 col-md-12"><span>*</span> No of Search allowed per day</label>
+                               &nbsp;&nbsp;&nbsp; <input type="number"  class="col-xl-3 col-md-3 form-control" formControlName="maxSearch">
+                            </div>
+                        </div> -->
+
+                        <div class="col-sm-12" style="padding-top: 2%;">
+                            <div class="form-group row">
+                               <div class="col-xl-3 col-md-3"><input type="checkbox" formControlName="isFareBreak" > Is Fare Break Option</div> 
+                            </div>
+                        </div>
+
+                        <div class="col-sm-12" style="padding-top: 2%;">
+                            <div class="form-group row">
+                               <div class="col-xl-3 col-md-3"><input type="checkbox" formControlName="isSupplierShow" > Is Supplier Show</div> 
+                            </div>
+                        </div>
+                    </form>
+
+
+
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                        <button type="submit" (click)="onSubmit()" class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends [disabled]="!agencyInfoForm.valid" -->

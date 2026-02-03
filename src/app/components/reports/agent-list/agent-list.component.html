@@ -1,0 +1,244 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid" id="search">
+  <div class="toggle-search">
+    <h5> {{status}} Agent Information</h5>
+    <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0" (click)="searchCollapse()">
+      <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+         [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+    </button>
+  </div>
+  <div class="card search" id="collapseExample" [ngbCollapse]="isCollapsed" style="min-height:80px">
+    <div class="card-body">
+      <form [formGroup]="searchForm" class="needs-validation user-add">
+        <div class="row">
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Agent</label>
+            <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Agent">
+              <ng-option *ngFor="let a of data" [value]="a.id">{{a.name}}</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Date From</label>
+            <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+          </div>
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Date To</label>
+            <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+          </div>
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Email</label>
+            <input type="text" class="form-control col-xl-10 col-md-10" placeholder="Email" formControlName="email">
+          </div>
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Phone</label>
+            <input type="text" class="form-control col-xl-10 col-md-10" placeholder="phone" formControlName="phone">
+          </div>
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Agent Name or Code</label>
+            <input type="text" class="form-control col-xl-10 col-md-10" placeholder="Agent Name or Code"
+                   formControlName="agentName">
+          </div>
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Status</label>
+            <ng-select class="col-xl-10 col-md-10 mt-1" formControlName="status" placeholder="Select Status"
+                       (change)='onOptionsSelected($event)' [clearable]="false">
+              <ng-option *ngFor="let a of statusTypes" [value]="a.id">{{a.name}}</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Item Per page</label>
+            <ng-select class="col-xl-10 col-md-10" formControlName="pageSize" placeholder="Item Per Page"
+                       [clearable]="false">
+              <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Credit Type </label>
+            <ng-select class="col-xl-10 col-md-10" formControlName="creditType" [clearable]="false">
+              <ng-option [value]="0">All</ng-option>
+              <ng-option [value]="1">Credit Full</ng-option>
+              <ng-option [value]="2">Credit Less</ng-option>
+              <ng-option [value]="3">(-) Current Balance</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Account Manager</label>
+            <ng-select class="col-xl-10 col-md-10 mt-1" formControlName="accountManagerId" placeholder="Account Manager"
+                       (change)='onOptionsSelectedAC($event)' [clearable]="false">
+                       <ng-option [value]="0">All</ng-option>
+              <ng-option *ngFor="let a of accountManagerList" [value]="a.id">{{a.name}}</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <label style="padding-top: 5px;">Zone</label>
+            <ng-select class="col-xl-10 col-md-10" formControlName="zoneId" placeholder="Select Zone">
+              <ng-option *ngFor="let zone of zoneList" [value]="zone.id">{{
+                zone.name
+                }}</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-12" style="padding-top: 25px;">
+            <div class="pull-left">
+              <button type="button" class="btn btn-primary" (click)="SetDate(0)">Today</button>&nbsp;
+              <button type="button" class="btn btn-primary" (click)="SetDate(6)">7 Days</button>&nbsp;
+              <button type="button" class="btn btn-primary" (click)="SetDate(29)">30 Days</button>&nbsp;
+              <button type="button" (click)="clearForm()" class="btn btn-warning">Clear</button>&nbsp;&nbsp;
+              <button type="button" (click)="BoundMethods()" class="btn btn-primary">Search</button> &nbsp;
+            </div>
+            <div class="float-right col-2" style="padding-right: 55px;">
+              <ng-select class="btn btn-primary" (change)="exportSearch($event)"
+                         placeholder="Select download Type">
+                <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                </ng-option>
+              </ng-select>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- <pre>{{searchForm.value | json}}</pre> -->
+<div class="card">
+  <div class="card-body">
+    <div class="btn-popup pull-right" *ngIf="status=='Approved'">
+    </div>
+    <div id="batchDelete" class="category-table custom-datatable transcation-datatable user-image">
+      <div class="table-responsive tab2-card" style="overflow-x: auto; max-height: 48vh;overflow-y: auto;" id="auto-height">
+        <table class="table table-border table-striped" style="min-width: 1200px; width: 100%;">
+          <thead class="headingFixedTop">
+          <tr>
+            <th>SL</th>
+            <th>Agent</th>
+            <th>Email</th>
+            <th>Mobile No</th>
+            <th>Zone</th>
+            <th>Address</th>
+            <th>Agent Status</th>
+            <th>Active Status</th>
+            <th>Account Manager</th>
+            <th>Current Balance</th>
+            <th>Active Credit</th>
+           
+          </tr>
+          </thead>
+          <tbody>
+          <tr
+            *ngFor="let data of agentinfoList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+            <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+            <td style="text-align: left !important;"
+                title="Address: {{data.address}} &#013; Mobile: {{data.mobileNo}}  &#013; Email: {{data.email}}">
+              {{'(' + data.code + ')'}} {{data.name}}</td>
+            <td style="text-align: left !important;">{{data.email}}</td>
+            <td>{{data.mobileNo}}</td>
+            <td style="text-align: left !important;">{{data.zoneName}}</td>
+
+            <td style="text-align: left !important;">{{data.address}}</td>
+            <td> {{data.status}}</td>
+            <td> {{data.isActive == true ? "Active" : "Inactive"}}</td>
+            <td>{{data.accountManagerName}}</td>
+            <td class="text-right">{{data.currentBalance | number:'0.2-2'}}</td>
+            <td class="text-right">{{data.activeCredit | number:'0.2-2'}}</td>
+           
+          </tr>
+          </tbody>
+          <tfoot class="totalFixedSH" *ngIf="agentinfoList.length>0">
+          <tr>
+            <th colspan="9" class="text-right">Sub total :</th>
+            <th class="text-right" style="text-align: right !important;">{{totalCurrentBalance | number:'0.2-2'}}</th>
+            <th class="text-right" style="text-align: right !important;">{{totalActiveCredit | number:'0.2-2'}}</th>
+          </tr>
+          <tr>
+            <th colspan="9" class="text-right">Grand total :</th>
+            <th class="text-right" style="text-align: right !important;">{{agentListTotal.totalCurrentBalance |
+              number:'0.2-2'}}</th>
+            <th class="text-right" style="text-align: right !important;">{{agentListTotal.totalActiveCredit??0 |
+              number:'0.2-2'}}</th>
+          </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="agentinfoList.length>0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Container-fluid Ends-->
+<!--
+<ng-template #content let-modal style="min-width: 70em;">
+
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Enable Credit</h5>
+    &nbsp;&nbsp;<p>{{"("+currentItem.code+") "+currentItem.name}}</p>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="row">
+        <form [formGroup]="creditForm">
+          <div class="col-md-12 bg-white ">
+            <input type="checkbox" formControlName="isCreditEnable" (change)="iCEChange()"> Is Credit
+            Enabled
+            <div class="form-group" *ngIf="isCreditEnable">
+              <strong>Nagotiable Credit</strong>
+              <input type="number" formControlName="nagotiableCredit" placeholder="Nagotiable Credit"
+                class="form-control">
+            </div>
+            <div class="form-group" *ngIf="isCreditEnable">
+              <strong>Active Credit</strong>
+              <input type="number" formControlName="activeCredit" placeholder="Active Credit" class="form-control">
+            </div>
+            <div class="form-group">
+              <button class="btn btn-sm btn-success" (click)="onSubmit()">Submit</button>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</ng-template> -->
+
+<!--
+<ng-template #contentApprovedAgent let-modal style="min-width: 70em;">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Mail to agent </h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="">
+        <form [formGroup]="SendMailApprovedAgentForm">
+          <div class="form-group">
+            <label for="mailTo">Mail To</label>
+            <input type="text" class="form-control" formControlName="mailTo" placeholder="Mail to">
+          </div>
+          <div class="form-group">
+            <label for="subject">Subject</label>
+            <input type="text" class="form-control" formControlName="subject" placeholder="Subject">
+          </div>
+
+          <div class="form-group">
+            <label for="exampleFormControlTextarea1">Mail Body</label>
+            <textarea class="form-control" formControlName="mailBody" id="exampleFormControlTextarea1" rows="10"
+              placeholder="Mail Body"></textarea>
+          </div>
+
+          <div class="text-right">
+            <button class="btn btn-primary" type="button" (click)="onClickMailSend()"
+              [disabled]="SendMailApprovedAgentForm.invalid"><i class="fa fa-paper-plane-o" aria-hidden="true"></i> Send
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</ng-template> -->

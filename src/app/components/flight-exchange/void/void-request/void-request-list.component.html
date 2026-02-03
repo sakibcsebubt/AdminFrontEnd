@@ -1,0 +1,162 @@
+<div class="container-fluid" id="search">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="toggle-search">
+                <h5> Void Request List</h5>
+                <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                    (click)="searchCollapse()">
+                    <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                        [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+                </button>
+            </div>
+            <div class="card" [ngbCollapse]="isCollapsed" style="margin-bottom: 5px;">
+                <div class="card-body">
+                    <form [formGroup]="searchForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label>Agent</label>
+                                <ng-select formControlName="agentId" placeholder="Agent">
+                                    <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3">
+                                <label>Status</label>
+                                <ng-select formControlName="status" placeholder="Status" [clearable]="false">
+                                    <ng-option *ngFor="let a of statusList" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3">
+                                <label>Request Date From</label>
+                                <input type="date" class="form-control" formControlName="dateFrom">
+                            </div>
+                            <div class="col-md-3">
+                                <label>Request Date To</label>
+                                <input type="date" class="form-control" formControlName="dateTo">
+                            </div>
+                            <div class="col-md-3">
+                                <label>Supplier PNR</label>
+                                <input type="text" class="form-control" placeholder="PNR" formControlName="pnr">
+                            </div>
+                            <div class="col-md-3">
+                                <label>Booking Id</label>
+                                <input type="text" class="form-control" placeholder="Booking Id"
+                                    formControlName="uniqueTransId">
+                            </div>
+                            <div class="col-md-3">
+                                <label>Item Per page</label>
+                                <ng-select formControlName="pageSize" placeholder="Item Per Page" [clearable]="false">
+                                    <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-12" style="padding-top: 1rem">
+                                <div class="pull-left">
+                                    <div class="btn-group">
+                                        <button type="button" (click)="clearForm()" class="btn btn-warning">
+                                            Clear
+                                        </button>
+                                        <button type="button" (click)="search()" class="btn btn-primary">
+                                            Search
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="pull-right">
+                                    <!-- <div class="btn-group">
+                                        <button class="btn btn-success" (click)="fileDownloadExcel('CSV')">CSV
+                                        </button>
+                                        <button class="btn btn-info" (click)="fileDownloadExcel('EXCEL')">EXCEL
+                                        </button>
+                                    </div>&nbsp; -->
+                                    <!-- <button class="btn btn-primary" (click)="OpenEntry(null)">Add New -->
+
+                                    <!-- </button> -->
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid">
+    <div style="margin: 1px">
+        <div class="card" id="auto-height" style="overflow: auto;">
+            <div class="card-body" style="overflow: auto;">
+
+                <table class="table table-striped">
+                    <thead>
+                        <th>#</th>
+                        <th>Booking Id </th>
+                        <th>Agent</th>
+                        <th>Supplier PNR</th>
+                        <th>Status</th>
+                        <th>Request Date</th>
+                        <th>Ticket Number</th>
+                        <th>Passenger Name</th>
+                        <th>Remarks</th>
+                        <th>Action</th>
+                    </thead>
+                    <tbody>
+                        <tr
+                            *ngFor="let item of dataList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                            <td class="text-center">
+                                {{((pageNo - 1) * pageSize) + i + 1}}
+                            </td>
+                            <td>
+                                <span (click)="openTicket(item.uniqueTransId)" style="color:deeppink; cursor: pointer;">
+                                    {{item.uniqueTransId}}
+                                </span>
+                            </td>
+                            <td>
+                                <span style="color:gray">
+                                    ({{item.agencyCode}})
+                                </span><br>
+                                {{item.agencyName}}
+                            </td>
+                            <td>{{item.pnr}}</td>
+                            <td>{{item.status}}</td>
+                            <td>
+                                {{item.createdDate|date:'dd-MM-yyyy'}}<br>
+                                <span style="color:gray">
+                                    ({{item.createdDate|date:'hh:mm:ss a'}})
+                                </span>
+                            </td>
+                            <td>{{item.ticketNumbers}}</td>
+                            <td>
+                                <span style="color:gray">
+                                    ({{item.passengerType}})
+                                </span><br>
+                                {{item.passengerName}}
+                            </td>
+                            <td>{{item.agentRemarks}}</td>
+                            <td>
+                                <i class="fa fa-trash fa-2x" *ngIf="item.status === 'Requested'" (click)="Delete(item)"
+                                    title="Reject" style="color:red; cursor:pointer;"></i>
+                                &nbsp;
+                                <i class="fa fa-quote-right fa-2x" *ngIf="item.status === 'Requested'"
+                                    (click)="GenerateQuotation(item)" title="Generate Quotation"
+                                    style="color:rgb(51, 91, 192); cursor:pointer;"></i>&nbsp;
+                                <i class="fa fa-history fa-2x" (click)="OpenHistory(item.ticketId)"
+                                    style="color:teal; cursor:pointer;"></i>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div *ngIf="dataList?.length<1"
+                    style="color: darkred; width: 100%; text-align: center; font-size: 1rem;">
+                    No Content
+                </div>
+            </div>
+            <div class="card-footer" style="padding: .5rem; padding-bottom: 0;">
+                <div class="text-center">
+                    <pagination-controls *ngIf="dataList.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

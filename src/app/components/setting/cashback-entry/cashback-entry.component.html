@@ -1,0 +1,97 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5> {{isEdit === false ? "Add" : "Edit"}} CashBack Settings</h5>
+                </div>
+                <div class="card-body tab2-card">
+                    <form [formGroup]="cashBackForm" class="needs-validation user-add"
+                        enctype='multipart/form-data'>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="container">
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">CashBack Purpose<span>*</span></label>
+                                        <div class="col-xl-8 col-md-8" style="padding: 0">
+                                            <textarea class="form-control col-12" placeholder="Massage"
+                                                formControlName="purpose" type="text" rows="2">
+                                           </textarea>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Zone<span>*</span></label>
+                                        <ng-select class="col-xl-8 col-md-8" [multiple]="true" placeholder="Zone" formControlName="zoneIdStr" (change)="onZoneChange($event)" (clear)="resetZone()">
+                                            <ng-option *ngFor="let zone of zoneList" [value]="zone.id" [disabled]="zone.disabled">{{zone.name}}</ng-option>
+                                        </ng-select>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Start Date & Time</label>
+                                        <div class="col-xl-8 col-md-8" style="padding: 0">
+                                            <input type="datetime-local" class="form-control" formControlName="validFrom" (ngModelChange)="isvalidDateRangefn()">
+                                                <small class="ml-2" *ngIf="this.cashBackForm.get('validFrom').hasError('ValidDateRange')" style="color:red">You can't Insert Invalid Range !!</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">End/Expiry Date & Time</label>
+                                        <div class="col-xl-8 col-md-8" style="padding: 0">
+                                            <input type="datetime-local" class="form-control"
+                                                formControlName="validTo"(ngModelChange)="isvalidDateRangefn()">
+                                                <small class="ml-2" *ngIf="this.cashBackForm.get('validFrom').hasError('ValidDateRange')" style="color:red">You can't Insert Invalid Range !!</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Is Active?</label>
+                                        <input type="radio" formControlName="isActive" [value]="true"> Active
+                                        &nbsp;<input type="radio" formControlName="isActive" [value]="false"> Inactive
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="container">
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Minimum Amount<span>*</span></label>
+                                        <div class="col-xl-8 col-md-8" style="padding: 0">
+                                            <input depositTypeIdStrtype="number" class="form-control" formControlName="minimumAmount" (keyup)="isvalidAmountRangefn()">
+                                            <small class="ml-2" *ngIf="this.cashBackForm.get('minimumAmount').hasError('ValidAmountRange')"
+                                            style="color:red">You can't Insert more than Maximum Amount !!</small>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Maximum Amount<span>*</span></label>
+                                        <div class="col-xl-8 col-md-8" style="padding: 0">
+                                            <input type="number" class="form-control" formControlName="maximumAmount"  (keyup)="isvalidAmountRangefn()">
+                                            <small class="ml-2" *ngIf="this.cashBackForm.get('minimumAmount').hasError('ValidAmountRange')"
+                                            style="color:red">You can't Insert less than Minimum Amount !!</small>
+                                        </div>
+                                    </div>
+
+                                      <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Deposit Type<span>*</span></label>
+                                        <ng-select [multiple]="true" class="col-xl-8 col-md-8" multiple="true" formControlName="depositTypeIdStr" (change)="onDepositChange($event)" (clear)="resetDepositType()"
+                                                   placeholder="Deposit Type" >
+                                            <ng-option *ngFor="let a of depositTypes" [value]="a.id" [disabled]="a.disabled">{{a.name}}</ng-option>
+                                        </ng-select> 
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">CashBack Rate(%)<span>*</span></label>
+                                        <div class="col-xl-8 col-md-8" style="padding: 0">
+                                            <input type="number" class="form-control" formControlName="cashbackRate">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back To List</button>&nbsp;
+                        <button type="submit" (click)="onSubmit()" class="btn btn-primary">Save Item</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- <pre> {{cashBackForm.value | json}}</pre> -->

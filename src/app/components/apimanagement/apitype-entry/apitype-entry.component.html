@@ -1,0 +1,35 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5> {{isEdit===false?"Add":"Edit"}}  Supplier Type</h5>
+                </div>
+                <div class="card-body tab2-card">
+
+            
+                                    <form [formGroup]="apitypeForm" class="needs-validation user-add">
+                                        <div class="form-group row">
+                                            <label  class="col-xl-3 col-md-4"><span>*</span> Name</label>
+                                            <input class="form-control col-xl-8 col-md-7" placeholder="Name" formControlName="name" type="text" required="">
+                                        </div>
+                                       
+                                        <div class="form-group row">
+                                            <label  class="col-xl-3 col-md-4"><span>*</span> Description</label>
+                                            <input class="form-control col-xl-8 col-md-7" placeholder="Description" formControlName="description" type="text" required="">
+                                        </div>
+                                    </form>
+                           
+                      
+
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                        <button type="button" (click)="onSubmit()" [disabled]="apitypeForm.invalid" class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->

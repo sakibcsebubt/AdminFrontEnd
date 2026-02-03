@@ -1,0 +1,206 @@
+<div class="container-fluid" id="search">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="toggle-search">
+                <h5> Flight Exchange Auto Manual Config</h5>
+                <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                    (click)="searchCollapse()">
+                    <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                        [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+                </button>
+            </div>
+            <div class="card" [ngbCollapse]="isCollapsed" style="margin-bottom: 5px;">
+                <div class="card-body">
+                    <form [formGroup]="searchForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div class="form-group col-md-3">
+                                <label>Supplier</label>
+                                <ng-select formControlName="supplierId" placeholder="Supplier">
+                                    <ng-option *ngFor="let a of supplierList" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label>Airline</label>
+                                <ng-select formControlName="airlineCode" placeholder="Airline">
+                                    <ng-option *ngFor="let a of airlineList" [value]="a.code">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label>Status</label>
+                                <ng-select formControlName="status" placeholder="Status">
+                                    <ng-option *ngFor="let a of statusList" [value]="a.id">{{a.name}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label>Item Per page</label>
+                                <ng-select formControlName="pageSize" placeholder="Item Per Page" [clearable]="false">
+                                    <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-12" style="padding-top: 1rem">
+                                <div class="pull-left">
+                                    <div class="btn-group">
+                                        <button type="button" (click)="clearForm()" class="btn btn-warning">
+                                            Clear
+                                        </button>
+                                        <button type="button" (click)="search()" class="btn btn-primary">
+                                            Search
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="pull-right">
+                                    <!-- <div class="btn-group">
+                                        <button class="btn btn-success" (click)="fileDownloadExcel('CSV')">CSV
+                                        </button>
+                                        <button class="btn btn-info" (click)="fileDownloadExcel('EXCEL')">EXCEL
+                                        </button>
+                                    </div>&nbsp; -->
+                                    <button class="btn btn-primary" (click)="OpenEntry(null)">Add New
+
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid">
+    <div style="margin: 1px">
+        <div class="card" id="auto-height" style="overflow: auto;">
+            <div class="card-body" style="overflow: auto;">
+                <table class="table table-striped" style="width:max-content; min-width: 100%;  text-align: center; border-spacing: 0;">
+                    <thead>
+                        <tr>
+                            <th rowspan="3">#</th>
+                            <th rowspan="3">Supplier</th>
+                            <th rowspan="3">Airline</th>
+                            <th rowspan="3"
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important;">
+                            </th>
+                            <th colspan="4">Void</th>
+                            <th rowspan="3"
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important; ">
+                            </th>
+                            <th colspan="6">Refund</th>
+                            <th rowspan="3"
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important ">
+                            </th>
+                            <th colspan="6">Reissue</th>
+                            <th rowspan="3"
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important ">
+                            </th>
+                            <th rowspan="3">Status</th>
+                            <th rowspan="3">Action</th>
+                        </tr>
+                        <tr>
+                            <th rowspan="2">Type</th>
+                            <th rowspan="2">Before</th>
+                            <th rowspan="2">Journey Type</th>
+                            <th rowspan="2">Pax Selection</th>
+
+                            <th rowspan="2">Default Type</th>
+                            <th colspan="2">Type On Pax Selection</th>
+                            <th rowspan="2">Before</th>
+                            <th rowspan="2">Journey Type</th>
+                            <th rowspan="2">Pax Selection</th>
+
+                            <th rowspan="2">Type</th>
+                            <th rowspan="2">Before</th>
+                            <th rowspan="2">Journey Type</th>
+                            <th rowspan="2">Journey Change</th>
+                            <th rowspan="2">Cabin Upgradable</th>
+                            <th rowspan="2">Pax Selection</th>
+                        </tr>
+                        <tr>
+                            <th>Full Pax</th>
+                            <th>Partial Pax</th>
+                        </tr>
+                    <tbody>
+                        <tr [ngStyle]="{background: data.isActive === true? '':'rgb(255,240,240)'}"
+                            *ngFor="let data of dataList| paginate: { id: 'for-main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                            <th>{{((pageNo - 1) * pageSize) + i + 1}}</th>
+                            <td>{{data.supplierName }}</td>
+                            <td>{{data.airlineCode }}</td>
+                            <td
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important;">
+                                <span style="color: rgb(51, 51, 126);">|</span>
+                            </td>
+                            <td>{{data.voidAuto===true? 'Auto':'Manual'}}</td>
+                            <td>{{data.voidBefore}} Min</td>
+                            <td>{{data.voidFull===true? 'Full':'Partial'}}</td>
+                            <td>{{data.voidPaxSelectionSingle===true? 'Partial':'All'}}</td>
+                            <td
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important ">
+                                <span style="color: rgb(51, 51, 126);">|</span>
+                            </td>
+                            <td>{{data.refundAutoOnPaxSelection!==true?
+                                (data.refundAuto===true? 'Auto':'Manual'):''}}
+                            </td>
+                            <td>
+                                {{data.refundAutoOnPaxSelection===true?
+                                (data.refundFullPaxAuto===true? 'Auto':'Manual'):''}}
+                            </td>
+                            <td>
+                                {{data.refundAutoOnPaxSelection===true?
+                                (data.refundPartialPaxAuto===true? 'Auto':'Manual'):''}}
+                            </td>
+                            <td>{{data.refundBefore}} Min</td>
+                            <td>{{data.refundFull===true? 'Full':'Partial'}}</td>
+                            <td>
+                                {{data.refundPaxSelectionSingle===true? 'Partial':'All'}}
+                            </td>
+                            <td
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important ">
+                                <span style="color: rgb(51, 51, 126);">|</span>
+                            </td>
+
+                            <td>{{data.reissueAuto===true? 'Auto':'Manual'}}</td>
+                            <td>{{data.reissueBefore}} Min</td>
+                            <td>{{data.reissueFull===true? 'Full':'Partial'}}</td>
+                            <td>{{data.reissueJourneyChange===true? 'Yes':'No'}}</td>
+                            <td>{{data.reissueCabinUpgradable===true? 'Yes':'No'}}</td>
+                            <td>{{data.reissuePaxSelectionSingle===true? 'Partial':'All'}}</td>
+                            <td
+                                style="border-left: 2px solid #b9b9df !important;border-right:2px solid #b9b9df !important ">
+                                <span style="color: rgb(51, 51, 126);">|</span>
+                            </td>
+                            <td>
+                                <button class="btn" (click)="toggle(data.isActive, data.id)"
+                                    [ngClass]="data.isActive === true? 'btn-success': 'btn-primary'">
+                                    {{data.isActive === true? 'Active': 'Inactive'}}
+                                </button>
+                            </td>
+                            <td>
+                                <i class="fa fa-trash fa-2x" (click)="Delete(data.id)"
+                                    style="color:red; cursor:pointer;"></i>
+                                &nbsp;
+                                <i class="fa fa-pencil-square-o fa-2x" (click)="OpenEntry(data)"
+                                    style="color:rgb(51, 91, 192); cursor:pointer;"></i>&nbsp;
+                                <i class="fa fa-history fa-2x" (click)="OpenHistory(data.id)"
+                                    style="color:teal; cursor:pointer;"></i>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div *ngIf="dataList?.length<1"
+                    style="color: darkred; width: 100%; text-align: center; font-size: 1rem;">
+                    No Content
+                </div>
+            </div>
+            <div class="card-footer" style="padding: .5rem; padding-bottom: 0;">
+                <div class="text-center">
+                    <pagination-controls id="for-main" *ngIf="dataList.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

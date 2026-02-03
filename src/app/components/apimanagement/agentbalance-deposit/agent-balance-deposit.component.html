@@ -1,0 +1,326 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card tab2-card">
+        <div class="card-header">
+          <h5> {{isEdit === false ? "Make" : "Edit"}} Receipt</h5>
+        </div>
+        <div class="card-body tab2-card">
+          <form [formGroup]="agentBalanceForm" class="needs-validation user-add">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="col-xl-8 col-md-8">
+                    <label style="padding-top: 5px;">Agent</label>
+                    <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Agent"
+                      (change)="selectEvent($event)">
+                      <ng-option *ngFor="let a of agentsList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                    <small
+                      *ngIf="this.agentBalanceForm.get('agentId').hasError('required') && (this.agentBalanceForm.get('agentId').touched)"
+                      style="color:red">Please Insert Value</small>
+                  </div>
+                  <div class="col-xl-8 col-md-8">
+                    <label style="padding-top: 5px;">Deposit Type</label>
+                    <ng-select class="col-xl-10 col-md-10" formControlName="fromOfPaymentType"
+                      placeholder="Deposit Type" (change)="depositTypeChangeEvent($event)">
+                      <ng-option *ngFor="let a of depositTypes" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                    <small
+                      *ngIf="this.agentBalanceForm.get('fromOfPaymentType').hasError('required') && (this.agentBalanceForm.get('fromOfPaymentType').touched)"
+                      style="color:red">Please Insert Value</small>
+                  </div>
+                  <div class="col-xl-8 col-md-8" *ngIf="agentBalanceForm.controls.purpose.value==3">
+                    <label style="padding-top: 5px;">PNR</label>
+                    <input type="text" class="form-control col-xl-10 col-md-10" formControlName="pnr" (change)="getTransactionHistory()"
+                      placeholder="PNR" [disabled]="agentBalanceForm.controls.isLCCBookingFailed.value==true">
+                  </div>
+                  <div class="col-xl-8 col-md-8">
+                    <label style="padding-top: 5px;">Remarks</label>
+                    <textarea class="form-control col-xl-10 col-md-10" formControlName="remarks" placeholder="Remarks"
+                      rows="2"></textarea>
+                  </div>
+
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="col-xl-8 col-md-8">
+                    <label style="padding-top: 5px;">Current Balance</label> <br>
+                    <input class="form-control col-xl-10 col-md-10" type="text" readonly placeholder="{{selectedAgentBalance | number:'1.2-2'}}">
+                  </div>
+                  <div class="col-xl-8 col-md-8">
+                    <label style="padding-top: 5px;">Purpose<span>*</span></label>
+                    <ng-select class="col-xl-10 col-md-10" placeholder="Purpose" formControlName="purpose" (change)="purposeTypeChangeEvent($event)">
+                      <ng-option *ngFor="let a of purposeList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                    <small *ngIf="this.agentBalanceForm.get('purpose').hasError('required') && (this.agentBalanceForm.get('purpose').touched)" style="color:red">
+                      Please Insert Value
+                    </small>
+                  </div>
+                  <div class="col-xl-8 col-md-8" *ngIf="agentBalanceForm.controls.purpose.value==3">
+                    <label style="padding-top: 5px;">Ticket Number</label>
+                    <input class="form-control col-xl-10 col-md-10" formControlName="ticketNumber" (change)="getTransactionHistory()" placeholder="Ticket Number" [disabled]="agentBalanceForm.controls.isLCCBookingFailed.value==true">
+                  </div>
+                  <div class="col-xl-8 col-md-8" *ngIf="isTrue">
+                    <div class="form-group row">
+                      <label>{{labelText}}</label>
+                      <input type="text" class="form-control col-xl-10 col-md-10" placeholder="{{placeHolderText}}" formControlName="reftransid">
+                    </div>
+                  </div>
+                  <div class="mt-1">
+                    <div class="col-xl-8 col-md-8" *ngIf="agentBalanceForm.controls.purpose.value==3">
+                      <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="failedTicketing" formControlName="isLCCBookingFailed" (change)="onFailedTicketingChange()">
+                        <label class="form-check-label" for="failedTicketing">LCC Booking Failed</label>
+                      </div>
+                    </div>
+                    <div class="col-xl-8 col-md-8" *ngIf="agentBalanceForm.controls.isLCCBookingFailed.value==true && agentBalanceForm.controls.purpose.value==3">
+                      <label style="padding-top: 5px;">Booking Id<span>*</span></label>
+                      <input class="form-control col-xl-10 col-md-10" formControlName="uniqueTransID" placeholder="Booking Id">
+                    </div>
+                  </div>
+                </div>
+              </div> 
+            </div>
+
+            <div class="container-fluid">
+              <div class="card">
+                <div class="card-body">
+                  <div class="card tab2-card" style="background: #e4e4e4;">
+                    <div class="card-body tab2-card" *ngIf="depositType==1">
+                      <!-- <form [formGroup]="checkForm" class="needs-validation" novalidate> -->
+                      <div class="form-row">
+                        <div class="col-md-3 mb-3">
+                          <label>Cheque No<span>*</span></label>
+                          <input type="text" formControlName="checkNo" class="form-control" placeholder="Cheque No"
+                            required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                          <label>Cheque Bank<span>*</span></label>
+                          <input type="text" formControlName="checkBank" class="form-control" placeholder="Cheque Bank"
+                            required>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                          <label>Issue date<span>*</span></label>
+                          <input type="date" formControlName="checkIssueDate" class="form-control"
+                            placeholder="Cheque Issue Date" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <label>Deposited Bank A/C<span>*</span></label>
+                          <ng-select formControlName="depositedInAccountId" placeholder="Deposited Bank Account">
+                            <ng-option *ngFor="let a of bankAccounts" [value]="a.id">
+                              {{a.name}}
+                            </ng-option>
+                          </ng-select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                          <label>Receipt Amount<span>*</span></label>
+                          <input type="number" formControlName="topupAmountAdmin" class="form-control"
+                            placeholder="Amount" required>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="card-body tab2-card" *ngIf="depositType==2">
+                      <div class="form-row">
+                        <div class="col-md-6 mb-3">
+                          <label>Deposited Bank A/C<span>*</span></label>
+                          <ng-select formControlName="depositedInAccountId" placeholder="Deposited Bank Account">
+                            <ng-option *ngFor="let a of bankAccounts" [value]="a.id">
+                              {{a.name}}
+                            </ng-option>
+                          </ng-select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                          <label>Deposited Date<span>*</span></label>
+                          <input type="date" formControlName="depositedDate" class="form-control"
+                            placeholder="Deposited Date" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                          <label>Receipt Amount<span>*</span></label>
+                          <input type="number" formControlName="topupAmountAdmin" class="form-control"
+                            placeholder="Amount" required>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="card-body tab2-card" *ngIf="depositType==3">
+                      <div class="form-row">
+                        <div class="col-md-6 mb-3">
+                          <label>Deposited Bank A/C<span>*</span></label>
+                          <ng-select placeholder="Deposite account" formControlName="depositedInAccountId">
+                            <ng-option *ngFor="let a of bankAccounts" [value]="a.id">
+                              {{a.name}}
+                            </ng-option>
+                          </ng-select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <label>Deposited From A/C<span>*</span></label>
+                          <ng-select formControlName="depositedFromAccountId" placeholder="Deposit from account">
+                            <ng-option *ngFor="let a of agentBankAccounts" [value]="a.id">
+                              {{a.name}}
+                            </ng-option>
+                          </ng-select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                          <label>TransferDate Date<span>*</span></label>
+                          <input type="date" formControlName="transferDate" class="form-control"
+                            placeholder="TransferDate Date" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                          <label>Receipt Amount<span>*</span></label>
+                          <input type="number" formControlName="topupAmountAdmin" class="form-control"
+                            placeholder="Amount" required>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card-body tab2-card" *ngIf="depositType==4">
+                      <div class="form-row">
+                        <div class="col-md-6 mb-6">
+                          <label>Branch</label>
+                          <input type="text" formControlName="branchName" class="form-control" placeholder="Branch">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                          <label>Receipt Amount<span>*</span></label>
+                          <input type="number" formControlName="topupAmountAdmin" class="form-control"
+                            placeholder="Amount" required>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="card-body tab2-card" *ngIf="depositType==5">
+                      <div class="form-row">
+                        <div class="col-md-3 mb-3">
+                          <label>Payment Type<span>*</span></label>
+                          <ng-select placeholder="Payment Type" formControlName="paymentType"
+                            (change)="PaymentTypeChangeEvent($event)">
+                            <ng-option *ngFor="let a of paymentTypes" [value]="a.id">{{a.name}}
+                            </ng-option>
+                          </ng-select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                          <label>Receipt Amount<span>*</span></label>
+                          <input type="number" formControlName="topupAmountAdmin" class="form-control"
+                            placeholder="Amount" required (keyup)="setPayable()">
+                        </div>
+                        <div *ngIf="paymentTypeId == 1" class="col-md-3 mb-3">
+                          <label>TransactionId<span>*</span></label>
+                          <input type="text" formControlName="transactionId" class="form-control"
+                            placeholder="TransactionId">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                          <label>Gateway fee(%)</label>
+                          <input type="number" class="form-control" disabled formControlName="gatewayFee">
+                        </div>
+                        <div *ngIf="paymentTypeId==2" class="col-md-3 mb-3">
+                          <label>Payble amount</label>
+                          <input type="number" class="form-control" disabled formControlName="payableAmount">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-body tab2-card" *ngIf="depositType==6 || depositType==7">
+                <div class="form-row">
+                  <div class="col-md-3 mb-3">
+                    <label>Receipt Amount<span>*</span></label>
+                    <input type="number" formControlName="topupAmountAdmin" class="form-control" placeholder="Amount"
+                      (keyup)="setPayable()" required>
+                  </div>
+                  <div class="col-md-3 mb-3">
+                    <label>Gateway fee(%)</label>
+                    <input type="number" class="form-control" disabled formControlName="gatewayFee">
+                  </div>
+                  <div class="col-md-3 mb-3">
+                    <label>Payble amount</label>
+                    <input type="number" class="form-control" disabled formControlName="payableAmount">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+          <div class="row pull-right">
+            <button type="button" (click)="backToList()" class="btn btn-warning">Back</button> &nbsp;
+            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#supportModal" (click)="validate(content)">Save </button>
+          </div>
+          <ng-template #content let-modal style="min-width: 70em;">
+            <form [formGroup]="pinForm">
+              <div class="modal-header">
+                <h5 class="modal-title f-w-600" id="supportModalLabel">Admin Pin</h5>
+                <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                <div class="container bootstrap snippets bootdey">
+                  <input type="password" formControlName="adminpin" placeholder="PIN" class="form-control">
+                </div>
+                <div class="pull-right" style="padding: 15px;">
+                  <button type="button" [disabled]="pinForm.invalid" (click)="onSubmit()" class="btn btn-primary">Save </button>
+                </div>
+              </div>
+            </form>
+          </ng-template>
+          <div class="row mt-5">
+            <p class="ml-4">{{massage}}</p>
+          </div>
+          <div class="container-fluid mt-3">
+            <div class="card">
+              <div class="card-body">
+                <div id="batchDelete">
+                  <div class="table-responsive" style="overflow: auto" id="auto-height">
+                    <table *ngIf="pnrTransHistoryData.length>0" class="table cart-table" style="height: 10vh; width: 100%">
+                      <thead class="headingFixedTop">
+                        <tr class="text-center">
+                          <th>Sl</th>
+                          <th>Agent Code</th>
+                          <th>Agent Name</th>
+                          <th>UniqueTransID</th>
+                          <th>PNR</th>
+                          <th>TicketNumbers</th>
+                          <th>TnxNumber</th>
+                          <th>Amount</th>
+                          <th>Running Balance</th>
+                          <th>TransactionType</th>
+                          <th>Purpose</th>
+                          <th>Approved Date</th>
+                          <th>Approved By</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let data of pnrTransHistoryData| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                          <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                          <td>{{data.agentCode}}</td>
+                          <td>{{data.agentName}}</td>
+                          <td>{{data.uniqueTransID}}</td>
+                          <td>{{data.pnr}}</td>
+                          <td>{{data.ticketNumbers}}</td>
+                          <td>{{data.tnxNumber}}</td>
+                          <td class="text-right">{{data.topupAmountAdmin | number:'1.2-2'}}</td>
+                          <td class="text-right">{{data.runningBalance | number:'1.2-2'}}</td>
+                          <td>{{data.transactionType}}</td>
+                          <td>{{data.purpose}}</td>
+                          <td>{{data.approvedDate}}</td>
+                          <td>{{data.approvedBy}}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <!-- <div class="text-center">
+                    <pagination-controls *ngIf="agentBalanceList.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                  </div> -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+ 

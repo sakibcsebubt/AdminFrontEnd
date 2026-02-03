@@ -1,0 +1,165 @@
+<div class="modal-header">
+    <h4 class="modal-title">{{ title }}
+        <!-- <span style="color: slategray">{{data.name}}({{data.code}})</span> -->
+    </h4>
+</div>
+<div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+        <form [formGroup]="modalForm">
+            <div class="row">
+                <div class="form-group col-12">
+                    <label>Airlines<span style="color: red">*</span></label>
+                    <ng-select formControlName="airlineCodes" placeholder="Select One or More" [multiple]="true"
+                        (change)="processAirline()">
+                        <ng-option *ngFor="let a of airlineList" [value]="a.code">{{a.name}}</ng-option>
+                    </ng-select>
+                    <small style="color: red;"
+                        *ngIf="modalForm.get('airlineCodes').hasError('required') && (this.modalForm.get('airlineCodes').touched)">
+                        Please Insert Airline
+                    </small>
+                </div>
+                <div class="form-group col-md-6">
+                    <label>Effective From <span style="color: red"></span></label>
+                    <input type="datetime-local" class="form-control" formControlName="startDate">
+                    <small style="color: red;"
+                        *ngIf="modalForm.get('startDate').hasError('required') && (this.modalForm.get('startDate').touched)">
+                        Please Insert Date
+                    </small>
+                </div>
+                <div class="form-group col-md-6">
+                    <label>Effective To <span style="color: red"></span></label>
+                    <input type="datetime-local" class="form-control" formControlName="endDate">
+                    <small style="color: red;"
+                        *ngIf="modalForm.get('endDate').hasError('required') && (this.modalForm.get('endDate').touched)">
+                        Please Insert Date
+                    </small>
+                </div>
+                <div class="form-group col-12">
+                    <label>
+                        Flight Number
+                        <span style="color: red">* [Note]: Enter Comma (,) After Each Flight Number</span>
+                    </label>
+                    <div class="row">
+                        <div class="col-4">
+                            <input formControlName="individualFlightNumber" class="form-control"
+                                placeholder="Format: {Airline Code}-{Flight Number}" (keyup)="processFlightNumbers()">
+                            <small style="color: red;"
+                                *ngIf="modalForm.get('flightNumbers').hasError('required') && (this.modalForm.get('flightNumbers').touched)">
+                                Please Insert Flight Numbers
+                            </small>
+                        </div>
+                        <div class="col-8">
+                            <div class="form-control">
+                                <ng-container *ngFor="let item of flightNumberList">
+                                    <span style="padding:.1rem; background: lightblue;">
+                                        <span style="background: lightblue;">
+                                            {{item}}
+                                        </span>
+                                        <span>
+                                            <i class="fa fa-times" (click)="removeFlightNumber(item)"
+                                                style="cursor: pointer; background: lightblue; border-left: 1px solid gray"></i>
+                                        </span>
+                                    </span>&nbsp;
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group col-12">
+                    <label>
+                        Trip Details                        
+                    </label>
+                    <div class="row">
+                    <div class="col-4">                    
+                    <ng-select  formControlName="journeyType" placeholder="Select Trip Type">
+                      <ng-option *ngFor="let a of triptypeList" [value]="a.id">{{a.name}}</ng-option>
+                    </ng-select>
+                    <small style="color: red;"
+                        *ngIf="modalForm.get('journeyType').hasError('required') && (this.modalForm.get('journeyType').touched)">
+                        Please Select Trip Type
+                    </small>
+                        </div>
+                        <div class="col-4">
+                            <ng-select  formControlName="source" placeholder="Select Source Airport">
+                                <ng-option *ngFor="let a of AirportList" [value]="a.code">{{a.name}}</ng-option>
+                              </ng-select>
+                              <small style="color: red;"
+                              *ngIf="modalForm.get('source').hasError('required') && (this.modalForm.get('source').touched)">
+                              Please Select Source Airport
+                          </small>
+                        </div>
+                        <div class="col-4">
+                            <ng-select  formControlName="destination" placeholder="Select Destination Airport">
+                                <ng-option *ngFor="let a of AirportList" [value]="a.code">{{a.name}}</ng-option>
+                              </ng-select>
+                              <small style="color: red;"
+                              *ngIf="modalForm.get('destination').hasError('required') && (this.modalForm.get('destination').touched)">
+                              Please Select Source Airport
+                          </small>
+                        </div>
+                        
+                    </div>
+                </div>      
+                <!-- <div class="row col-md-6">
+                    <div class="col-4">
+                        <label>Markup Type<span style="color: red">*</span></label>
+                        <br>
+                        <input type="radio" formControlName="markupFlat" [value]="true"> Flat &nbsp;&nbsp;&nbsp;&nbsp;
+                        <input type="radio" formControlName="markupFlat" [value]="false"> %
+                        <br>
+                        <small style="color: red;"
+                            *ngIf="modalForm.get('markupFlat').hasError('required') && (this.modalForm.get('markupFlat').touched)">
+                            Please Insert Markup Type
+                        </small>
+                    </div>
+                    <div class="col-8">
+                        <div class="form-group">
+                            <label>Markup<span style="color: red">*</span></label>
+                            <input type="number" class="form-control" formControlName="markup">
+                            <small style="color: red;"
+                                *ngIf="modalForm.get('markup').hasError('required') && (this.modalForm.get('markup').touched)">
+                                Please Insert Markup
+                            </small>
+                        </div>
+                    </div>
+                </div> -->
+                <div class="row col-md-6">
+                    <div class="col-4">
+                        <label>Commission Type<span style="color: red">*</span></label>
+                        <br>
+                        <input type="radio" formControlName="comissionFlat" [value]="true"> Flat
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        <input type="radio" formControlName="comissionFlat" [value]="false"> %
+                        <br>
+                        <small style="color: red;"
+                            *ngIf="modalForm.get('comissionFlat').hasError('required') && (this.modalForm.get('comissionFlat').touched)">
+                            Please Insert Commission Type
+                        </small>
+                    </div>
+                    <div class="col-8">
+                        <div class="form-group">
+                            <label>Commission<span style="color: red">*</span></label>
+                            <input type="number" class="form-control" formControlName="comission">
+                            <small style="color: red;"
+                                *ngIf="modalForm.get('comission').hasError('required') && (this.modalForm.get('comission').touched)">
+                                Please Insert Commission
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Admin Pin<span style="color: red">*</span></label>
+                <input type="password" class="form-control" formControlName="adminPin">
+                <small style="color: red;"
+                    *ngIf="modalForm.get('adminPin').hasError('required') && (this.modalForm.get('adminPin').touched)">
+                    Please Insert Admin PIN
+                </small>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+    <button type="button" class="btn btn-success" (click)="onSubmit()">{{ btnOkText }}</button>
+</div>

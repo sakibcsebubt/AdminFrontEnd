@@ -1,0 +1,351 @@
+<div class="modal-header">
+    <div class="row" style="width:100%">
+        <div class="col-12">
+            <h4 class="pull-left">
+                Make Ticket Reissue
+            </h4>
+            <div class="btn-group pull-right">
+                <button class="btn btn-sm btn-outline-info mr-1">
+                    <span (click)="OpenOldTicket()">Ticket View</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+<form [formGroup]="formGroup" class="modal-body pt-3" (ngSubmit)="submitFormData()">
+    <div class="form-inputs">
+        <div style="border-bottom: 1px solid lightgray; padding-bottom: .5rem; margin-bottom: .5rem;">
+            <h5><u>Booking Info</u></h5>
+            <table class="table__fixed__width" style="width: 100%">
+                <thead>
+                    <tr>
+                        <th>Booking Code</th>
+                        <th>Supplier PNR<span class="text-danger">*</span></th>
+                        <th>Airline PNR<span class="text-danger">*</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <input type="text" formControlName="bookingCode" class="form-control" />
+                        </td>
+                        <td [ngStyle]="{background: (formGroup.get('pnr')?.invalid && formGroup.get('pnr')?.touched)?'red':''}">
+                            <input type="text" formControlName="pnr" class="form-control" />
+                        </td>
+                        <td [ngStyle]="{background: (formGroup.get('airlinePNRs')?.invalid && formGroup.get('airlinePNRs')?.touched)?'red':''}">
+                            <input type="text" formControlName="airlinePNRs" class="form-control" />
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div formArrayName="passengerTickets"
+            style="border-bottom: 1px solid lightgray; padding-bottom: .5rem; margin-bottom: .5rem;">
+            <h5><u>Passenger Tickets</u></h5>
+            <table class="table__fixed__width underlined" style="width: 100%">
+                <thead>
+                    <tr>
+                        <th class="fixed-width-small">#</th>
+                        <th>Passenger Name</th>
+                        <th>Passenger Type</th>
+                        <th>Ticket Number</th>
+                        <th>New Ticket Number <span style="color:red">*</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let ticket of passengerTickets.controls; let i = index" [formGroupName]="i">
+                        <td class="fixed-width-small">{{ i + 1 }}</td>
+                        <td>
+                            <div class="m-1">{{ticket.get('passengerName').value || "N/A"}}</div>
+                        </td>
+                        <td>
+                            <div class="m-1">{{ticket.get('passengerType').value || "N/A"}}</div>
+                        </td>
+                        <td>
+                            <div class="m-1">{{ticket.get('oldTicketNumber').value || "N/A"}}</div>
+                        </td>
+                        <td [ngStyle]="{background: (ticket.get('ticketNumber')?.invalid && ticket.get('ticketNumber')?.touched)?'red':''}">
+                            <input formControlName="ticketNumber" class="form-control" />
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div formArrayName="segmentGroups">
+            <h5><u>Journey Groups</u></h5>
+            <div *ngFor="let group of segmentGroups.controls; let groupIdx = index" [formGroupName]="groupIdx">
+                <div class="border p-2 mb-2">
+                    <div class="d-flex justify-content-between">
+                        <h6>Journey Group {{group.get('groupName').value}} ( {{group.get('origin').value}} -
+                            {{group.get('destination').value}} )</h6>
+                        <h6>Expected: {{group.get('expectedFlightDate').value|date:'dd-MM-yyyy hh:mm:ss a'}}</h6>
+                    </div>
+
+                    <div formArrayName="segmentList">
+                        <div *ngFor="let segment of group.get('segmentList').controls; let i = index"
+                            [formGroupName]="i" class="border p-2 mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 style="width: 100%; border-bottom: 1px solid lightgray;">
+                                    Segment {{ i + 1 }}
+                                </h6>
+                                <button type="button" class="btn btn-danger" *ngIf="i !== 0"
+                                    (click)="removeSegmentFromGroup(groupIdx, i)">Remove</button>
+                            </div>
+
+                            <table class="table__fixed__width" style="width: 100%">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            Origin Airport <span class="text-danger">*</span>
+                                        </th>
+                                        <th>
+                                            Destination Airport <span class="text-danger">*</span>
+                                        </th>
+                                        <th>
+                                            Departure Date <span class="text-danger">*</span>
+                                        </th>
+                                        <th>
+                                            Arrival Date <span class="text-danger">*</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td [ngStyle]="{background: (segment.get('origin')?.invalid && segment.get('origin')?.touched)?'red':''}">
+                                            <ng-select formControlName="origin" [clearable]="false">
+                                                <ng-option *ngFor="let a of airportDropdownList"
+                                                    [value]="a.code">{{a.name}}
+                                                </ng-option>
+                                            </ng-select>
+                                        </td>
+                                        <td [ngStyle]="{background: (segment.get('destination')?.invalid && segment.get('destination')?.touched)?'red':''}">
+                                            <ng-select formControlName="destination" [clearable]="false">
+                                                <ng-option *ngFor="let a of airportDropdownList"
+                                                    [value]="a.code">{{a.name}}
+                                                </ng-option>
+                                            </ng-select>
+                                        </td>
+                                        <td [ngStyle]="{background: (segment.get('departure')?.invalid && segment.get('departure')?.touched)?'red':''}">
+                                            <input type="datetime-local" formControlName="departure"
+                                                class="form-control"
+                                                [min]="currentDateTime | date:'yyyy-MM-ddTHH:mm'" />
+                                        </td>
+                                        <td [ngStyle]="{background: (segment.get('arrival')?.invalid && segment.get('arrival')?.touched)?'red':''}">
+                                            <input type="datetime-local" formControlName="arrival" class="form-control"
+                                                [min]="currentDateTime | date:'yyyy-MM-ddTHH:mm'" />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            Travel Time <span class="text-danger">*</span>
+                                        </th>
+                                        <th>
+                                            Flight Number <span class="text-danger">*</span>
+                                        </th>
+                                        <th>
+                                            Cabin Class <span class="text-danger">*</span>
+                                        </th>
+                                        <th>
+                                            Booking Class <span class="text-danger">*</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td [ngStyle]="{background: (segment.get('travelTime')?.invalid && segment.get('travelTime')?.touched)?'red':''}">
+                                            <input formControlName="travelTime" class="form-control" />
+                                        </td>
+                                        <td [ngStyle]="{background: (segment.get('flightNumber')?.invalid && segment.get('flightNumber')?.touched)?'red':''}">
+                                            <input type="text" formControlName="flightNumber" class="form-control" />
+                                        </td>
+                                        <td [ngStyle]="{background: (segment.get('cabinClass')?.invalid && segment.get('cabinClass')?.touched)?'red':''}">
+                                            <ng-select formControlName="cabinClass" [clearable]="false">
+                                                <ng-option
+                                                    *ngFor="let a of reissueBookingInfo?.allowedCabinClasses || []"
+                                                    [value]="a.name">{{a.name}}
+                                                </ng-option>
+                                            </ng-select>
+                                        </td>
+                                        <td [ngStyle]="{background: (segment.get('bookingCode')?.invalid && segment.get('bookingCode')?.touched)?'red':''}">
+                                            <input type="text" formControlName="bookingCode" class="form-control" />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            Airline <span class="text-danger">*</span>
+                                        </th>
+                                        <th>
+                                            Airline Model <span class="text-danger">*</span>
+                                        </th>
+                                        <th>
+                                            Origin Terminal <span class="text-danger">*</span>
+                                        </th>
+                                        <th>
+                                            Destination Terminal <span class="text-danger">*</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td [ngStyle]="{background: (segment.get('operationCarrier')?.invalid && segment.get('operationCarrier')?.touched)?'red':''}">
+                                            <input type="text" formControlName="operationCarrier"
+                                                class="form-control" />
+                                        </td>
+                                        <td [ngStyle]="{background: (segment.get('equipment')?.invalid && segment.get('equipment')?.touched)?'red':''}">
+                                            <input type="text" formControlName="equipment" class="form-control" />
+                                        </td>
+                                        <td [ngStyle]="{background: (segment.get('originTerminal')?.invalid && segment.get('originTerminal')?.touched)?'red':''}">
+                                            <input type="text" formControlName="originTerminal" class="form-control" />
+                                        </td>
+                                        <td
+                                        [ngStyle]="{background: (segment.get('destinationTerminal')?.invalid && segment.get('destinationTerminal')?.touched)?'red':''}">
+                                            <input type="text" formControlName="destinationTerminal"
+                                                class="form-control" />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            Fare Basis Code
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td [ngStyle]="{background: (segment.get('fareBasisCode')?.invalid && segment.get('fareBasisCode')?.touched)?'red':''}">
+                                            <input type="text" formControlName="fareBasisCode" class="form-control" />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <hr class="mb-3">
+
+                            <div class="row mx-1">
+                                <div class="col-4 p-0" *ngIf="hasAdultPax">
+                                    <table class="table__fixed__width" style="width: 100%;">
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    Adult Baggage Amount <span class="text-danger">*</span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td
+                                                    [ngStyle]="{background: (segment.get('adultBaggageAmount')?.invalid && segment.get('adultBaggageAmount')?.touched)?'red':''}">
+                                                    <input type="number" formControlName="adultBaggageAmount"
+                                                        class="form-control" />
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    Adult Baggage Unit <span class="text-danger">*</span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td [ngStyle]="{background: (segment.get('adultBaggageUnit')?.invalid && segment.get('adultBaggageUnit')?.touched)?'red':''}">
+                                                    <input type="text" formControlName="adultBaggageUnit"
+                                                        class="form-control" />
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="col-4 p-0" *ngIf="hasChildPax">
+                                    <table class="table__fixed__width" style="width: 100%;">
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    Child Baggage Amount <span class="text-danger">*</span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td [ngStyle]="{background: (segment.get('childBaggageAmount')?.invalid && segment.get('childBaggageAmount')?.touched)?'red':''}">
+                                                    <input type="number" formControlName="childBaggageAmount"
+                                                        class="form-control" />
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    Child Baggage Unit <span class="text-danger">*</span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td [ngStyle]="{background: (segment.get('childBaggageUnit')?.invalid && segment.get('childBaggageUnit')?.touched)?'red':''}">
+                                                    <input type="text" formControlName="childBaggageUnit"
+                                                        class="form-control" />
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="col-4 p-0" *ngIf="hasInfantPax">
+                                    <table class="table__fixed__width" style="width: 100%;">
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    Infant Baggage Amount <span class="text-danger">*</span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td [ngStyle]="{background: (segment.get('infantBaggageAmount')?.invalid && segment.get('infantBaggageAmount')?.touched)?'red':''}">
+                                                    <input type="number" formControlName="infantBaggageAmount"
+                                                        class="form-control" />
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    Infant Baggage Unit <span class="text-danger">*</span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td [ngStyle]="{background: (segment.get('infantBaggageUnit')?.invalid && segment.get('infantBaggageUnit')?.touched)?'red':''}">
+                                                    <input type="text" formControlName="infantBaggageUnit"
+                                                        class="form-control" />
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+                        <button type="button" class="btn btn-secondary mb-2" (click)="addSegmentToGroup(groupIdx)">Add
+                            More Segment</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">Close</button>
+        <button type="submit" class="btn btn-primary">Make Reissue</button>
+    </div>
+</form>

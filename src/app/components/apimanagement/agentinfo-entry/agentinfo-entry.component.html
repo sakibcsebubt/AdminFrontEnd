@@ -1,0 +1,216 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card tab2-card">
+        <div class="card-header">
+          <h5> {{isEdit === false ? "Add" : "Edit"}} Agent Info</h5>
+        </div>
+        <div class="card-body tab2-card">
+
+
+          <form [formGroup]="agentInfoForm" class="needs-validation user-add" enctype='multipart/form-data'>
+            <div class="row">
+
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Name<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <input class="col-12 form-control" placeholder="Agent Name" formControlName="name" type="text"
+                        maxlength="150">
+                      <small
+                        *ngIf="this.agentInfoForm.get('name').hasError('required') && (this.agentInfoForm.get('name').touched)"
+                        style="color:red">Please Insert Value</small>
+                    </div>
+
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Agent Mobile<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <input class="form-control col-12" placeholder="Agent Mobile" formControlName="mobileNo"
+                        type="text">
+                      <small
+                        *ngIf="this.agentInfoForm.get('mobileNo').hasError('required') && (this.agentInfoForm.get('mobileNo').touched)"
+                        style="color:red">Please Insert Value</small>
+                    </div>
+                  </div>
+                  <!-- <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Agent Email<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <input class="form-control col-12" placeholder="Agent Email" formControlName="email" type="text"
+                        maxlength="50">
+                      <small
+                        *ngIf="this.agentInfoForm.get('email').hasError('required') && (this.agentInfoForm.get('email').touched)"
+                        style="color:red">Please Insert Value</small>
+                      <small
+                        *ngIf="this.agentInfoForm.get('email').hasError('pattern') && (this.agentInfoForm.get('email').touched)"
+                        style="color:red">Please Insert a Valid Email</small>
+                    </div>
+                  </div> -->
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Country<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <ng-select (change)="loadDropdowns()" class="col-12" placeholder="Country"
+                        formControlName="countryId">
+                        <ng-option *ngFor="let a of countryList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                      </ng-select>
+                      <small
+                        *ngIf="this.agentInfoForm.get('countryId').hasError('required') && (this.agentInfoForm.get('countryId').touched)"
+                        style="color:red">Please Insert Value</small>
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Agent Address<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <textarea class="form-control col-12" placeholder="Agent Address" formControlName="address"
+                        type="text" rows="3"></textarea>
+                      <small
+                        *ngIf="this.agentInfoForm.get('address').hasError('required') && (this.agentInfoForm.get('address').touched)"
+                        style="color:red">Please Insert Value</small>
+                    </div>
+                  </div>
+
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Account Manager<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <ng-select (click)="getAccountManagerListmessage()" class="col-12" placeholder="Account Manager" formControlName="accountManagerId">
+                        <ng-option *ngFor="let a of accountmanagerList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                      </ng-select>
+                      <small
+                        *ngIf="this.agentInfoForm.get('accountManagerId').hasError('required') && (this.agentInfoForm.get('accountManagerId').touched)"
+                        style="color:red">Please Insert Value</small>
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Currency<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <ng-select class="col-12" formControlName="currencyId" placeholder="Currency">
+                        <ng-option *ngFor="let a of currencyList" [value]="a.id">{{a.name}}</ng-option>
+                      </ng-select>
+                      <small
+                        *ngIf="this.agentInfoForm.get('currencyId').hasError('required') && (this.agentInfoForm.get('currencyId').touched)"
+                        style="color:red">Please Insert Value</small>
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Trade License</label>
+                    <a *ngIf="tradeLicenseSrc !== null && tradeLicenseSrc !== undefined && tradeLicenseSrc != ''"
+                      class="col-xl-2 col-md-2">Has File</a>
+                    <div *ngIf="!(tradeLicenseSrc !== null && tradeLicenseSrc !== undefined && tradeLicenseSrc != '')"
+                      class="col-xl-2 col-md-2">
+                      Select One
+                    </div> &nbsp;
+                    <input class="form-control form-control col-xl-6 col-md-6"
+                      (change)="onFileSelected($event,'TradeLisence')" type="file"
+                      accept="image/png, image/jpeg, application/pdf" />
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Ministry of Civil Aviation and Tourism Certificate (MOCAT)</label>
+                    <a *ngIf="aviationLicenseSrc !== null && aviationLicenseSrc !== undefined && aviationLicenseSrc != ''"
+                      class="col-xl-2 col-md-2">Has File</a>
+                    <div
+                      *ngIf="!(aviationLicenseSrc !== null && aviationLicenseSrc !== undefined && aviationLicenseSrc != '')"
+                      class="col-xl-2 col-md-2">
+                      Select One</div> &nbsp;
+                    <input class="form-control form-control col-xl-6 col-md-6"
+                      (change)="onFileSelected($event,'CivilAviationCertificate')" type="file"
+                      accept="image/png, image/jpeg, application/pdf" />
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="container">
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Category<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <ng-select class="col-12" placeholder="Category" [multiple]="true" formControlName="categoryIds">
+                        <ng-option *ngFor="let a of categoryList" [value]="a.id">{{a.name}}</ng-option>
+                      </ng-select>
+                      <small
+                        *ngIf="this.agentInfoForm.get('categoryIds').hasError('required') && (this.agentInfoForm.get('categoryIds').touched)"
+                        style="color:red">Please Insert Value</small>
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Postal Code</label>
+                    <input class="form-control col-xl-8 col-md-8" placeholder="Postal Code" formControlName="postalCode"
+                      type="text">
+                  </div>
+                  <!-- <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Alternative Email</label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <input class="form-control col-12" placeholder="Agent Email" formControlName="alternativeEmail"
+                        type="text" maxlength="50">
+                      <small
+                        *ngIf="this.agentInfoForm.get('alternativeEmail').hasError('required') && (this.agentInfoForm.get('alternativeEmail').touched)"
+                        style="color:red">Please Insert Value</small>
+                      <small
+                        *ngIf="this.agentInfoForm.get('alternativeEmail').hasError('pattern') && (this.agentInfoForm.get('alternativeEmail').touched)"
+                        style="color:red">Please Insert a Valid Email</small>
+                    </div>
+                  </div> -->
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Zone</label>
+                    <ng-select (change)="getAccountManagerList()" class="col-xl-8 col-md-8" placeholder="Zone" formControlName="zoneId">
+                      <ng-option *ngFor="let a of zoneList" [value]="a.id">{{a.name}}
+                      </ng-option>
+                    </ng-select>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> City<span>*</span></label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <ng-select class="col-12" placeholder="City" formControlName="cityId">
+                        <ng-option *ngFor="let a of cityList" [value]="a.id">{{a.name}}
+                        </ng-option>
+                      </ng-select>
+                      <small
+                        *ngIf="this.agentInfoForm.get('cityId').hasError('required') && (this.agentInfoForm.get('cityId').touched)"
+                        style="color:red">Please Insert Value</small>
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3"> Bank Details</label>
+                    <div class="col-xl-8 col-md-8" style="padding: 0">
+                      <textarea class="form-control col-12" placeholder="Bank Details" formControlName="bankDetails"
+                        type="text" rows="3"></textarea>
+                    </div>
+
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">Agent Logo</label>
+                    <a class="col-xl-2 col-md-2">
+                      <img [src]="logoSrc || './assets/images/default-logo.jpg'" alt="Logo" width="60"
+                        style="object-fit: contain; border-radius: 10%;" />
+                    </a>
+                    <input class="form-control form-control col-xl-6 col-md-6" (change)="onFileSelected($event,'Logo')"
+                      type="file" accept="image/png, image/jpeg" />
+                  </div>
+                  <div class="form-group row">
+                    <label class="col-xl-3 col-md-3">National ID</label>
+                    <a *ngIf="nidFrontSrc !== null && nidFrontSrc !== undefined && nidFrontSrc != ''"
+                      class="col-xl-2 col-md-2">Has File</a>
+                    <div *ngIf="!(nidFrontSrc !== null && nidFrontSrc !== undefined && nidFrontSrc != '')"
+                      class="col-xl-2 col-md-2">
+                      Select One
+                    </div> &nbsp;
+                    <input class="form-control form-control col-xl-6 col-md-6"
+                      (change)="onFileSelected($event,'NidFront')" type="file"
+                      accept="image/png, image/jpeg, application/pdf" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <div class="pull-right">
+            <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+            <button type="submit" (click)="onSubmit()" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

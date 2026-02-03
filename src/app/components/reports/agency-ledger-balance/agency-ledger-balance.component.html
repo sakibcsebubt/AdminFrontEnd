@@ -1,0 +1,72 @@
+<div class="container-fluid" id="search">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="toggle-search">
+        <h5>Agency Balance Mismatch Summary</h5>
+      </div>
+      <div class="card tab2-card" id="collapseExample">
+        <div class="card-body tab2-card">
+          <form [formGroup]="reportForm" class="needs-validation user-add">
+            <div class="row">
+              <div class="col-md-3">
+
+                <label style="padding-top: 5px;">Agent</label>
+                <ng-select (change)="BoundMethods()" class="col-xl-10 col-md-10" formControlName="agentId"
+                  placeholder="Agent">
+                  <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+                </ng-select>
+              </div>
+
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid" style="margin-top: -20px;">
+  <div class="card">
+    <div class="card-body">
+      <div style="overflow-x: auto; max-height: 58vh; overflow-y: auto; margin: 1px" id="auto-height">
+        <table class="table table-cart table-bordered" style="min-width: 1000px; width: 100%;">
+          <thead class="headingFixedTop">
+            <tr>
+              <th colspan="38">
+                Agency Balance Summary
+              </th>
+            </tr>
+            <tr>
+              <th rowSpan="2">Sl</th>
+              <th rowSpan="2" class="text-left">Agent</th>
+              <th rowSpan="2" class="text-right">Debit Amount</th>
+              <th rowspan="2" class="text-center">Credit Amount</th>
+              <th rowSpan="2" class="text-right">Ledger Balance</th>
+              <th rowSpan="2" class="text-right">Main Balance</th>
+              <th rowSpan="2" class="text-right">Difference</th>
+              <th rowSpan="2" class="text-right">Action</th>
+          </thead>
+          <tbody>
+            <ng-container
+              *ngFor="let data of reportList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index;">
+              <tr>
+                <td>{{((pageNo-1)*pageSize)+i+1}} </td>
+                <td class="text-left">{{data.agentName}} ({{data.agentCode}})</td>
+                <td class="text-right">{{data.debitAmount | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.creditAmount | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.agencySummaryBalance | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.agencyBalance | number:'0.2-2'}}</td>
+                <td class="text-right">{{data.difference | number:'0.2-2'}}</td>
+                <td><a href="javascript:void(0)" (click)="customEvent($event,data)">History</a></td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls *ngIf="reportList?.length>0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>

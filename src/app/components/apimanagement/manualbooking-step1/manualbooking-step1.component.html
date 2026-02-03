@@ -1,0 +1,114 @@
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <h3>Manual booking first step</h3>
+            <form [formGroup]="CheckboxForm">
+                <div class="d-flex justify-content-center">
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input type="radio" id="customRadioInline1" formControlName="isBooking" [value]="true"
+                            class="custom-control-input" disabled title="Coming Soon">
+                        <label class="custom-control-label" for="customRadioInline1">Booking</label>
+                    </div>
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input type="radio" checked id="customRadioInline2" formControlName="isBooking" [value]="false"
+                            class="custom-control-input">
+                        <label class="custom-control-label" for="customRadioInline2">Ticketing</label>
+                    </div>
+                </div>
+            </form>
+            <div class="row">
+                <div class="modal-body">
+                    <div class="container bootstrap snippets bootdey">
+                        <div class="row">
+
+                            <form [formGroup]="ManualBookingForm">
+                                <div class="form-row">
+                                    <div class="form-group col-md-4">
+                                        <label><span style="color:red">*</span> Title</label>
+                                        <ng-select formControlName="title" placeholder="Title">
+                                            <ng-option *ngFor="let a of titles" [value]="a.id">{{a.name}}</ng-option>
+                                        </ng-select>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label for="passengerName"><span style="color:red">*</span> First Name</label>
+                                        <input type="text" class="form-control" formControlName="firstName"
+                                            pattern="[a-zA-Z ']+" id="firstName" placeholder="First Name">
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label for="passengerName"><span style="color:red">*</span> Last Name</label>
+                                        <input type="text" class="form-control" id="lastName" formControlName="lastName"
+                                            pattern="[a-zA-Z ']+" placeholder="Last Name">
+                                    </div>
+                                    <div *ngIf="!CheckboxForm.controls.isBooking.value" class="form-group col-md-4">
+                                        <label for="passengerName"><span style="color:red">*</span> Ticket No</label>
+                                        <input type="text" class="form-control" (change)="onChangeTicketNo($event)"
+                                            id="passengerName" formControlName="ticketNo" placeholder="Ticket No">
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label for="pnr"><span style="color:red">*</span> PNR</label>
+                                        <input type="text" class="form-control" id="pnr" formControlName="pnr"
+                                            placeholder="PNR" (keyup)="IfPnrAlreadyExists()">
+                                        <small *ngIf="ManualBookingForm.get('pnr').hasError('exists')"
+                                            style="color: red">{{(ManualBookingForm.get('pnr').value).trim()}} already
+                                            exists!!</small>
+                                        <small
+                                            *ngIf="ManualBookingForm.get('pnr').hasError('maxlength') || ManualBookingForm.get('pnr').hasError('minlength')"
+                                            style="color: red">PNR must be 6 or higher digit in length</small>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label for="amount"><span style="color:red">*</span> Amount</label>
+                                        <input type="number" class="form-control" id="amount" formControlName="amount"
+                                            placeholder="Amount"[min]="0"(keyup)="amountCheck()">
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label for="Supplier"><span style="color:red">*</span> Supplier</label>
+                                        <ng-select formControlName="apiId" placeholder="Supplier">
+                                            <ng-option *ngFor="let a of apiinfo_list" [value]="a.id">{{a.name}}
+                                            </ng-option>
+                                        </ng-select>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label for="inputEmail4"><span style="color:red">*</span> Agents</label>
+                                        <ng-select class="col-xl-12 col-md-12" formControlName="agentId"
+                                            placeholder="Agent">
+                                            <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+                                        </ng-select>
+                                    </div>
+                                    <div *ngIf="ticketNo!=null" class="form-group col-md-4">
+                                        <span *ngIf="!CheckboxForm.controls.isBooking.value">
+                                            <label for="fileName"><span style="color:red">*</span> Upload file</label>
+                                            <br>
+                                            <input formControlName="fileName" class="form-control" type="file"
+                                                class="file-upload" (change)="onFileSelected($event)">
+                                        </span>
+                                    </div>
+                                    <div class="form-group col-12">
+                                        <div>
+                                            <label> Deduct Price &nbsp;</label>
+                                            <input type="checkbox" id="isPriceDeducted" placeholder="Is Price Deducted"
+                                                (change)="onChangeIsPriceDeducted($event)">
+                                        </div>
+                                        <div>
+                                            <span style="color:red">(NB: Checking this on will deduct price at 1st
+                                                step)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 text-right mb-3">
+                                    <div class="pull-right">
+                                        <button type="button" (click)="backToList()"
+                                            class="btn btn-warning">Back</button>&nbsp;
+                                        <button type="button" class="btn btn-info mx-2"
+                                            (click)="isAgentHaultStatus()">Save</button>&nbsp;
+                                    </div>
+
+                                </div>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <div class="row">
+        <div class="col-md-6">
+          <h5>Push Notification Config List</h5>
+        </div>
+        <div class="col-md-3">
+          <ng-select [(ngModel)]="channelFilter" placeholder="Channel" (change)="filterData()">
+            <ng-option *ngFor="let a of channelList" [value]="a.name">{{a.name}}</ng-option>
+          </ng-select>
+        </div>
+        <div class="col-md-3">
+          <ng-select [(ngModel)]="activeFilter" placeholder="Active" (change)="filterData()">
+            <ng-option *ngFor="let a of activeList" [value]="a.id">{{a.name}}</ng-option>
+          </ng-select>
+        </div>
+      </div>
+      <div>
+        <p *ngFor="let item of data">
+          {{item}}
+        </p>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div style="overflow-x: auto; overflow-y: auto;" id="auto-height">
+      <table class="table table-striped" style="min-width: 1200px; width: 100%">
+        <thead>
+        <tr>
+          <th>SL</th>
+          <th>Notification Name</th>
+          <th>Channel</th>
+          <th>Action</th>
+          <th>Allowed Roles</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let val of configListToShow;let i=index">
+          <td>{{i + 1}}</td>
+          <td>{{ val.notificationName }}</td>
+          <td>{{ val.channel}}</td>
+          <td>
+            <button *ngIf=" commonService.CheckPermission(commonService.Active,actionPermission_list)"
+                    class="btn btn-sm" (click)="TogglePermission(val.id)"
+                    [title]="val.isActive ?? true ? 'Click To Make InActive': 'Click To Make Active'"
+                    [ngClass]="val.isActive ?? true ?'btn-outline-success':'btn-outline-primary'">
+              {{ val.isActive ?? true ? 'active' : 'inactive'}}
+            </button>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-secondary ml-2" (click)="OpenPermission(val)"
+                    [ngStyle]="{color: val.color}"
+                    *ngIf="val.channel === 'Admin' &&  commonService.CheckPermission(commonService.Update,actionPermission_list)">
+              {{val.roleNames}}
+            </button>
+            <span
+              *ngIf="val.channel === 'Admin' &&  !commonService.CheckPermission(commonService.Update,actionPermission_list)">
+                {{val.roleNames}}
+            </span>
+          </td>
+        </tr>
+        </tbody>
+        <tr *ngIf="!configListToShow || configListToShow.length === 0">
+          <td colspan="4" class="text-danger text-center">No Content Found!!</td>
+        </tr>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>

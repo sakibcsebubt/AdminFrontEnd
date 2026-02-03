@@ -1,0 +1,92 @@
+<div class="container-fluid" id="search">
+  <div class="card">
+    <div class="card-body" style="padding: 1rem">
+      <form [formGroup]="transactionEntryForm">
+        <div class="row">
+          <div class="col-12">
+            <h5 style="text-align: center">Add a new transaction</h5>
+          </div>
+          <div class="col-12">
+            <table style="width: 100%; margin-bottom: 1rem">
+              <tr>
+                <td style="text-align: right">Agent:</td>
+                <th>{{currentlyWorkingWith?.agentName + '('+currentlyWorkingWith?.agentCode+')'}}</th>
+                <td style="text-align: right">Imbalance Amount:</td>
+                <th>{{currentlyWorkingWith?.imbalanceAmount | number: '1.2-2'}}</th>
+                <td style="text-align: right">Remarks:</td>
+                <th>{{currentlyWorkingWith?.remarks}}</th>
+                <td style="text-align: right">Remaining:</td>
+                <th>{{currentlyWorkingWith?.remainingAmount | number: '1.2-2'}}</th>
+                <td style="text-align: right">Type:</td>
+                <th>{{currentlyWorkingWith?.transactionType}}</th>
+                <td style="text-align: right">TransNumber:</td>
+                <th>{{currentlyWorkingWith?.tnxNumber}}</th>
+                <td style="text-align: right">Date:</td>
+                <th>{{currentlyWorkingWith?.createdDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</th>
+              </tr>
+            </table>
+          </div>
+          <div class="col-md-6">
+            <table style="width: 100%">
+              <tr>
+                <td style="width: 1%; white-space: nowrap">Amount</td>
+                <td>
+                  <input class="form-control col-12" placeholder="Amount"
+                         formControlName="amount" type="number" [min]="1" [max]="this.remaining">
+                  <span *ngIf="transactionEntryForm.get('amount').hasError('min')">
+                <small style="color: red">Min Value 1</small>
+              </span>
+                  <span *ngIf="transactionEntryForm.get('amount').hasError('max')">
+                <small style="color: red">Max Value {{this.remaining}}</small>
+              </span>
+                </td>
+              </tr>
+            </table>
+          </div>
+          <div class="col-md-6">
+            <table style="width: 100%">
+              <tr>
+                <td style="width: 1%; white-space: nowrap">Remaining: </td>
+                <td>{{this.remaining}}</td>
+                <td>
+                  <button type="button" (click)="onSubmit()" [disabled]="transactionEntryForm.invalid" class="btn btn-primary">Save</button>
+                </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div id="batchDelete">
+        <div class="table-responsive" style="overflow: auto" id="auto-height">
+          <table class="table cart-table" style="height: 10vh; width: 100%">
+            <thead>
+            <tr>
+              <th style="text-align: center" colspan="3">Previous Transactions</th>
+            </tr>
+            <tr>
+              <th>Sl</th>
+              <th>Date</th>
+              <th>Amount</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr
+              *ngFor="let data of agentImbalanceTransList;let i=index">
+              <td>{{i + 1}}</td>
+              <td>{{data.createdDate | date:clientInfo.dateFormat + clientInfo.timeFormat}}</td>
+              <td>{{data.amount}}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

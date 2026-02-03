@@ -1,0 +1,178 @@
+<div class="item">
+  <h5
+    style="
+      text-align: center;
+      border-bottom: 1px solid darkgrey;
+      background: lightgray;
+    "
+  >
+    Security
+  </h5>
+  <div class="child">
+    <label>
+      Email Verification Status:
+      <span
+        [ngStyle]="{
+          color:
+            info2FA?.emailVerified === true
+              ? 'green'
+              : info2FA?.requestedEmailVerification === null
+              ? 'red'
+              : 'teal'
+        }"
+      >
+        {{
+          info2FA?.emailVerified === true
+            ? "Verified"
+            : info2FA?.requestedEmailVerification === null
+            ? "Not Requested Yet"
+            : "Requested"
+        }}
+      </span>
+    </label>
+
+    <button
+      class="btn btn-info"
+      *ngIf="info2FA?.requestedEmailVerification === null"
+      (click)="requestEmailVerification()"
+    >
+      Request Email Verification
+    </button>
+
+    <ng-container
+      *ngIf="
+        info2FA?.requestedEmailVerification === true &&
+        info2FA?.emailVerified !== true
+      "
+    >
+      <p style="color: red">
+        [Note]: Please be notified that, to verify your email you need to get a
+        OTP by clicking 'GET OTP' button bellow. You will receive a 7 digit OTP
+        on your account email. Your Account email will be verified after
+        submitting the OTP. Don't share the OTP with others. If You Already Have
+        a verification OTP, type it on the OTP box and submit.
+      </p>
+
+      <p *ngIf="gotOTP === true" style="color: deeppink">
+        {{ otpMessage }}
+      </p>
+
+      <table>
+        <tr>
+          <td>
+            <button
+              *ngIf="gotOTP === false"
+              (click)="getOTP()"
+              class="btn btn-info"
+            >
+              Get OTP
+            </button>
+          </td>
+          <td>If you already have the otp, please submit.</td>
+          <td>
+            <input
+              style="width: 200px"
+              class="form-control"
+              placeholder="OTP"
+              [(ngModel)]="emailVerificationOtp"
+            />
+          </td>
+          <td>
+            <button (click)="submitOTP()" class="btn btn-info">
+              Submit OTP
+            </button>
+          </td>
+        </tr>
+      </table>
+    </ng-container>
+
+    <ng-container *ngIf="info2FA?.emailVerified === true">
+      <br />
+      <label>
+        Two Factor Authentication Status:
+        <span
+          [ngStyle]="{ color: info2FA?.is2FAActive === true ? 'green' : 'red' }"
+        >
+          {{ info2FA?.is2FAActive === true ? "Enabled" : "Disabled" }}
+        </span>
+      </label>
+
+      <div *ngIf="info2FA?.is2FAActive === true; else justButton">
+        <p style="color: red">
+          If you want to disable two factor authentication, you have to request
+          an OTP and enter it here.
+        </p>
+        <div>
+          <button
+            class="btn"
+            [ngClass]="
+              info2FA?.is2FAActive === true ? 'btn-primary' : 'btn-success'
+            "
+            (click)="onClickSend2FADisableOTP()"
+          >
+            Request 2FA Disable OTP
+          </button>
+        </div>
+        <div *ngIf="isTwoFaOtpFormVisible" class="ml-2">
+          <form [formGroup]="twoFaDisableForm" class="form-inline" (ngSubmit)="on2FADisableFormSubmit()">
+            <div class="form-group">
+              <label for="input2faDisableOtp" class="mr-2">OTP</label>
+              <input
+                formControlName="userOtp"
+                type="text"
+                class="form-control"
+                id="input2faDisableOtp"
+              />
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary" [disabled]="twoFaDisableForm.invalid">
+              Disable 2FA
+            </button>
+          </form>
+        </div>
+      </div>
+      <ng-template #justButton>
+        <button
+          class="btn"
+          [ngClass]="
+            info2FA?.is2FAActive === true ? 'btn-primary' : 'btn-success'
+          "
+          (click)="Toggle2FA()"
+        >
+          {{
+            info2FA?.is2FAActive === true
+              ? "Make 2FA Disabled"
+              : "Make 2FA Enabled"
+          }}
+        </button>
+      </ng-template>
+      <ng-container *ngIf="info2FA?.is2FAActive === true">
+        <br />
+        <p style="color: red">
+          [Note]: Two Factor Authentication Configuration Status:
+          <span style="color: deeppink">'Auto'</span> means, if identity
+          verification by OTP is required for a particular login will be decided
+          by the 'System'.
+          <br />
+          On the contrary,
+          <span style="color: deeppink">'Every Time'</span> means, you will have
+          to verify your identity with OTP every time you login.
+        </p>
+
+        <label>
+          Two Factor Authentication Configuration Status:
+          <span style="color: teal">
+            {{ info2FA?.everyLogin2FA === true ? "Every Time" : "Auto" }}
+          </span>
+        </label>
+
+        <button class="btn btn-info" (click)="Toggle2FAEL()">
+          {{
+            info2FA?.everyLogin2FA === true
+              ? "Make 2FA Config 'Auto'"
+              : "Make  2FA Config 'Every Time'"
+          }}
+        </button>
+      </ng-container>
+    </ng-container>
+  </div>
+</div>

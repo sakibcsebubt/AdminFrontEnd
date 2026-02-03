@@ -1,0 +1,203 @@
+<div class="container-fluid" id="search">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="toggle-search">
+                <h5> User/Agent Information</h5>
+                <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                    (click)="searchCollapse()">
+                    <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                        [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+                </button>
+            </div>
+            <div class="card" [ngbCollapse]="isCollapsed" style="margin-bottom: 5px;">
+                <div class="card-body">
+                    <form [formGroup]="searchForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Search By Email</label>
+                                <input type="text" class="form-control col-xl-10 col-md-10" placeholder="Email"
+                                    formControlName="email">
+                            </div>
+                            <div class="col-12" style="padding-top: 1rem">
+                                <div class="pull-left">
+                                    <div class="btn-group">
+                                        <button type="button" (click)="clearForm()" class="btn btn-warning">
+                                            Clear
+                                        </button>
+                                        <button type="button" (click)="getFindUserInfo()" class="btn btn-primary">
+                                            Search
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid">
+    <div style="margin: 1px">
+        <div class="card" id="auto-height" style="overflow: auto;">
+            <div class="card-body" style="overflow: auto; padding:0 !important">
+                <div *ngFor="let data of userList">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 style="font-size: .8rem; color: teal;" class="text-center">{{ data?.tableMatch }}</h5>
+                        </div>
+                        <div class="card-body" style="padding:0 !important">
+                            <table style="width: 100%;">
+                                <tbody>
+                                    <tr>
+                                        <div class="card-group">
+                                            <div class="card" *ngIf="data?.fullName || data?.email">
+                                                <div class="card-body" style="padding-top:0 !important">
+                                                    <h5 class="card-title">User Information</h5>
+                                                    <table class="table table-bordered table-sm">
+                                                        <tbody>
+                                                            <tr>
+                                                                <th scope="row">Full Name</th>
+                                                                <td>{{data?.fullName}}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th scope="row">Email</th>
+                                                                <td>{{data?.email}}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th scope="row">User Type</th>
+                                                                <td>{{data?.userType}} | {{data?.roleName}}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th scope="row">Created Date</th>
+                                                                <td>{{data?.userCreateDate|date:'dd-MM-yyyy hh:mm:ss
+                                                                    a'}}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th scope="row">Active</th>
+                                                                <td
+                                                                    [ngStyle]="{background: data?.isUserActive!==true?'red':'', color: data?.isUserActive!==true?'white':''}">
+                                                                    {{data?.isUserActive?'Yes':'No'}}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th scope="row">Deleted</th>
+                                                                <td
+                                                                    [ngStyle]="{background: data?.isUserRemoved===true?'red':'', color: data?.isUserRemoved===true?'white':''}">
+                                                                    {{data?.isUserRemoved?'Yes':'No'}}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th scope="row">IsArchived</th>
+                                                                <td
+                                                                    class="d-flex justify-content-between align-items-center">
+                                                                    <span>{{ data?.isUserArchive ? 'Yes' : 'No'
+                                                                        }}</span>
+                                                                    <button *ngIf="data?.isUserArchive"
+                                                                        class="btn btn-sm"
+                                                                        [ngClass]="data?.isUserArchive ? 'btn-success' : 'btn-danger'"
+                                                                        (click)="toggleIsArchived(data)">
+                                                                        {{ data?.isUserArchive ? 'Back To The Agency
+                                                                        List' : 'Archive' }}
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                            </div>
+                                            <div class="card" *ngIf="data?.agentName || data?.agentCode">
+                                                <div class="card-body" style="padding-top:0 !important">
+                                                    <h5 class="card-title">Agent Information</h5>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-sm">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <th scope="row">Agent Name</th>
+                                                                    <td>{{data?.agentName}} ({{data?.agentCode}})</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th scope="row">Agent Email</th>
+                                                                    <td>{{data?.agentEmail}}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th scope="row">Created Date</th>
+                                                                    <td>{{data?.agentCreateDate|date:'dd-MM-yyyy
+                                                                        hh:mm:ss
+                                                                        a'}}
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th scope="row">Status</th>
+                                                                    <td>{{data?.status}}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th scope="row">Active</th>
+                                                                    <td
+                                                                        [ngStyle]="{background: data?.isAgentActive!==true?'red':'', color: data?.isAgentActive!==true?'white':''}">
+                                                                        {{data?.isAgentActive?'Yes':'No'}}
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th scope="row">Deleted</th>
+                                                                    <td
+                                                                        [ngStyle]="{background: data?.isAgentRemoved===true?'red':'', color: data?.isAgentRemoved===true?'white':''}">
+                                                                        {{data?.isAgentRemoved?'Yes':'No'}}
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th scope="row">IsArchived</th>
+                                                                    <td>
+                                                                        {{ data?.isAgentArchive ? 'Yes' : 'No' }}
+                                                                </td>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <div class="card" *ngIf="data?.staffCreatedDate || data?.isStaffRemoved">
+                                                <div class="card-body" style="padding-top:0 !important">
+                                                    <h5 class="card-title">Agent Staff Information</h5>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-sm">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <th scope="row">Created Date</th>
+                                                                    <td>{{data?.staffCreatedDate|date:'dd-MM-yyyy
+                                                                        hh:mm:ss a'}}
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th scope="row">Deleted</th>
+                                                                    <td
+                                                                        [ngStyle]="{background: data?.isStaffRemoved===true?'red':'', color: data?.isStaffRemoved===true?'white':''}">
+                                                                        {{data?.isStaffRemoved?'Yes':'No'}}
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card-footer" style="padding:0">
+                            <hr style="margin:0">
+                        </div>
+
+                        <div *ngIf="userList?.length<1"
+                            style="color: darkred; width: 100%; text-align: center; font-size: 1rem;">
+                            No Data Found.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>

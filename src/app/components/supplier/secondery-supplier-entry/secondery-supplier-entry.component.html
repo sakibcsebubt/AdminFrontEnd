@@ -1,0 +1,120 @@
+<div class="modal-header">
+    <h4 class="modal-title">{{ title }}</h4>
+</div>
+<div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+        <form [formGroup]="modalForm" class="needs-validation">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="container">
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3"> Primary API<span>*</span></label>
+                            <ng-select class="col-xl-8 col-md-8" formControlName="apiId"
+                                placeholder="Primary API" [clearable]="false">
+                                <ng-option *ngFor="let a of apiDropdown" [value]="a.id">
+                                    {{a.name}}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3"> Name<span>*</span></label>
+                            <input class="form-control col-xl-8 col-md-8" placeholder="Name" formControlName="name"
+                                type="text">
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3"> Markup Type<span>*</span></label>
+                            <ng-select class="col-xl-8 col-md-8" formControlName="markupTypeId"
+                                placeholder="Markup Type" [clearable]="false">
+                                <ng-option *ngFor="let a of markuptypeList" [value]="a.id">{{a.name}}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3"> Currency<span>*</span></label>
+                            <ng-select class="col-xl-8 col-md-8" formControlName="currencyId" [clearable]="false"
+                                placeholder="Currency">
+                                <ng-option *ngFor="let a of currencyList" [value]="a.id">{{a.name}}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3">Balance<span>*</span></label>
+                            <input class="form-control col-xl-8 col-md-8" placeholder="Balance"
+                                formControlName="minBallance" type="text">
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3"> Short Code</label>
+                            <input class="form-control col-xl-8 col-md-8" placeholder="Short Code"
+                                formControlName="apiShortCode" type="text">
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3"> Color Code</label>
+                            <input class="control-label col-xl-8 col-md-8" placeholder="Color Code"
+                                formControlName="colorCode" type="color">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="container">
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3"> Supplier Type<span>*</span></label>
+                            <ng-select class="col-xl-8 col-md-8" formControlName="apiTypeId" [clearable]="false"
+                                placeholder="Api Type">
+                                <ng-option *ngFor="let a of apiTypeList" [value]="a.id">{{a.name}}
+                                </ng-option>
+                            </ng-select>
+
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3"> Configuration Type<span>*</span></label>
+                            <ng-select class="col-xl-8 col-md-8" formControlName="configurationTypeId"
+                                placeholder="Configuration Type" [clearable]="false">
+                                <ng-option *ngFor="let a of configurationtypeList" [value]="a.id">{{a.name}}
+                                </ng-option>
+                            </ng-select>
+
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3"> Description<span>*</span></label>
+                            <input class="form-control col-xl-8 col-md-8" placeholder="Description"
+                                formControlName="description" type="text">
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3"> AIT Value<span>*</span></label>
+                            <input class="form-control col-xl-8 col-md-8" placeholder="Default AIT"
+                                formControlName="aitValue" type="text">
+                        </div>
+                        <div class="form-group row" *ngIf="!isEdit">
+                            <label class="col-xl-3 col-md-3"> Supplier Code<span>*</span></label>
+                            <input class="form-control col-xl-8 col-md-8" placeholder="Api Code"
+                                formControlName="apiCode" type="text">
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-xl-3 col-md-3">Is Airline Api?</label>
+                            <input type="radio" name="isAirlineApi" formControlName="isAirlineApi" [value]="true"> Yes
+                            &nbsp;<input type="radio" name="isAirlineApi" formControlName="isAirlineApi"
+                                [value]="false"> No
+                        </div>
+                        <div class="form-group row" *ngIf="!isEdit">
+                            <label class="col-xl-3 col-md-3"> Airline Code</label>
+                            <input class="form-control col-xl-8 col-md-8" placeholder="Airline Code"
+                                formControlName="airlineCode" type="text">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- <pre>
+        {{modalForm.value | json}}
+    </pre> -->
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+    <button type="button" class="btn btn-success" (click)="Submit()">{{ btnOkText }}</button>
+</div>

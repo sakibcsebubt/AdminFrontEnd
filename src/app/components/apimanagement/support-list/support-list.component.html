@@ -1,0 +1,286 @@
+<form [formGroup]="supportForm">
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header">
+        <h5>Support List
+          <span style="color: white; background: green; border-radius: 5px; padding: .2rem;">
+            {{status === 1? 'New': status===2? 'Ongoing': 'Closed'}}
+          </span>
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-3">
+            <label>Date From</label>
+            <input type="date" class="form-control" formControlName="fromDate">
+          </div>
+          <div class="col-md-3">
+            <label>Date To</label>
+            <input type="date" class="form-control" formControlName="toDate">
+          </div>
+          <div class="col-md-3">
+            <label>Agent</label>
+            <ng-select formControlName="agentId" class="from-control">
+              <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <label>Support Type</label>
+            <ng-select formControlName="subjectId" class="from-control">
+              <ng-option *ngFor="let a of supportSubjectList" [value]="a.id">{{a.name}}</ng-option>
+            </ng-select>
+          </div>          
+          <div class="col-md-3">
+            <label>Pnr</label>
+            <input type="text" class="form-control" formControlName="pnr">
+          </div>          
+        </div>
+        <div class="row">
+          <div class="col-md-10">
+            <button class="btn btn-primary mt-4" (click)="SetDate(0, status)">
+              Today
+            </button> &nbsp;
+            <button class="btn btn-primary mt-4" (click)="SetDate(7, status)">
+              7 Days
+            </button> &nbsp;
+            <button class="btn btn-primary mt-4" (click)="SetDate(30, status)">
+              30 Days
+            </button> &nbsp;
+            <button class="btn btn-primary mt-4" (click)="loadSupportInfo(status)">
+              Search
+            </button> &nbsp;
+            <button class="btn btn-warning mt-4" (click)="clear()">
+              Clear
+            </button>            
+          </div>
+          <div class="col-md-2">
+            <ng-select class="btn btn-primary form-control mt-3" (change)="exportSearch($event)"
+                placeholder="Select download Type">
+                <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+                </ng-option>
+              </ng-select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="tabset col-12" style=" padding: 0; padding-top: 1rem">
+      <input type="radio" name="tabset" id="tab1" aria-controls="tab1" checked>
+      <label class="btn btn-sm btn-outline-success" for="tab1" (click)="loadSupportInfo(1)">New</label>
+      <input type="radio" name="tabset" id="tab2" aria-controls="tab2">
+      <label class="btn btn-sm btn-outline-success" for="tab2" (click)="loadSupportInfo(2)">Ongoing</label>
+      <input type="radio" name="tabset" id="tab3" aria-controls="tab3">
+      <label class="btn btn-sm btn-outline-success" for="tab3" (click)="loadSupportInfo(3)">Closed</label>
+
+      <div class="tab-panels" style="width: 100%;">
+        <section id="tab1" class="tab-panel" style="border: none; padding: .5rem">
+          <div style="overflow-x: auto; max-height: 54vh;overflow-y: auto;" id="auto-height">
+            <table class="table cart-table" style="min-width: 900px; width: 100%;">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">SL</th>
+                  <th style="width: 90px;">Agent Code</th>
+                  <th style="width: 125px;">Agent Name</th>
+                  <th style="width: 120px;">Support Type</th>
+                  <th style="width: auto;">Message</th>
+                  <th style="width: 125px;">Date</th>
+                  <th style="width: 155px;">Booking Id</th>
+                  <th style="width: 70px;">PNR</th>
+                  <th style="width: 150px;">Ticket Number</th>
+                  <th style="width: 150px;">Status</th>
+                  <th style="min-width: 150px !important;">Action</th>
+                </tr>
+              </thead>
+              <tbody *ngIf="supportOpenedList.length>0">
+                <tr
+                  *ngFor="let data of supportOpenedList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                  <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                  <td>{{data.agentCode}}</td>
+                  <td>{{data.agentName}}</td>
+                  <td>{{data.subjectName}}</td>
+                  <td [style.background-color]="data.isAgent == false ? 'white' : '#F486A1'" title="{{data.message}}">
+                    {{data.message?.length > 50 ? data.message?.substr(0, 50) + "..." : data.message}}
+                  </td>
+                  <td>
+                    {{data.createdDate | date:clientInfo.dateFormat}}
+                    {{data.createdDate | date: clientInfo.timeFormat}}
+                  </td>
+                  <td>{{data.uniqueTransID}}</td>
+                  <td>
+                    <a (click)="openTicket(data)">{{data.pnr === "null" ? "" : data.pnr}}</a>
+                  </td>
+                  <td>
+                    <a (click)="openTicket(data)" class="line-break-list">
+                      {{data.ticketNumber === "null" ? "" : data.ticketNumber}}
+                    </a>
+                  </td>
+                  <td>
+                    <b>New By</b>
+                    {{data.statusByName}}
+                  </td>
+                  <td>
+                    <a *ngIf="data.isAgent==false && data.isLocked==1 && data.lockedBy==data.userId && _commonService.CheckPermission(_commonService.Create,actionPermission_list)"
+                      title="Message" data-toggle="modal" data-target="#supportModal" style="border:none;"
+                      (click)="openChat(data)"> <i class="fa fa-paper-plane"></i></a>
+                    <a *ngIf="data.isAgent==true && data.isLocked==1 && data.lockedBy==data.userId && _commonService.CheckPermission(_commonService.Create,actionPermission_list)"
+                      title="Reply" data-toggle="modal" data-target="#supportModal" style="border:none;"
+                      (click)="openChat(data)"> <i class="fa fa-reply"></i></a>
+                    <a *ngIf="data.isLocked==1 && data.lockedBy==data.userId && _commonService.CheckPermission(_commonService.Delete,actionPermission_list)"
+                      title="Close" (click)="closeSupport(data)"><i class="fa fa-close"></i></a>
+                    <a title="View" data-toggle="modal" data-target="#supportModal" style="border:none;"
+                      (click)="openView(data)"> <i class="fa fa-eye"></i></a>
+                    <a *ngIf="(data.isLocked==0 || (data.isLocked==1 && data.lockedBy==data.userId)) && _commonService.CheckPermission(_commonService.Active,actionPermission_list)"
+                      title="{{data.isLocked==0?'Lock':'Unlock'}}" (click)="lockSupport(data)"><i class="fa fa-lock"
+                        *ngIf="data.isLocked==0"></i><i class="fa fa-unlock" *ngIf="data.isLocked==1"></i></a>&nbsp;
+                    <span *ngIf="data.lockedByEmail==userEmail">{{data.lockedByName == null ?
+                      "" : "Locked By:"}} {{data.lockedByName}}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-center">
+            <pagination-controls *ngIf="supportOpenedList.length>0" (pageChange)="pageChangeEvent($event)">
+            </pagination-controls>
+          </div>
+        </section>
+        <section id="tab2" class="tab-panel" style="border: none; padding: .5rem">
+          <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto;">
+            <table class="table cart-table" style="min-width: 900px; width: 100%;">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Agent Code</th>
+                  <th>Agent Name</th>
+                  <th>Support Type</th>
+                  <th>Message</th>
+                  <th style="min-width: 100px;">Date</th>
+                  <th>Booking Id</th>
+                  <th>PNR</th>
+                  <th>Ticket Number</th>
+                  <th>Status</th>
+                  <th style="min-width: 150px;">Action</th>
+                  <th>Locked By</th>
+                </tr>
+              </thead>
+              <tbody *ngIf="supportOngoingList.length>0">
+                <tr
+                  *ngFor="let data of supportOngoingList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                  <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                  <td>{{data.agentCode}}</td>
+                  <td>{{data.agentName}}</td>
+                  <td>{{data.subjectName}}</td>
+                  <td [style.background-color]="data.isAgent == false ? 'white' : '#F486A1'" title="{{data.message}}">
+                    {{data.message.length > 50 ? data.message.substr(0, 50) + "..." : data.message}}</td>
+                  <td>
+                    {{data.createdDate | date:clientInfo.dateFormat}}
+                    {{data.createdDate | date: clientInfo.timeFormat}}
+                  </td>
+                  <td>{{data.uniqueTransID}}</td>
+                  <td><a (click)="openTicket(data)">{{data.pnr === "null" ? "" : data.pnr}}</a></td>
+                  <td>
+                    <a (click)="openTicket(data)" class="line-break-list">
+                      {{data.ticketNumber === "null" ? "" : data.ticketNumber}}
+                    </a>
+                  </td>
+                  <td>
+                    <b>Ongoing By</b>
+                    {{data.statusByName}}
+                  </td>
+                  <td>
+                    <a *ngIf="(data.isLocked==0 || (data.isLocked==1 && data.lockedBy==data.userId)) && _commonService.CheckPermission(_commonService.Active,actionPermission_list)"
+                      title="{{data.isLocked==0?'Lock':'Unlock'}}" (click)="lockSupport(data)"><i class="fa fa-lock"
+                        *ngIf="data.isLocked==0"></i><i class="fa fa-unlock" *ngIf="data.isLocked==1"></i></a>
+                    <a *ngIf="data.isAgent==false && data.isLocked==1 && data.lockedBy==data.userId && _commonService.CheckPermission(_commonService.Create,actionPermission_list)"
+                      title="Message" data-toggle="modal" data-target="#supportModal" style="border:none;"
+                      (click)="openChat(data)"> <i class="fa fa-paper-plane"></i></a>
+                    <a *ngIf="data.isAgent==true && data.isLocked==1 && data.lockedBy==data.userId && _commonService.CheckPermission(_commonService.Create,actionPermission_list)"
+                      title="Replay" data-toggle="modal" data-target="#supportModal" style="border:none;"
+                      (click)="openChat(data)"> <i class="fa fa-reply"></i></a>
+                    <a *ngIf="data.isLocked==1 && data.lockedBy==data.userId && _commonService.CheckPermission(_commonService.Delete,actionPermission_list)"
+                      title="Close" (click)="closeSupport(data)"><i class="fa fa-close"></i></a>
+                    <a title="View" data-toggle="modal" data-target="#supportModal" style="border:none;"
+                      (click)="openView(data)"> <i class="fa fa-eye"></i></a>
+                  </td>
+                  <td [ngStyle]="{'background-color': data.lockedByName === null? 'green':'#B43757'}"
+                    style="color:white">
+                    {{data.lockedByName ?? 'Not Locked'}}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-center">
+            <pagination-controls *ngIf="supportOngoingList.length>0" (pageChange)="pageChangeEvent($event)">
+            </pagination-controls>
+          </div>
+        </section>
+        <section id="tab3" class="tab-panel" style="border: none; padding: .5rem">
+          <div style="overflow-x: auto; max-height: 58vh;overflow-y: auto;">
+            <table class="table cart-table" style="min-width: 900px; width: 100%;">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Agent Code</th>
+                  <th>Agent Name</th>
+                  <th>Support Type</th>
+                  <th>Message</th>
+                  <th style="min-width: 100px;">Date</th>
+                  <th>Booking Id</th>
+                  <th>PNR</th>
+                  <th>Ticket Number</th>
+                  <th>Status</th>
+                  <th style="min-width: 150px;">Action</th>
+                  <th>Locked By</th>
+                </tr>
+              </thead>
+              <tbody *ngIf="supportClosedList.length>0">
+                <tr
+                  *ngFor="let data of supportClosedList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                  <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+                  <td>{{data?.agentCode}}</td>
+                  <td>{{data?.agentName}}</td>
+                  <td>{{data?.subjectName}}</td>
+                  <td [style.background-color]="data?.isAgent == false ? 'white' : '#F486A1'" title="{{data?.message}}">
+                    {{data?.message.length > 50 ? data?.message.substr(0, 50) + "..." : data?.message}}
+                  </td>
+                  <td>
+                    {{data.createdDate | date:clientInfo.dateFormat}}
+                    {{data.createdDate | date: clientInfo.timeFormat}}
+                  </td>
+                  <td>{{data?.uniqueTransID}}</td>
+                  <td><a (click)="openTicket(data)">{{data?.pnr === "null" ? "" : data?.pnr}}</a></td>
+                  <td><a (click)="openTicket(data)">{{data?.ticketNumber === "null" ? "" : data?.ticketNumber}}</a>
+                  </td>
+                  <td>
+                    <b> Closed By: </b>
+                    {{data?.statusByName}} <br>
+                    <b> On: </b>
+                    {{data.statusDate | date:clientInfo.dateFormat}}
+                    {{data.statusDate | date: clientInfo.timeFormat}}
+                  </td>
+                  <td>
+                    <a title="View" data-toggle="modal" data-target="#supportModal" style="border:none;"
+                      (click)="openView(data)"> <i class="fa fa-eye"></i></a>
+                  </td>
+                  <td [ngStyle]="{'background-color': data.lockedByName === null? 'green':'#B43757'}"
+                    style="color:white">
+                    {{data.lockedByName ?? 'Not Locked'}}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-center">
+            <pagination-controls *ngIf="supportClosedList.length>0" (pageChange)="pageChangeEvent($event)">
+            </pagination-controls>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

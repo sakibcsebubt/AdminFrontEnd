@@ -1,0 +1,158 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ title }}</h4>
+</div>
+<div class="modal-body">
+  <div class="container bootstrap snippets bootdey">
+    <div class="">
+      <form [formGroup]="mailInvoiceForm">
+        <div class="form-group">
+          <label>Mail To</label>
+          <input type="text" class="form-control" formControlName="mailTo" placeholder="Mail to">
+        </div>
+        <div class="form-group">
+          <label>Cc</label>
+          <input type="text" class="form-control" formControlName="ccTo" placeholder="Cc">
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" class="form-control" formControlName="subject" placeholder="Subject">
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+  <button [disabled]="mailInvoiceForm.invalid" type="button" class="btn btn-success"
+          (click)="onClickMailSend()">{{ btnOkText }}</button>
+</div>
+
+
+<div id="Invoice" class="container mt-3" style="display: none;">
+  <div id="ui-view" data-select2-id="ui-view">
+    <div>
+      <div class="card box-shadow">
+        <div class="card-header">
+        </div>
+        <div class="card-body">
+          <p style="text-align:center ;" class="text-center"><b>INVOICE</b></p>
+          <table>
+            <tr>
+              <td>
+                <div class="brand-logo">
+                  <img src="{{clientInfo?.logoName}}" alt="" class="blur-up lazyloaded mx-1">
+                </div>
+              </td>
+            </tr>
+          </table>
+          <table style="width:100%; border: none;">
+            <tr style="border: none;">
+              <td style="border: none;">
+                <ul *ngIf="agentInfo" class="list-inline" style="list-style-type: none;">
+                  <li><b>Customer</b></li>
+                </ul>
+                <ul class="list-inline" style="list-style-type: none; text-align: left;">
+                  <li>{{agentInfo?.code != null && agentInfo?.code != "" ? "(" + agentInfo?.code + ") " + agentInfo?.name : ""}}</li>
+                  <li>{{agentInfo?.address}}</li>
+                  <li>{{agentInfo?.mobileNo}}</li>
+                  <li>{{agentInfo?.email}}</li>
+                  <br>
+                  <li><b>Invoice for:</b></li>
+                  <li>Lead Pax: {{data?.leadPaxName}}</li>
+                  <li>Phone No: {{passengerInfos[0]?.phone}}</li>
+                </ul>
+              </td>
+              <td style="border: none;">
+                <ul class="list-inline text-right" style="list-style-type: none;">
+                  <li style="margin-left: 200px; text-align: right;"><b>{{clientInfo?.companyName}}</b></li>
+                  <li style="margin-left: 200px; text-align: right;">{{clientInfo?.address1}},</li>
+                  <li style="margin-left: 200px; text-align: right;">{{clientInfo?.address2}}</li>
+                  <li style="margin-left: 200px; text-align: right;">{{clientInfo?.address3}}</li>
+                  <li style="margin-left: 200px; text-align: right;">Phone: {{clientInfo?.phonNo}}</li>
+                  <li style="margin-left: 200px; text-align: right;">Email: {{clientInfo?.email}}</li>
+                  <br>
+
+                  <li style="margin-left: 200px; text-align: right;"><b>Invoice Number: </b> {{agentInfo?.tnxNumber}}
+                  </li>
+                  <li style="margin-left: 200px; text-align: right;"><b>Invoice
+                    Date:</b> {{data?.bookingDate | date:"yyyy-MM-dd"}}</li>
+                  <li style="margin-left: 200px; text-align: right;"><b>Booking
+                    Id:</b>{{data?.uniqueTransID}}</li>
+                </ul>
+              </td>
+            </tr>
+          </table>
+
+          <br/>
+          <table style="width:100%;  border:1px solid gray; border-collapse: collapse;">
+            <tr>
+              <td style="border: 1px solid gray;" colspan="3"><b>Purpose:</b> Air Ticket</td>
+            </tr>
+            <tr>
+              <td style="border: none; vertical-align: top">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr style="background-color: aliceblue; color: black;">
+                    <th style="border-bottom: 1px solid gray;"><b>Details</b></th>
+                  </tr>
+                  <tr>
+                    <td style="border-top: 1px solid gray;">{{segmentInfos[0].origin}}
+                      - {{segmentInfos[0].destination}} <br>
+                      {{segmentInfos[0].departure | date}}
+                    </td>
+                  </tr>
+                </table>
+              </td>
+              <td style="border: 1px solid gray;">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr style="background-color: aliceblue; color: black;">
+                    <th style="border: 1px solid gray; border-top: none;border-left:none;text-align:left;">PNR</th>
+                    <th style="border: 1px solid gray; border-top: none;text-align:left;">Passenger</th>
+                    <th style="border: 1px solid gray; border-top: none;text-align:left;">Ticket No</th>
+                    <th style="border: 1px solid gray; border-top: none;border-right:none;text-align:right;">Total
+                      Price
+                    </th>
+                  </tr>
+                  <tr *ngFor="let data of passengerInfos; let i = index">
+                    <td style="border: 1px solid gray;border-left:none; border-top: none">{{data?.pnr}}</td>
+                    <td style="border: 1px solid gray; border-top: none">{{data.first}} {{data.last}}</td>
+                    <td style="border: 1px solid gray; border-top: none;">{{data.ticketNumbers}}</td>
+                    <td
+                      style="border: 1px solid gray; border-top: none;border-right:none;text-align:right;">{{data.totalPriceEdited ? (data.totalPriceEdited| number:'1.2-2') : (data.totalPrice| number:'1.2-2')}}</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align: right; border: 1px none gray;border-right-style: solid;" class="text-right"
+                        colspan="3">
+                      <b>Total</b></td>
+                    <td style="text-align: right; border: 1px none gray;" class="text-right">
+                      <b>{{totalPrice| number:'1.2-2'}}</b>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <table style="width:100%; border:none">
+            <tr>
+              <td>
+                <ul style="list-style-type: none; text-align: left;">
+                  <li style="text-align: left;"><small><b>Terms & Conditions :</b></small></li>
+                  <li style="text-align: left;"><small>This is a computer generated statement, hence does not require
+                    any
+                    signature.</small></li>
+                  <li style="text-align: left;"><small>Refunds & Cancellations are subject to Airline's
+                    approval.</small>
+                  </li>
+                  <li style="text-align: left;"><small>Kindly check all details carefully to avoid unnecessary
+                    complications.</small></li>
+                </ul>
+              </td>
+            </tr>
+          </table>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

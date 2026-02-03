@@ -1,0 +1,55 @@
+Release Date: 23-04-2024
+
+Version: 1.13.0
+
+New Requirement Implementation:
+	1. Location Tracker. (Can Be Optionally Enabled For Any Feature. e.g. Login, Issue Ticket etc (Availability Depends On B2B Implementation For B2B Dependent API))
+	2. Location Configuration. Scope: Global & Per User (Availability Depends On B2B Implementation For B2B Dependent API)
+	3. Notification Will Show On The Left Side (Top: Interactive Notification, Bottom: System Notification)
+	4. Manual Booking Passenger DOB, Departure, Arrival Date Validation Added
+	5. New GateWay Type Column On Gateway List
+	6. New Last Ticketing Time Column On Booking List
+	7. Know Before You Go List Added
+	8. New Filter Option (Booking Date Or Ticket Issue Date) For Date Type In Sales Report B2B & Sales Report API
+	9. Send Email from Random SMTP Configs
+	10. New Total Agency Column In Zone List
+	11. All Agent(s) Of An Account manager Now Can Be Transferred To Another manager At Once.
+	12. B2B Portal Terms & Condition Is Now Dynamic (Availability Depends On B2B Implementation)
+	13. Excel Download Option On B2B Management
+		a. Approved Agent
+		b. Requested Agent
+		c. Rejected Agent
+	14. New Column 'Account manager' On Partial Payment
+		a. All Sub Menu
+	15. Excel Download Option On Partial Payment
+		a. a. All Sub Menu
+	16. Excel Download Option On Refund Management 
+		a. a. All Sub Menu
+	17. New Report B2B Management -> InActive Agent List
+
+
+Bug Fix:
+	1. Supplier Edit Issue Fix
+	2. Mail Invoice Format Fix
+	3. Partial Payment Day Config Validation
+	4. Supplier List Log History Action Issue Fixed
+	5. Employee Update Error Fixed
+	6. AgentInfo Edit Country Dropdown Issue Fixed
+	7. Delete Modal Issue [Employee Management] Department Fix
+	8. Corrected Confirmation Email on Employee Addition
+	9. Supplier Associate List "Delete" Button Issue Fix
+	10. [Top-up Request] [Approve] Fractional Value Showing On Top-Up Amount Issue Fix
+	11. UI Fixing - Supplier Associate List
+	12. Halt Status Log History Action Details Data Mismatch Fix
+	13. Support List UI Fix
+
+Improvement: 
+	1. Zone Wise Filter In Following Reports 
+		a. Sales Report
+		b. Sales Report All
+		c. Sales Report B2B
+	2.  Account Manager Search Filter Added On B2B Management
+		a. Approved Agent
+		b. Requested Agent
+		c. Rejected Agent
+	3. Tnx Number Search Filter On Bank Management -> Account Ledger

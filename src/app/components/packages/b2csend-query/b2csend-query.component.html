@@ -1,0 +1,71 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h5>B2C Visa details send Query</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Name </th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Message</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let data of sendQuery_list| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{(pageNo-1)*pageSize+i+1}}</td>
+                        <td>{{ data.name }}</td>
+                        <td>{{ data.email }}</td>
+                        <td>{{ data.phone }}</td>
+                        <td>{{data?.message.length>30?data?.message.substr(0,30)+"...":data?.message}}</td>
+                        <td>
+                            <!-- <a href="javascript:void(0)" (click)="customEvent('deleteEvent',data)">
+                                <i class="fa fa-trash-o" aria-hidden="true"></i></a> -->
+                            <a href="javascript:void(0)" title="Package Query" data-toggle="modal"
+                                data-target="#passengerModal" style="border:none;"
+                                (click)="openPackageQuery(contentPackageQuery,data)"><i class="fa fa-eye"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="pull-right">
+                <pagination-controls *ngIf="sendQuery_list.length>0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+
+<ng-template #contentPackageQuery let-modal style="min-width: 70em;">
+    <div class="modal-header">
+        <h5 class="modal-title f-w-600">Visa details send query </h5>
+        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="container bootstrap snippets bootdey">
+            <div class="">
+                <form [formGroup]="SendQueryForm">
+                    <div class="card">
+                        <div class="card-body">
+                          <h5 class="card-title">Name : {{sendQueryObj?.name}}</h5>
+                          <h5 class="card-title">Email : {{sendQueryObj?.email}}</h5>
+                          <h5 class="card-title">phone : {{sendQueryObj?.phone}}</h5>
+                          <h6> <small>Message details</small></h6>
+                          <p class="card-text">{{sendQueryObj?.message}}</p>
+                        </div>
+                      </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</ng-template>

@@ -1,0 +1,286 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        Configure commission, Discount & MarkUp for Issue/ReIssue Ticket
+    </h4>
+</div>
+<div class="modal-body" style="min-height: 60vh;">
+    <form [formGroup]="insertForm">
+        <table style="width: 100%;  border-collapse: separate;  border-spacing: 0 20px;">
+            <tr style="padding: 30px;">
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Supplier</label>
+                </td>
+                <td>
+                    <ng-select class="" formControlName="supplierId" placeholder="Supplier">
+                        <ng-option class="form-control" *ngFor="let s of supplierList"
+                            [value]="s.id">{{s.name}}</ng-option>
+                    </ng-select>
+                    <small
+                        *ngIf="this.insertForm.get('supplierId').hasError('required') && (this.insertForm.get('supplierId').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+                <td style="width: 100px;">
+
+                </td>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>AirLine</label>
+                </td>
+                <td>
+                    <ng-select class="" formControlName="airLineId" placeholder="AirLine">
+                        <ng-option class="form-control" *ngFor="let s of airlineList"
+                            [value]="s.id">{{s.name}}</ng-option>
+                    </ng-select>
+                    <small
+                        *ngIf="this.insertForm.get('airLineId').hasError('required') && (this.insertForm.get('airLineId').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Origin Country</label>
+                </td>
+                <td>
+                    <ng-select class="" formControlName="originCountryId" placeholder="Origin Country">
+                        <ng-option class="form-control" *ngFor="let s of countryList"
+                            [value]="s.id">{{s.name}}</ng-option>
+                    </ng-select>
+                    <small
+                        *ngIf="this.insertForm.get('originCountryId').hasError('required') && (this.insertForm.get('originCountryId').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+                <td style="width: 100px;">
+
+                </td>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Destination Country</label>
+                </td>
+                <td>
+                    <ng-select class="" formControlName="destinationCountryId" placeholder="Destination Country">
+                        <ng-option class="form-control" *ngFor="let s of countryList"
+                            [value]="s.id">{{s.name}}</ng-option>
+                    </ng-select>
+                    <small
+                        *ngIf="this.insertForm.get('destinationCountryId').hasError('required') && (this.insertForm.get('destinationCountryId').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Origin Airport</label>
+                </td>
+                <td>
+                    <ng-select class="" formControlName="originAirportId" placeholder="AirLine">
+                        <ng-option class="form-control" *ngFor="let s of airportList"
+                            [value]="s.id">{{s.name}}</ng-option>
+                    </ng-select>
+                    <small
+                        *ngIf="this.insertForm.get('originAirportId').hasError('required') && (this.insertForm.get('originAirportId').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+                <td style="width: 100px;">
+
+                </td>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Destination Airport</label>
+
+                </td>
+                <td>
+                    <ng-select class="" formControlName="destinationAirportId" placeholder="AirLine">
+                        <ng-option class="form-control" *ngFor="let s of airportList"
+                            [value]="s.id">{{s.name}}</ng-option>
+                    </ng-select>
+                    <small
+                        *ngIf="this.insertForm.get('destinationAirportId').hasError('required') && (this.insertForm.get('destinationAirportId').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+            </tr>
+        </table>
+        <hr>
+        <table style="width: 100%;">
+            <tr>
+                <td colspan="4">
+                    <h5>
+                        Trip Type
+                    </h5>
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Trip Type</label>
+                </td>
+                <td rowspan="3">
+                    <ng-select class="" formControlName="tripTypeId" placeholder="Trip Type">
+                        <ng-option class="form-control" *ngFor="let s of tripTypeList"
+                            [value]="s.value">{{s.label}}</ng-option>
+                    </ng-select>
+                    <small
+                        *ngIf="this.insertForm.get('tripTypeId').hasError('required') && (this.insertForm.get('tripTypeId').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+                <td style="width: 100px;">
+                </td>
+
+                <td style="width: 100px;">
+                </td>
+            </tr>
+        </table>
+        <hr>
+        <table style="width: 100%;">
+            <tr>
+                <td colspan="4" style="padding-top: 20px;">
+                    <h5>Set Commission value</h5>
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Commission Type</label>
+                </td>
+                <td style="width: 200px;">
+                    <ng-select class="" formControlName="commissionTypeId" placeholder="Commission Type"
+                        [disabled]="isDisabled">
+                        <ng-option class="form-control" *ngFor="let s of percentFlatList" [value]="s">{{s}}</ng-option>
+                    </ng-select>
+                </td>
+                <td style="width: 20px;"></td>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Commission Value</label>
+                </td>
+                <td style="width: 200px;">
+                    <input class="form-control" formControlName="commissionValueId" placeholder="Commission value"
+                        type="text">
+                    <small
+                        *ngIf="isSubmitted && insertForm.get('commissionValueId')?.errors?.errorMessage && (this.insertForm.get('commissionValueId').touched)"
+                        style="color: red">
+                        {{ insertForm.get('commissionValueId')?.errors?.errorMessage }}
+                    </small>
+                    <small
+                        *ngIf="this.insertForm.get('commissionValueId').hasError('required') && (this.insertForm.get('commissionValueId').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+                <td style="width: 20px;"></td>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Commission Apply On</label>
+                </td>
+                <td style="width: 200px;">
+                    <input class="form-control" formControlName="commissionApplyOn" placeholder="Base/Total"
+                        type="text">
+                    <small
+                        *ngIf="this.insertForm.get('commissionApplyOn').hasError('required') && (this.insertForm.get('commissionApplyOn').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4" style="padding-top: 20px;">
+                    <h5>Set Discount value</h5>
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Discount Type</label>
+                </td>
+                <td style="width: 200px;">
+                    <ng-select class="" formControlName="discountTypeId" placeholder="Discount Type">
+                        <ng-option class="form-control" *ngFor="let s of percentFlatList" [value]="s">{{s}}</ng-option>
+                    </ng-select>
+                </td>
+                <td style="width: 20px;"></td>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Discount Value</label>
+                </td>
+                <td style="width: 200px;">
+                    <input class="form-control" formControlName="discountValueId" placeholder="Discount value"
+                        type="text">
+                    <small
+                        *ngIf="isSubmitted && insertForm.get('discountValueId')?.errors?.errorMessage && (this.insertForm.get('discountValueId').touched)"
+                        style="color: red">
+                        {{ insertForm.get('discountValueId')?.errors?.errorMessage }}
+                    </small>
+                    <small
+                        *ngIf="this.insertForm.get('discountValueId').hasError('required') && (this.insertForm.get('discountValueId').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+                <td style="width: 20px;"></td>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Discount Apply On</label>
+                </td>
+                <td style="width: 200px;">
+                    <input class="form-control" formControlName="discountApplyOn" placeholder="Base/Total" type="text">
+                    <small
+                        *ngIf="this.insertForm.get('discountApplyOn').hasError('required') && (this.insertForm.get('discountApplyOn').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4" style="padding-top: 20px;">
+                    <h5>Set Markup value</h5>
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Markup Type</label>
+                </td>
+                <td style="width: 200px;">
+                    <ng-select class="" formControlName="markupTypeId" placeholder="Markup Type">
+                        <ng-option class="form-control" *ngFor="let s of percentFlatList" [value]="s">{{s}}</ng-option>
+                    </ng-select>
+                </td>
+                <td style="width: 20px;"></td>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Markup Value</label>
+                </td>
+                <td style="width: 200px;">
+                    <input class="form-control" formControlName="markupValueId" placeholder="Markup value" type="text">
+                    <small
+                        *ngIf="isSubmitted && insertForm.get('markupValueId')?.errors?.errorMessage  && (this.insertForm.get('markupValueId').touched)"
+                        style="color: red">
+                        {{ insertForm.get('markupValueId')?.errors?.errorMessage }}
+                    </small>
+                    <small
+                        *ngIf="this.insertForm.get('markupValueId').hasError('required') && (this.insertForm.get('markupValueId').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+                <td style="width: 20px;"></td>
+                <td style="width: 100px;">
+                    <label class=""><span style="color: red;">*</span>Markup Apply On</label>
+                </td>
+                <td style="width: 200px;">
+                    <input class="form-control" formControlName="markupApplyOn" placeholder="Base/Total" type="text">
+                    <small
+                        *ngIf="this.insertForm.get('markupApplyOn').hasError('required') && (this.insertForm.get('markupApplyOn').touched)"
+                        style="color:red">
+                        Please Insert Value
+                    </small>
+                </td>
+
+            </tr>
+        </table>
+    </form>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-danger" (click)="close()">Close </button>
+    <button class="btn btn-success" (click)="submit()">Submit </button>
+</div>

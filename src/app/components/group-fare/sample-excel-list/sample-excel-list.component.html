@@ -1,0 +1,109 @@
+<div class="container-fluid">
+  <h5>Group Fare Sample Excel File</h5>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <div *ngIf="userEmail && emailsWithExcelUploadAccess.includes(userEmail)" class="d-flex align-items-center">
+            <h6 class="excel-heading">Active Excel File</h6>
+            <button class="btn-excel-upload" title="Upload new excel file" (click)="openExcelForm()">
+              <span class="fa fa-upload" aria-hidden="true"></span> Upload New
+            </button>
+          </div>
+
+          <div class="active-excel-container">
+            <div class="d-flex align-items-center">
+              <div>
+                <a
+                  *ngIf="activeExcelS3; else nonS3DownloadActive"
+                  class="btn-excel-download"
+                  title="Download active excel file"
+                  [href]="activeExcelLink"
+                  target="_blank"
+                  download
+                >
+                  <span class="fa fa-file-excel-o" aria-hidden="true"></span>
+                </a>
+
+                <ng-template #nonS3DownloadActive>
+                  <a
+                    class="btn-excel-download"
+                    title="Download active excel file"
+                    [href]="localURL + activeExcelName"
+                    target="_blank"
+                    download
+                  >
+                    <span class="fa fa-file-excel-o" aria-hidden="true"></span>
+                </a>
+                </ng-template>
+              </div>
+              <div class="active-details-section">
+                <p>
+                  <b>Uploaded By:</b> {{ activeExcelUploadedByName }} (<a
+                    href="mailto:{{ activeExcelUploadedByEmail }}"
+                    >{{ activeExcelUploadedByEmail }}</a
+                  >)
+                </p>
+                <p><b>Upload Date:</b> {{ activeExcelUploadDate }}</p>
+                <p><b>Remarks:</b> {{ activeExcelRemarks }}</p>
+              </div>
+            </div>
+          </div>
+
+          <h6 class="excel-heading mt-4">Previous Excel Files</h6>
+
+          <div class="previous-excel-container">
+            <table class="table table-striped prev-table">
+              <thead>
+                <th scope="col" class="text-center">File</th>
+                <th scope="col">Upload Time</th>
+                <th scope="col">Uploader Name</th>
+                <th scope="col">Uploader Email</th>
+                <th scope="col">Remarks</th>
+              </thead>
+              <tbody>
+                <tr *ngFor="let previousExcel of previousExcelFiles">
+                  <td class="text-center column-download">
+                    <a
+                      *ngIf="previousExcel.isExcelS3; else nonS3Download"
+                      class="btn-prev-excel-download"
+                      title="Download previous excel file"
+                      [href]="S3URL + previousExcel.excelFileName"
+                      target="_blank"
+                      download
+                    >
+                      <span
+                        class="fa fa-file-excel-o"
+                        aria-hidden="true"
+                      ></span>
+                  </a>
+
+                  <ng-template #nonS3Download>
+                    <a
+                      class="btn-prev-excel-download"
+                      title="Download previous excel file"
+                      [href]="localURL + previousExcel.excelFileName"
+                      target="_blank"
+                      download
+                    >
+                      <span
+                        class="fa fa-file-excel-o"
+                        aria-hidden="true"
+                      ></span>
+                  </a>
+                  </ng-template>
+                  </td>
+                  <td>{{ formatDate(previousExcel.uploadDate) }}</td>
+                  <td>{{ previousExcel.uploadedByName }}</td>
+                  <td>{{ previousExcel.uploadedByEmail }}</td>
+                  <td>{{ previousExcel.remarks }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

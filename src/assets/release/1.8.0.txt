@@ -1,0 +1,26 @@
+Release Date: 12-11-2023
+
+Version: 1.8.0
+
+New Requirement Implementation:
+	1. PNR Share: Agent can import booked pnr and issue ticket from B2B end.
+	2. Implement Partial Payment System.
+		* Partial Payment settlement due day config(Add OR Edit)
+		* Airline wise minimum settlement Amount Config(Add, Updete Amount(%), Active/Deactive)
+		* Notification configuration (when user will get notify by email or notification).
+		* Application List for partial Payment eligible( Approve, Active/Deactive, Unpaid PNR count)
+		* Dashboard for Partial Payment information.(Due Amount,Paid Amount, Unpaid Amount)
+		* List of Settlement Due(Today, Upcoming, Expired)
+		* Auto Pilot(System will deduct due amount after Expired settlement date if user has enough amount) either Admin need to cancel Ticket Manually.
+		* History of these Oeparation.
+
+B2B Portal Release:
+	1. Sidenavbar design background color change.
+	2. Filter option Departing Time configure design change.
+	3. SuccessTicket Page Edit Ticket Price Feature Add.
+	4. Partial payment Features Add.
+	5. Share-PNR Features Add in B2b-portal.
+	 
+
+Bug Fix:
+	Various Bugs.

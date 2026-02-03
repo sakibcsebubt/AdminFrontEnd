@@ -1,0 +1,353 @@
+<!-- <div class="container-fluid">
+    <div class="card">
+        
+
+        <div *ngIf="!isCollapsed">
+            <div class="card tab2-card ">
+                <div class="card-body tab2-card">
+                    <form [formGroup]="reportForm" class="needs-validation user-add">
+                        <div class="row">
+                            <div class="col-3">
+                                <label style="padding-top: 5px;">Reconciliation Type</label>
+                                <ng-select class="" placeholder="ReconciliationType" [(ngModel)]="ReconciliationTypeId"
+                                    (change)="onSupplierChange()" formControlName="reconciliationTypeId">
+                                    <ng-option [value]="1">Issue/Reissue</ng-option>
+                                    <ng-option [value]="2">Void/Refund</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Supplier Name</label>
+                                <ng-select class="" formControlName="supplierId" placeholder="Supplier">
+                                    <ng-option *ngFor="let a of supplierList" [value]="a.id">{{a.name}}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Ticket Number</label>
+                                <input type="text" class="form-control" formControlName="ticketNumber">
+                            </div>
+                            <div class="col-3">
+                                <label style="padding-top: 5px;">Is Resolved</label>
+                                <ng-select class="" placeholder="Resolved" formControlName="isResolved">
+                                    <ng-option [value]="1">Resolved</ng-option>
+                                    <ng-option [value]="0">Not Resolved</ng-option>
+                                </ng-select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;"> Date From</label>
+                                <input type="date" class="form-control " formControlName="fromDate">
+                            </div>
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;"> Date To</label>
+                                <input type="date" class="form-control " formControlName="toDate">
+                            </div>
+
+                         
+
+                            <div class="col-md-3">
+                                <label style="padding-top: 5px;">Item Per page</label>
+                                <ng-select class="" formControlName="pageSize" placeholder="Item Per Page">
+                                    <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{a.name}}</ng-option>
+                                </ng-select>
+                            </div>
+
+                        </div>
+                        <div class="col-9" style="padding-top: 1rem;margin-left: 1rem;">
+                            <div class="pull-left">
+                                <button type="button" (click)="clear()" class="btn btn-warning">Clear</button>&nbsp;
+                                <button type="button" (click)="search()" class="btn btn-primary">Search</button>
+                            </div>
+                        </div>
+                        
+                    </form>
+                   
+                </div>
+            </div>
+        </div> 
+    </div>
+</div> -->
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <h5>BSP Ticket Reconciliation Resolve</h5>
+            <!-- <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                (click)="submitFormCollapse()">
+                <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                    [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+            </button> -->
+        </div>
+        <div class="card-body">
+            <div style="overflow-x: auto; max-height: 60vh;" id="auto-height">
+                <table class="table table-striped" style="min-width: max-content">
+                    <thead class="headingFixedTop">
+                        <tr>
+                            <!-- <th style="width:50px">SL</th>                           -->
+                            <th *ngIf="this.isResolved == 1" style="width:90px">PNR</th>
+                            <th style="width: 120px;">Ticket Number</th>
+                            <th style="width:150px">Supplier Name</th>
+                            <th style="width: 120px;">Ticket IssueDate</th>
+                            <th style="width: 120px;">Issuer Name</th>
+                            <th *ngIf="this.isResolved == 1" style="width: 120px;">Passenger Name</th>
+                            <th style="width: 120px;">Base Price</th>
+                            <th style="width: 90px;">Tax</th>
+                            <th style="width: 90px;">AIT</th>
+                            <th style="width: 90px;">Commission</th>
+                            <th style="width: 90px;">Actual Commission</th>
+                            <th style="width: 120px;">Panalty</th>
+                            <th style="width: 120px;">Without AIT</th>
+                            <th style="width: 120px;">GrossFare</th>
+                            <th style="width: 120px;">Net Price</th>
+                            <th style="width: 120px;">Currency</th>
+                            <th style="width: 120px;">Reconciliation Type</th>
+                            <th style="width: 120px;">Created By</th>
+                            <th style="width: 120px;">Created Date</th>
+                            <th *ngIf="this.isResolved == 1" style="width: 120px;">Resolved By</th>
+                            <th *ngIf="this.isResolved == 1" style="width: 120px;">Resolved Date</th>
+                            <th *ngIf="this.isResolved == 1" style="width: 120px;">Remark</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <!-- <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>                            -->
+                            <td *ngIf="this.isResolved == 1">{{ data.pnr }}</td>
+                            <td>{{ data.ticketNumber }}</td>
+                            <td>{{ data.supplierName }}</td>
+                            <td>{{ data.issuingDate | date : "dd-MM-yyyy"}}</td>
+                            <td>{{ data.issuerName }}</td>
+                            <td *ngIf="this.isResolved == 1">{{ data.paxName }}</td>
+                            <td>{{ data.basePrice }}</td>
+                            <td>{{ data.tax }}</td>
+                            <td>{{ data.ait }}</td>
+                            <td>{{ data.commission }}</td>
+                            <td>{{ data.actualCommission }}</td>
+                            <td>{{ data.panalty }}</td>
+                            <td>{{ data.withoutAIT }}</td>
+                            <td>{{ data.grossFare }}</td>
+                            <td>{{ data.netPrice }}</td>
+                            <td>{{ data.currency }}</td>
+                            <td>{{ data.reconciliationType }}</td>
+                            <td>{{ data.createdByName }}<span *ngIf="data.createdByEmail?.trim()">({{
+                                    data.createdByEmail }})</span></td>
+                            <td>{{ data.createdDate | date : "dd-MM-yyyy hh:mm a" }}</td>
+                            <td *ngIf="this.isResolved == 1">{{ data.resolvedByName }}<span
+                                    *ngIf="data.resolvedByEmail?.trim()">({{
+                                    data.resolvedByEmail }})</span></td>
+                            <td *ngIf="this.isResolved == 1">{{ data.resolvedDate | date : "dd-MM-yyyy hh:mm a" }}</td>
+                            <td *ngIf="this.isResolved == 1">{{ data.remarks }}</td>
+
+
+                            <!-- <td [ngClass]="{
+                                'bgRed': data.reconciliationTypeId === 2, 
+                                'bgBlue': data.reconciliationTypeId !== 2
+                                }">
+                                {{ data.reconciliationTypeId == 1 ? 'Issue Reissue' :
+                                (data.reconciliationTypeId == 2 ? 'Void Refund' : '') }}
+                            </td> -->
+
+
+                            <!--                         
+                            <td *ngIf="this.isResolved == 0" style="width: 150px; text-align: center; padding-right: 5px; vertical-align: middle;">
+                                <button type="button" class="btn btn-outline-success btn-sm mx-1"
+                                    (click)="openResolveForm(data, 1)" title="Manual Resolve">
+                                    <i class="fa fa-check" aria-hidden="true"></i>
+                                </button>
+                                <button *ngIf="data.missingType == 4" type="button"
+                                    class="btn btn-outline-info btn-sm mx-1" (click)="openResolveForm(data, 2)"
+                                    title="Auto Resolve">
+                                    <i class="fa fa-paper-plane-o" aria-hidden="true"></i>
+                                </button>
+                                <button *ngIf="data.missingType != 3 || data.missingType != 4" type="button"
+                                    class="btn btn-outline-primary btn-sm mx-1" (click)="openIgnoreModal(data, 3)"
+                                    title="Ignore">
+                                    <i class="fa fa-times" aria-hidden="true"></i>
+                                </button>
+                                
+                            </td> -->
+                        </tr>
+                    </tbody>
+                    <!-- <tfoot>
+                        <tr *ngIf="this.totalRecords < 1">
+                            <td colspan="14" class="text-danger text-center"
+                                style="font-size: 1rem; font-style: italic">
+                                No Data Found!
+                            </td>
+                        </tr>
+                    </tfoot> -->
+                </table>
+            </div>
+            <!-- <div class="text-center">
+                <pagination-controls *ngIf="this.totalRecords > 0" (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div> -->
+        </div>
+
+        <div class="card tab2-card " style="padding: 8px; margin: 0px,0px,15px;">
+
+            <form [formGroup]="BSPTicketResolveSubmitForm" class="needs-validation user-add">
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <label style="padding-top: 5px;">PNR<sup style="color: red;">*</sup></label>
+                        <input type="text" class="form-control" formControlName="pnr" (change)="getTicketInformation()"
+                            (input)="convertToUppercase('pnr')">
+                    </div>
+                    <div class="col-md-6">
+                        <label style="padding-top: 5px;">Passenger Name</label>
+                        <input type="text" class="form-control" formControlName="paxName">
+                    </div>
+                    <div class="container-fluid" *ngIf="ticketList?.length ?? 0 >0" style="margin-top: 5px">
+                        <ng-container>
+                            <div class="card ">
+                                <div class="card-body">
+                                    <div style="overflow-y: auto; max-height: 25vh; ">
+                                        <table class="table table-striped" style="width: 100%;">
+                                            <thead class="headingFixedTop">
+                                                <tr>
+                                                    <th> </th>
+                                                    <th>SL</th>
+                                                    <th>Type</th>
+                                                    <th>Status</th>
+                                                    <th>Re-Issue</th>
+                                                    <th>Refund</th>
+                                                    <th>Void</th>
+                                                    <th>Booking Id</th>
+                                                    <th>Supplier PNR</th>
+                                                    <th>Airline PNR</th>
+                                                    <th>Ticket Number</th>
+                                                    <th>Passenger</th>
+                                                    <th>Airline</th>
+                                                    <th>Supplier</th>
+                                                    <th>Create Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let data of ticketList; let i = index" class="center-align">
+                                                    <td>
+                                                        <input type="radio" name="selectedTicket"
+                                                            (change)="getPaxName(data.passengerName)">
+                                                    </td>
+                                                    <td>{{i + 1}}</td>
+                                                    <td>{{data.type}}</td>
+                                                    <td>{{data.status}}</td>
+                                                    <td>
+                                                        <span *ngIf="data?.isReissued === true">
+                                                            <span
+                                                                style="background: #00c292; padding: .1rem; border-radius: 5px;">Yes</span>
+                                                        </span>
+                                                    </td>
+                                                    <td>{{data.refundStatus !== null ? data.refundStatus : ''}}</td>
+                                                    <td>{{data.voidStatus !== null ? data.voidStatus : ''}}</td>
+                                                    <td><a
+                                                            (click)="customEvent($event,3,data)">{{data.uniqueTransID}}</a>
+                                                    </td>
+                                                    <td><a (click)="customEvent($event,3,data)">{{data.pnr}}</a></td>
+                                                    <td><a (click)="customEvent($event,3,data)">{{data.airlinePNR}}</a>
+                                                    </td>
+                                                    <td>{{data.ticketNumber}}</td>
+                                                    <td>
+                                                        {{data.passengerName}}
+                                                        <span *ngIf="data.passengerName">({{data.passengerType}})</span>
+                                                    </td>
+                                                    <td>{{data.airline}}</td>
+                                                    <td>{{data.supplier}}</td>
+                                                    <td>{{data.createdDate | date: 'dd-MM-yyyy HH:mm'}}</td>
+                                                </tr>
+                                            </tbody>
+
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </ng-container>
+
+                        <ng-container *ngIf="ticketList.length<1">
+                            <div
+                                style="width: 100%;color: red; text-align: center; font-size: 1rem; font-style: italic;">
+                                No Data Found
+                            </div>
+                        </ng-container>
+                    </div>
+                    <div class="col-md-12">
+
+                        <label style="padding-top: 5px;">Remark</label>
+                        <textarea maxlength="250" class="form-control" formControlName="ticketRemark" rows="4"
+                            placeholder="Enter your remark here..."></textarea>
+                        <small>{{ BSPTicketResolveSubmitForm.get('ticketRemark')?.value?.length || 0 }}/250
+                            characters</small>
+
+                    </div>
+                    <div class="col-md-12">
+                        <label style="padding-top: 5px;">Admin Pin</label>
+                        <input type="password" class="form-control" formControlName="adminPin">
+                    </div>
+                </div>
+            </form>
+
+            <div style="width:100%;padding-top: 8px">
+                <div class="pull-right">
+                    <button type="button" class="btn btn-danger" (click)="decline()">
+                        Close
+                    </button>&nbsp;
+                    <button type="button" class="btn btn-primary" (click)="submit()">
+                        submit
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- <div class="container-fluid">
+    <div class="card">
+ 
+
+       
+            <div class="card tab2-card ">
+                <div class="card-body tab2-card">
+                    <form [formGroup]="reportForm" class="needs-validation user-add">
+                        <div class="row">
+                           
+                            <div class="col-md-6">
+                                <label style="padding-top: 5px;">PNR</label>
+                                <input type="text" class="form-control" formControlName="ticketNumber">
+                            </div>
+                            <div class="col-md-6">
+                                <label style="padding-top: 5px;">Passenger Name</label>
+                                <input type="text" class="form-control" formControlName="ticketNumber">
+                            </div>                         
+
+                            <div class="col-md-12">
+                            
+                                <label style="padding-top: 5px;">Remark</label>
+                                <textarea maxlength="250" class="form-control" formControlName="ticketRemark" rows="4" placeholder="Enter your remark here..."></textarea>
+                                <small>{{ reportForm.get('ticketRemark')?.value?.length || 0 }}/250 characters</small>
+                            
+                        </div>
+                        <div class="col-md-12">
+                            <label style="padding-top: 5px;">Admin Pin</label>
+                            <input type="text" class="form-control" formControlName="ticketNumber">
+                        </div>
+
+                        </div>                   
+                   
+                        
+                    </form>
+                    <div style="width:100%;padding-top: 8px">
+                        <div class="pull-right">
+                            <button type="button" class="btn btn-danger" (click)="decline()">
+                                Close
+                            </button>&nbsp;
+                            <button type="button" class="btn btn-primary" (click)="submit()">
+                                submit
+                            </button>
+                        </div>
+                     
+                    </div>
+                </div>
+            </div>        
+    </div>
+</div> -->

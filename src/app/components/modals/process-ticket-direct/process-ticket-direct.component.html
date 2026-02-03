@@ -1,0 +1,47 @@
+<div class="modal-header">
+    <h4 class="modal-title">{{ title }} <small>Booking Id: {{passengerList[0]?.uniqueTransID}}
+      {{isPaid? '(Paid)': '(Unpaid)'}}</small></h4>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="row">
+        <div class="col-md-1">
+          <label style="padding-top: 5px;">PNR</label>
+        </div>
+        <div class="col-md-2">
+          <input type="text" id="pnr" (keyup)="pnrChange($event.target.value)" formControlName="pnr"
+                     value="{{pnr}}" placeholder="PNR" class="form-control">
+        </div>
+      </div>
+      <br/>
+      <div class="row">
+        <table class="table table-bordered">
+          <tr>
+            <th>SL</th>
+            <th>Passenger</th>
+            <th>Ticket Number
+              <input  type="checkbox" #chkEnable ngModel (change)="disableField(chkEnable.checked)" />
+            </th>
+          </tr>
+          <tbody>
+          <tr *ngFor="let data of passengerList;let i=index">
+            <td style="height: 30px;width: 5px;">{{i + 1}}</td>
+            <td style="height: 30px;width: 20px;">{{data.title + " " + data.first + " " + data.middle + " " + data.last}}</td>
+
+            <td *ngIf="data.ticketStatus === 'Confirmed'">{{data.ticketNumbers}}<span
+              style="color: green; font-size: 0.5rem">&nbsp;&nbsp;&nbsp;Ticket Already Confirmed</span></td>
+            <td *ngIf="data.ticketStatus !== 'Confirmed'" style="height: 30px;width: 50px;">
+              <input type="text" (keyup)="ticketNumberChange($event,data.ticketId)" *ngIf="ticketStatus"
+                     value="{{data.ticketNumbers}}" placeholder="Ticket Number" class="form-control" style="height: 25px;">
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-danger" (click)="decline()">{{ btnCancelText }}</button>
+    <button type="button" class="btn btn-success"
+            (click)="onSubmit()">{{ btnOkText }}</button>
+  </div>

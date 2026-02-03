@@ -1,0 +1,54 @@
+<div class="container-fluid">
+    <h4>Refund status log history</h4>
+    <div class="card">
+        <div class="card-body">
+            <div class="card-title">
+                <ul>
+                    <li><b>Agent:</b> {{'('+historyData.agentCode+')'}} {{historyData.agentName}}</li>
+                    <li><b>API :</b> {{historyData.apiCode}}</li>
+                    <li><b>Booking date :</b> {{historyData.bookingDate | date:'dd-MM-yyyy HH:mm:ss'}}</li>
+                    <li><b>Origin:</b> {{historyData.origin}}</li>
+                    <li><b>Destination:</b> {{historyData.destination}}</li>
+                </ul>
+            </div>
+            <div style="overflow-y: hidden;">
+                <table class="table cart-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Create Date</th>
+                            <th>Status</th>
+                            <th>Status Date</th>
+                            <th>Amount</th>
+                            <th>Service charge</th>
+                            <th>Cancellation charge</th>
+                            <th>BookingId</th>
+                            <th>PNR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of logHistory| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                            <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                            <td>{{item.fullName}}</td>
+                            <td>{{item.email}}</td>
+                            <td>{{item.createdDate | date:'dd-MM-yyyy HH:mm:ss'}}</td>
+                            <td>{{item.refundStatus}}</td>
+                            <td>{{item.adjustmentDate | date:'dd-MM-yyyy HH:mm:ss'}}</td>
+                            <td>{{item.amount |number:'1.2-2'}}</td> 
+                            <td>{{item.serviceCharge |number:'1.2-2'}}</td> 
+                            <td>{{item.cancellationCharge |number:'1.2-2'}}</td> 
+                            <td>{{item.uniqueTransID}}</td>
+                            <td>{{item.pnr}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="text-center">
+                    <pagination-controls *ngIf="logHistory?.length>0" (pageChange)="pageChangeEvent($event)">
+                    </pagination-controls>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

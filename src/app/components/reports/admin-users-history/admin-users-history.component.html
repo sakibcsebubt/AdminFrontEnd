@@ -1,0 +1,492 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+  <form [formGroup]="searchForm" class="needs-validation">
+    <div class="card">
+      <div class="card-body d-flex justify-content-between">
+        <div class="form-group col-md-4">
+          <label for="formDate">Form date</label>
+          <input type="date" class="form-control" formControlName="fromDate">
+        </div>
+        <div class="form-group col-md-4">
+          <label for="toDate">To date</label>
+          <input type="date" class="form-control" formControlName="toDate">
+        </div>
+        <div class="form-group col-md-4 mt-3">
+          <a href="javascript:void(0)" title="Search" class="btn btn-primary" (click)="onClickSearchButton()">Search</a>
+        </div>
+      </div>
+    </div>
+  </form>
+  <div class="card">
+    <div class="card-header">
+      <h5>Admin information</h5>
+    </div>
+    <div class="card-body">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Mobile</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ admin_info.fullName }}</td>
+            <td>{{ admin_info.email }}</td>
+            <td>{{ admin_info.mobile }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Receipt details</h5>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Agent name</th>
+                  <th>Tnx Number</th>
+                  <th>Status date</th>
+                  <th class="text-right">Request Amount</th>
+                  <th class="text-right">Approved Amount</th>
+                  <th class="text-right">Bank Charge Admin</th>
+                  <th class="text-right">Gateway Fee</th>
+                  <th>Status</th>
+                  <th>Agent Remarks</th>
+                  <th>Admin Reference</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of adminReceptHistory| paginate: {id: 'pagination1', itemsPerPage: pageSize, currentPage: pageNoRecept, totalItems: totalRecordsRecipt }; let i = index">
+                  <td>{{((pageNoRecept-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.agentName }}</td>
+                  <td>{{data.tnxNumber}}</td>
+                  <td>{{ data.statusDate | date }}</td>
+                  <td class="text-right">{{ data.amount }}</td>
+                  <td class="text-right">{{ data.topupAmountAdmin }}</td>
+                  <td class="text-right">{{ data.bankChargeAdmin }}</td>
+                  <td class="text-right">{{ data.gatewayFee }}</td>
+                  <td>{{ data.status == 4 ? "Approved" : "Reject" }}</td>
+                  <td>{{ data.remarks }}</td>
+                  <td>{{ data.referenceAdmin }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="pagination1" *ngIf="adminReceptHistory.length>0"
+                (pageChange)="pageChangeEventRecept($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Topup details</h5>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Agent name</th>
+                  <th>Tnx Number</th>
+                  <th>Status date</th>
+                  <th class="text-right">Request Amount</th>
+                  <th class="text-right">Approved Amount</th>
+                  <th class="text-right">Bank Charge Admin</th>
+                  <th class="text-right">Gateway Fee</th>
+                  <th>Status</th>
+                  <th>Agent Remarks</th>
+                  <th>Admin Reference</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of admintopUpHistory| paginate: { id: 'pagination2', itemsPerPage: pageSize, currentPage: pageNoTopup, totalItems: totalRecordsTopup }; let i = index">
+                  <td>{{((pageNoTopup-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.agentName }}</td>
+                  <td>{{data.tnxNumber}}</td>
+                  <td>{{ data.statusDate | date }}</td>
+                  <td class="text-right">{{ data.amount }}</td>
+                  <td class="text-right">{{(data.bankChargeAdmin > 0 ? (data.topupAmountAdmin - data.bankChargeAdmin) : data.topupAmountAdmin) }}</td>
+                  <td class="text-right">{{ data.bankChargeAdmin }}</td>
+                  <td class="text-right">{{ data.gatewayFee }}</td>
+                  <td>{{ data.status == 4 ? "Approved" : "Reject" }}</td>
+                  <td>{{ data.remarksAdmin }}</td>
+                  <td>{{ data.referenceAdmin }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="pagination2" *ngIf="admintopUpHistory?.length>0"
+                (pageChange)="pageChangeEventTopUp($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Refund details</h5>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Agent name</th>
+                  <th> Adjustment Date</th>
+                  <th class="text-right">Cancellation Charge</th>
+                  <th class="text-right">Service Charge</th>
+                  <th class="text-right">Refund Amount</th>
+                  <th>Remarks</th>
+                  <th>Ticket Number</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of adminRefundHistory| paginate: {id: 'pagination3', itemsPerPage: pageSize, currentPage: pageNoRefund, totalItems: totalRecordsRefund }; let i = index">
+                  <td>{{((pageNoRefund-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.agentName }}</td>
+                  <td>{{data.adjustmentDate | date }}</td>
+                  <td class="text-right">{{ data.cancellationCharge}}</td>
+                  <td class="text-right">{{ data.serviceCharge }}</td>
+                  <td class="text-right">{{ data.refundAmount }}</td>
+                  <td>{{ data.remarks }}</td>
+                  <td>{{ data.ticketNumber }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="pagination3" *ngIf="adminRefundHistory.length>0"
+                (pageChange)="pageChangeEventRefund($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Booking details</h5>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Agent name</th>
+                  <th>Booking Type</th>
+                  <th>API</th>
+                  <th>Journey Type</th>
+                  <th>Ticket Status</th>
+                  <th>Lead Pax Name</th>
+                  <th>UniqueTrans ID</th>
+                  <th>PNR</th>
+                  <th>Ticket Number</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of adminBookingHistory| paginate: { id: 'pagination4', itemsPerPage: pageSize, currentPage: pageNoBkHistory, totalItems: totalRecordsBooking }; let i = index">
+                  <td>{{((pageNoBkHistory-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.agentName }}</td>
+                  <td>{{data.bookingType }}</td>
+                  <td>{{ data.apiCode}}</td>
+                  <td>{{ data.journeyType }}</td>
+                  <td>{{ data.status }}</td>
+                  <td>{{data.leadPaxName}}</td>
+                  <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.uniqueTransID}}</a></td>
+                  <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.pnr}}</a></td>
+                  <td><a href="javascript:void(0)" (click)="customEvent($event,3,data)">{{data.ticketNumber}}</a></td>
+
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="pagination4" *ngIf="adminBookingHistory.length>0"
+                (pageChange)="pageChangeEventBooking($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Default Markup details</h5>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Api Name</th>
+                  <th>Group</th>
+                  <th>Markup Type</th>
+                  <th class="text-right">Markup Value</th>
+                  <th>Commission Type</th>
+                  <th class="text-right">Commission Value</th>
+                  <th>Agent Name</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of adminDefaultMarkupHistory| paginate: { id: 'pagination5', itemsPerPage: pageSize, currentPage: pageNoDMarkup, totalItems: totalRecordsDefaultMarkup }; let i = index">
+                  <td>{{((pageNoDMarkup-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.apiName }}</td>
+                  <td>{{ data.roleName}}</td>
+                  <td>{{ data.markupTypeId == 1? "Percent" : data.markupTypeId == 2? "Flat" : "" }}</td>
+                  <td class="text-right">{{data.markupValue }}</td>
+                  <td>{{ data.commissionTypeId == 1? "Percent" : data.commissionTypeId == 2? "Flat" : "" }}</td>
+                  <td class="text-right">{{data.commissionValue }}</td>
+                  <td>{{data.agentName}}</td>
+
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="pagination5" *ngIf="adminDefaultMarkupHistory.length>0"
+                (pageChange)="pageChangeEventDefaultMarkup($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Dynamic markup details</h5>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Api Name</th>
+                  <th>Group</th>
+                  <th>Markup Type</th>
+                  <th class="text-right">Markup Value</th>
+                  <th>Commission Type</th>
+                  <th class="text-right">Commission Value</th>
+                  <th class="text-right">Rbds</th>
+                  <th>Rules</th>
+                  <th>Origin Airport</th>
+                  <th>Destination Airport</th>
+                  <th>valid To</th>
+                  <th>valid From</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of adminDynamicMarkupHistory| paginate: { id: 'pagination6', itemsPerPage: pageSize, currentPage: pageNoDyMarkup, totalItems: totalRecordsDynamicMarkup }; let i = index">
+                  <td>{{((pageNoDyMarkup-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.apiName }}</td>
+                  <td>{{ data.roleName}}</td>
+                  <td>{{ data.markupTypeId == 1? "Percent" : data.markupTypeId == 2? "Flat" : "" }}</td>
+                  <td class="text-right">{{data.markupValue }}</td>
+                  <td>{{ data.commissionTypeId == 1? "Percent" : data.commissionTypeId == 2? "Flat" : "" }}</td>
+                  <td class="text-right">{{data.commissionValue }}</td>
+                  <td class="text-right">{{data.rbDs}}</td>
+                  <td>{{data.ruleName}}</td>
+                  <td>{{data.originAirportCodes}}</td>
+                  <td>{{data.destinationAirportCodes}}</td>
+                  <td>{{data.validTo | date}}</td>
+                  <td>{{data.validFrom | date}}</td>
+
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="pagination6" *ngIf="adminDynamicMarkupHistory.length>0"
+                (pageChange)="pageChangeEventDynamicMarkup($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Airline information</h5>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Api Name</th>
+                  <th>Airline Name</th>
+                  <th>Origin</th>
+                  <th>Destination</th>
+                  <th>Is Allowed</th>
+                  <th>Modified date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of airlineAllowBlockHistory| paginate: { id: 'pagination7', itemsPerPage: pageSize, currentPage: pageNoAirAllow, totalItems: totalRecordsAirlineAllowBlock }; let i = index">
+                  <td>{{((pageNoAirAllow-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.apiName }}</td>
+                  <td>{{ data.airlineName}}</td>
+                  <td>{{ data.origin}}</td>
+                  <td>{{ data.destination }}</td>
+                  <td>{{ data.isAllowed == true? "Allowed" : data.isAllowed == false? "Blocked" : "" }}</td>
+                  <td>{{ data.modifiedDate | date}}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="pagination7" *ngIf="airlineAllowBlockHistory.length>0"
+                (pageChange)="pageChangeEventDAirlineAllowBlock($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Airport information</h5>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Airport Code</th>
+                  <th>Airport Name</th>
+                  <th>Is Allowed</th>
+                  <th>Modified date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of airportAllowBlockHistory| paginate: {id: 'pagination8', itemsPerPage: pageSize, currentPage: pageNoAirport, totalItems: totalRecordsAirportAllowBlock }; let i = index">
+                  <td>{{((pageNoAirport-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.airportCode }}</td>
+                  <td>{{ data.airportName}}</td>
+                  <td>{{ data.isBlocked == true? "Blocked" : data.isBlocked == false? "Allowed" : "" }}</td>
+                  <td>{{ data.modifiedDate | date}}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="pagination8" *ngIf="airportAllowBlockHistory.length>0"
+                (pageChange)="pageChangeEventAirportAllowBlock($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">currency conversion details</h5>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Base currency code</th>
+                  <th>Base Currency Name</th>
+                  <th>Buying Rate</th>
+
+                  <th>Target currency code</th>
+                  <th>Target Currency Name</th>
+                  <th class="text-right">Selling Rate</th>
+                  <th>Modified date</th>
+                  <th>Created date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of currencyConHistory| paginate: { id: 'pagination9', itemsPerPage: pageSize, currentPage: pageNoCHistory, totalItems: totalRecordscurrencyConHistory }; let i = index">
+                  <td>{{((pageNoCHistory-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.currencyCode }}</td>
+                  <td>{{ data.currencyName}}</td>
+                  <td>{{data.buyingRate}}</td>
+
+                  <td>{{ data.targetCurrencyCode }}</td>
+                  <td>{{ data.targetCurrencyName}}</td>
+                  <td class="text-right">{{ data.rate }}</td>
+                  <td>{{ data.modifiedDate | date}}</td>
+                  <td>{{ data.createdDate | date}}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="pagination9" *ngIf="currencyConHistory.length>0"
+                (pageChange)="pageChangeEventCurrencyConHistory($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Invoice details</h5>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>SL</th>
+                  <th>Invoice No</th>
+                  <th>Customer</th>
+                  <th>Purpose</th>
+                  <th>Transaction Mode</th>
+                  <th>Booking Id</th>
+                  <th class="text-right">Amount</th>
+                  <th>Date & Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let data of invoiceHistory| paginate: {  id: 'pagination10', itemsPerPage: pageSize, currentPage: pageNoInvHistory, totalItems: totalRecordsInvoiceHistory }; let i = index">
+                  <td>{{((pageNoInvHistory-1)*pageSize)+i+1}}</td>
+                  <td>{{ data.invoiceNo }}</td>
+                  <td>{{ data.customerName }}</td>
+                  <td>{{ data.purpose }}</td>
+                  <td>{{ data.tansactionMode }}</td>
+                  <td>{{ data.uniqueTransID }}</td>
+                  <td class="text-right">{{ data.amount }}</td>
+                  <td>{{data.createdDate | date:'yyyy-MM-dd hh:mm:ss a'}}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center">
+              <pagination-controls id="pagination10" *ngIf="invoiceHistory.length>0"
+                (pageChange)="pageChangeEventInvoiceHistory($event)">
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- <div class="col-sm-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Support info</h5>
+          <p class="card-text"><b>{{searchCount.refundedTicketCount}}</b></p>
+                <a href="javascript:void(0)" class="btn btn-primary" (click)="onclickMoreButton('RefundedTicket')">more</a>
+        </div>
+      </div>
+    </div> -->
+  </div>
+  <!-- Container-fluid Ends-->

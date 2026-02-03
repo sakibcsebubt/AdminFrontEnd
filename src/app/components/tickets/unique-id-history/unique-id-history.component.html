@@ -1,0 +1,137 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <h5 style="text-align: center"> Booking Id Life Cycle For [{{searchingFor}}]
+        <span class="btn btn-info" (click)="search()">
+        Refresh
+      </span>
+      </h5>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div style="overflow: scroll;">
+      <div class="container-fluid" *ngIf="groupedData.length>0 && searching===false">
+        <ng-container *ngFor="let group of groupedData; let i=index">
+          <div class="card innerCard">
+            <div class="card-body">
+              <button class="btn btn-info btn-sm mr-1 mt-1" style="cursor: unset">
+                {{group.data[0]?.logType}}
+              </button>
+              <button class="btn btn-primary btn-sm mr-1 mt-1" id="{{(group.groupId.toString())+'1'}}"
+                      (click)="copyText(group.data[0]?.currentSupplierPnr,(group.groupId.toString())+'1')"
+                      title="Click to copy">
+                Supplier: {{group.data[0]?.currentSupplierPnr}}
+              </button>
+              <button class="btn btn-primary btn-sm mr-1 mt-1" id="{{(group.groupId.toString())+'2'}}"
+                      (click)="copyText(group.data[0]?.currentAirlinePnr,(group.groupId.toString())+'2')"
+                      title="Click to copy">
+                Airline: {{group.data[0]?.currentAirlinePnr}}
+              </button>
+              <button class="btn btn-primary btn-sm mr-1 mt-1" id="{{(group.groupId.toString())+'3'}}"
+                      (click)="copyText(group.data[0]?.uniTransId,(group.groupId.toString())+'3')"
+                      title="Click to copy">
+                {{group.data[0]?.uniTransId}}
+              </button>
+
+              <table class="table">
+                <thead>
+                <ng-container *ngIf="group.data[0]?.ticketId === null">
+                  <tr>
+                    <th>Passenger Name & Type</th>
+                    <th>Status</th>
+                  </tr>
+                </ng-container>
+                <ng-container *ngIf="group.data[0]?.ticketId !== null">
+                  <tr>
+                    <th>Ticket Number</th>
+                    <th>Passenger Name</th>
+                    <th>Passenger Type</th>
+                    <th>Status</th>
+                  </tr>
+                </ng-container>
+                </thead>
+                <tbody>
+                <ng-container *ngFor="let item of group.data; let p=index">
+                  <ng-container *ngIf="group.data[0]?.ticketId === null">
+                    <tr>
+                      <td>{{item.paxName}}</td>
+                      <td>{{item.status}}</td>
+                    </tr>
+                  </ng-container>
+                  <ng-container *ngIf="group.data[0]?.ticketId !== null">
+                    <tr>
+                      <td>{{item.ticketNo}}</td>
+                      <td>{{item.paxName}}</td>
+                      <td>{{item.passengerTypeFull}}</td>
+                      <td>{{item.status}}</td>
+                    </tr>
+                  </ng-container>
+                </ng-container>
+                <tr>
+                  <td colspan="9">Event Note:
+                    <b>{{group.data[0]?.note}}</b>
+                  </td>
+                </tr>
+                <ng-container *ngIf="group.data[0]?.tnxNo !== null">
+                  <tr>
+                    <td colspan="9">
+                      Transaction No & Amount:
+                      <b>
+                        {{group.data[0]?.tnxNo}} | Amount: {{group.data[0]?.amount|number:'0.2-2'}}
+                        | {{group.data[0]?.tnxNote}}
+                      </b>
+                    </td>
+                  </tr>
+                </ng-container>
+                <ng-container
+                  *ngIf="group.data[0]?.parentUniTransId !== null || group.data[0]?.parentAirlinePnr !== null">
+                  <tr>
+                    <td colspan="9">
+                      <span *ngIf="group.data[0]?.parentAirlinePnr !== null">
+                      Parent Booking Id: <b>{{group.data[0]?.parentUniTransId}}</b>
+                      </span>
+                      <span *ngIf="group.data[0]?.parentAirlinePnr !== null">
+                      | Parent Supplier Pnr: <b>{{group.data[0]?.parentSupplierPnr}}</b>;
+                      | Parent Airline Pnr: <b>{{group.data[0]?.parentAirlinePnr}}</b>
+                      </span>
+                    </td>
+                  </tr>
+                </ng-container>
+                <tr>
+                  <td colspan="9">
+                    Agent: <b>{{group.data[0]?.agentName}} ({{group.data[0]?.agentCode}})</b>
+                    | Created By:
+                    <b>
+                      {{group.user.name}} | [{{group.user.role}}] | ({{group.user.email}})
+                    </b>
+                    | On:
+                    <b>
+                      {{group.data[0]?.createdDate|date:clientInfo.dateFormat + ' ' + clientInfo.timeFormat}}
+                    </b>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="container-fluid" *ngIf="groupedData.length < 1 && searching===false">
+        <h5 style="text-align: center; color: red; font-style: italic">
+          No Data Found
+        </h5>
+      </div>
+
+      <div class="container-fluid" *ngIf="groupedData.length < 1 && searching===true">
+        <h5 style="text-align: center; color: red; font-style: italic">
+          Searching
+        </h5>
+      </div>
+    </div>
+  </div>
+</div>

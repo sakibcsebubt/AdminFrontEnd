@@ -1,0 +1,490 @@
+<!-- Container-fluid starts-->
+<div class="row"
+     style="border: 1px solid darkcyan; padding: .5rem; border-radius: 10px; margin: 1rem; background: white">
+  <div class="col-12">
+    <div class="toggle-search" style="height: auto !important; margin-bottom: 0">
+      <h5 style="text-align: center; margin-bottom: 0">Information For
+        <span *ngIf="reportForm.get('fromDate').value === reportForm.get('toDate').value" style="color: darkcyan">
+          {{reportForm.get('fromDate').value | date:'dd MMM, yyyy'}}</span>
+        <span *ngIf="reportForm.get('fromDate').value !== reportForm.get('toDate').value">
+          <span style="color: darkcyan">{{reportForm.get('fromDate').value | date:'dd MMM, yyyy'}}</span> To
+          <span style="color: darkcyan">{{reportForm.get('toDate').value | date:'dd MMM, yyyy'}}</span></span>
+      </h5>
+      <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+              (click)="isCollapsed = !isCollapsed">
+        <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+           [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: 0; margin-top: .2rem"></i>
+      </button>
+    </div>
+    <div [ngbCollapse]="isCollapsed"
+         style="margin-bottom: 0; margin-top: .3rem; border: 1px dashed darkcyan; padding: .5rem; border-radius: 10px">
+      <form [formGroup]="reportForm" class="needs-validation user-add">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="row">
+              <div class="col-12" style="text-align: center; padding-top: 1.8rem">
+                <button type="button" class="btn btn-primary" (click)="SetDate(0)">Today</button>&nbsp;
+                <button type="button" class="btn btn-primary" (click)="SetDate(6)">7 Days</button>&nbsp;
+                <button type="button" class="btn btn-primary" (click)="SetDate(29)">30 Days</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row">
+              <div class="col-6">
+                <label style="padding-top: 5px;">Date From</label>
+                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate">
+              </div>
+              <div class="col-6">
+                <label style="padding-top: 5px;">Date To</label>
+                <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate">
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4" style="text-align: center; padding-top: 1.8rem">
+            <div style="text-align: center">
+              <button type="button" (click)="clearForm()" class="btn btn-warning">Reset</button>&nbsp;
+              <button type="button" (click)="search(0)" class="btn btn-primary">Search</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden widget-cards" (click)="dashboardDetails('Details')" style="cursor: pointer">
+        <div class="bg-warning card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-3">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'navigation'" class="font-warning"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-9"><span class="m-0" style="font-size: small;">Total Booking</span>
+              <h4 class="mb-0">{{totalBookingCount.toLocaleString()}} {{totalBookingCountB}}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden  widget-cards" (click)="dashboardTicketDetails('Details')" style="cursor: pointer">
+        <div class="bg-secondary card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-3">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'box'" class="font-secondary"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-9"><span class="m-0" style="font-size: small;">Total Ticket</span>
+              <h4 class="mb-0">{{totalTicketCount.toLocaleString()}} {{totalTicketCountB}}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden  widget-cards" (click)="dashboardSalesDetails('Details')" style="cursor: pointer">
+        <div class="bg-info card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-3">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'box'" class="font-secondary"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-9"><span class="m-0 " style="font-size:small;">Total Sales</span>
+              <h4 class="mb-0">{{totalTicketSalesAmount.toLocaleString()}} {{totalTicketSalesAmountB}}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden widget-cards" (click)="dashboardTopupDetails('1')" style="cursor: pointer">
+        <div class="bg-success card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-3">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'users'" class="font-danger"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-9"><span class="m-0" style="font-size: small;">Total Top Up</span>
+              <h4 class="mb-0">{{totalTopUP.toLocaleString()}} {{totalTopUPB}}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden widget-cards" (click)="onclickCashBackDetails()" style="cursor: pointer">
+        <div class="bg-success card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-3">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'users'" class="font-danger"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-9"><span class="m-0" style="font-size: small;">Total Cashback</span>
+              <h4 class="mb-0">{{totalCashback.toLocaleString()}} {{totalCashbackB}}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden widget-cards" (click)="onclickSearchCount()" style="cursor: pointer">
+        <div class="bg-warning card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-3">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'search'" class="font-danger"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-9"><span class="m-0" style="font-size: small;">Total Search</span>
+              <h4 class="mb-0">{{totalFlightSearch.toLocaleString()}} {{totalFlightSearchB}}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden widget-cards" (click)="dashboardFailedBookingDetails('Details')" style="cursor: pointer">
+        <div class="bg-secondary card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-3">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'slash'" class="font-warning"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-9"><span class="m-0" style="font-size: small;">Total Failed Booking</span>
+              <h4 class="mb-0">{{totalFailedBookingCount}} {{totalFailedBookingCountB}}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card o-hidden widget-cards" (click)="dashboardTicketOrderDetails('Details')" style="cursor: pointer">
+        <div class="bg-info card-body">
+          <div class="media static-top-widget row">
+            <div class="icons-widgets col-3">
+              <div class="align-self-center text-center">
+                <app-feather-icons [icon]="'alert-triangle'" class="font-warning"></app-feather-icons>
+              </div>
+            </div>
+            <div class="media-body col-9"><span class="m-0" style="font-size: small;">Total Ticket Order</span>
+              <h4 class="mb-0">{{totalTicketOrderCount}} {{totalTicketOrderCountB}}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-xl-4 xl-100">
+
+      <div class="card">
+        <div class="card-header">
+          <p style="font-size: 11px;">Highest Selling Airlines [Unit 1000(K)]
+            <span class="pull-right a" (click)="AirlineSalesReport()">See More>></span>
+          </p>
+        </div>
+        <div class="card-body">
+          <div class="market-chart">
+            <x-chartist class="board-chart ct-golden-section" [data]="chart1.data" [type]="chart1.type"
+                        [options]="chart1.options" style="cursor: pointer;" (click)="chartClicked(airlines,'airline')"
+                        [events]="chart1.events">
+            </x-chartist>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 xl-100">
+      <div class="card">
+        <div class="card-header">
+          <p style="font-size: 11px;">Highest Selling Agents [Unit PCS]
+            <span class="pull-right a" (click)="HighestSellingAgentReport()">See More>></span>
+          </p>
+        </div>
+        <div class="card-body">
+          <div class="market-chart">
+            <x-chartist class="board-chart ct-golden-section" [data]="chart2.data" [type]="chart2.type"
+                        [options]="chart2.options" style="cursor: pointer;" (click)="chartClicked(agents,'agent')"
+                        [events]="chart2.events">
+            </x-chartist>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 xl-100">
+      <div class="card">
+        <div class="card-header">
+          <p style="font-size: 11px;">Highest Selling Routes [Unit 1000(K)]
+            <span class="pull-right a" (click)="RouteWiseSalesReport()">See More>></span>
+          </p>
+        </div>
+        <div class="card-body">
+          <div class="market-chart">
+            <x-chartist class="board-chart ct-golden-section" [data]="chart3.data" [type]="chart3.type"
+                        [options]="chart3.options" style="cursor: pointer;" (click)="chartClicked(segments,'segment')"
+                        [events]="chart3.events">
+            </x-chartist>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 xl-100">
+      <div class="card">
+        <div class="card-header">
+          <p style="font-size: 11px;">Highest Selling Zone [Unit 1000(K)]
+            <span class="pull-right a" (click)="ZoneWiseSalesReport()">See More>></span>
+          </p>
+        </div>
+        <div class="card-body">
+          <div class="market-chart">
+            <x-chartist class="board-chart ct-golden-section" [data]="chart4.data" [type]="chart4.type"
+                        [options]="chart4.options" style="cursor: pointer;" (click)="chartClicked(zones,'zone')"
+                        [events]="chart4.events">
+            </x-chartist>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 xl-100">
+      <div class="card">
+        <div class="card-header">
+          <p style="font-size: 11px;">Highest Top-up Agents [Unit 100,000(M)]
+            <span class="pull-right a" (click)="AgentWiseSalesReport()">See More>></span>
+          </p>
+        </div>
+        <div class="card-body">
+          <div class="market-chart">
+            <x-chartist class="board-chart ct-golden-section" [data]="chart5.data" [type]="chart5.type"
+                        [options]="chart5.options" style="cursor: pointer;" (click)="chartClicked(topups,'topup')"
+                        [events]="chart5.events">
+            </x-chartist>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 xl-100">
+      <div class="card">
+        <div class="card-header">
+          <p style="font-size: 11px;">Highest Selling Supplier [Unit 1000(K)]
+            <span class="pull-right a" (click)="SupplierWiseReport()">See More>></span>
+          </p>
+        </div>
+        <div class="card-body">
+          <div class="market-chart">
+            <x-chartist class="board-chart ct-golden-section" [data]="chart6.data" [type]="chart6.type"
+                        [options]="chart6.options" style="cursor: pointer;" (click)="chartClicked(supplier,'supplier')"
+                        [events]="chart6.events">
+            </x-chartist>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- Container-fluid Ends-->
+
+
+<ng-template #airlines let-modal style="min-width: 70em;">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Highest Selling Airlines</h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="row">
+        <table class="table cart-table">
+          <thead>
+          <tr>
+            <th>SL</th>
+            <th>Airline</th>
+            <th>Amount</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of HeightTicketAirlines;let i=index">
+            <td>{{i + 1}}</td>
+            <td>{{data.platingCarrier}}</td>
+            <td>{{data.salesDuringPeriod}}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</ng-template>
+
+<ng-template #agents let-modal style="min-width: 70em;">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Highest Selling Agents</h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="row">
+        <table class="table cart-table">
+          <thead>
+          <tr>
+            <th>SL</th>
+            <th>Agent Name</th>
+            <th>Agent Code</th>
+            <th>Ticket Count</th>
+            <th style="text-align: right">Gross Sale</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of HeightTicketAgents;let i=index">
+            <td>{{i + 1}}</td>
+            <td>{{data.agentName}}</td>
+            <td>{{data.agentCode}}</td>
+            <td>{{data.totalTicket}}</td>
+            <td style="text-align: right">{{data.grossSalesDuringPeriod | number:'0.2-2'}}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #segments let-modal style="min-width: 70em;">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Highest Selling Routes</h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="row">
+        <table class="table cart-table">
+          <thead>
+          <tr>
+            <th>SL</th>
+            <th>Route</th>
+            <th>Amount</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of HeightTicketSegments;let i=index">
+            <td>{{i + 1}}</td>
+            <td>{{data.routeName}}</td>
+            <td>{{data.grossSalesDuringPeriod}}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #zones let-modal style="min-width: 70em;">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Highest Selling Zones</h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="row">
+        <table class="table cart-table">
+          <thead>
+          <tr>
+            <th>SL</th>
+            <th>Zone</th>
+            <th>Amount</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of HighestSellingZones;let i=index">
+            <td>{{i + 1}}</td>
+            <td>{{data.zoneName}}</td>
+            <td>{{data.grossSalesDuringPeriod}}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #topups let-modal style="min-width: 70em;">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Highest Top-up Agents</h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="row">
+        <table class="table cart-table">
+          <thead>
+          <tr>
+            <th>SL</th>
+            <th>Agent</th>
+            <th>Amount</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of HighestTopupAgents;let i=index">
+            <td>{{i + 1}}</td>
+            <td>{{data.agentCode}}</td>
+            <td>{{data.creditAmount}}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #supplier let-modal style="min-width: 70em;">
+  <div class="modal-header">
+    <h5 class="modal-title f-w-600">Highest Selling Supplier</h5>
+    <button type="button" class="close" aria-label="Close" (click)="modal.dismiss()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="container bootstrap snippets bootdey">
+      <div class="row">
+        <table class="table cart-table">
+          <thead>
+          <tr>
+            <th>SL</th>
+            <th>Supplier</th>
+            <th>Amount</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of HighestTicketedSegmetsApiwise;let i=index">
+            <td>{{i + 1}}</td>
+            <td>{{data.apiShortCode}}</td>
+            <td>{{data.salesDuringPeriod}}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ng-template>

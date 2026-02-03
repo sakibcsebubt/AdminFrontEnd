@@ -1,0 +1,33 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5> {{isEdit===false?"Add":"Edit"}} Emp Role</h5>
+                </div>
+                <div class="card-body tab2-card">                   
+                        <form [formGroup]="roleForm" class="needs-validation user-add">                            
+                            <div class="form-group row">
+                                <label  class="col-xl-3 col-md-4"><span>*</span> Emp Role</label>
+                                <input [readonly] = "isEdit===false?false:true" class="form-control col-xl-8 col-md-7" placeholder="Role name" formControlName="name" type="text">
+                            </div>
+                            <div class="row form-group ">
+                                <label  class="col-xl-3 col-md-4"><span>*</span> Group Name</label>
+                                <ng-select class="col-xl-8 col-md-7" formControlName="groupId" placeholder="Select Group">
+                                    <ng-option *ngFor="let a of group_List" [value]="a.id">{{a.groupName}}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                        </form>  
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                        <button type="button" (click)="onSubmit()" [disabled]="roleForm.invalid" class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div> 
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+

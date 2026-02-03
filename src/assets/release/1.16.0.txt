@@ -1,0 +1,43 @@
+Release Date 10-09-2024
+Version: 1.16.0
+
+
+New Requirement Implementation:
+	1. Supplier Wise Filter On Issue Reissue Report.
+	2. Multiple File Upload On Support From Admin Part.
+	3. Infinite Scrolling On Support Chat On Admin panel.
+	4. Ticket Issue OTP. [Note: This Only Works If Global Ticket Issue OTP & Individual OTP Setting For Agent Is ‘ON’].
+	5. Remarks Added On Invoice List Excel.
+	6. Agent Staff List Now Visible From Admin Panel.
+	7. OTP Is now Required To Turn Off Login OTP.
+	8. Verified Email Will Not Be Necessary For Admin To Turn B2B Login OTP ‘ON’, ‘OFF’.
+	9. Soto Ticket Report On B2B Portal.
+	10. Multiple Excel File Is Now Downloadable From Admin Panel.
+	11. AWS Email Suspension List Now Accessable & Removable From Admin Panel.
+	12. Phone Number Is Not Editable Form B2B Anymore.
+	13. Dynamic Markup Rule Now Can Take Flight Date In Consideration. 
+
+
+Bug Fix:
+	1. Partial Payment Due Settlement Issue Where Payment Got Deducted Multiple Time If Attempted From Multiple Devices At A Time.
+	2. API Commission Matrix List Issue Fix For The Case Where If At Any Point There Was Any Error From Server Side Or No Data Returned The Existing Data On Page Did Not Reset.
+	3. Cashback Config Pagination Was Not Working Properly.
+	4. Excel Date Range Mismatch:
+   		1. Duplicate Passengers,
+   		2. Air Ticketing Report,
+   		3. Sales Summary Report,
+   		4. Flown PNR Report
+	5. Partial Payment Application Pagination Was Not Working Properly.
+	6. Agent Can't Re-Import PNR From B2B portal after Ticket.
+	7. Partial Payment Validation checking On only Plating Carrier.
+	8. After Issuing A Ticket By Share PNR & Selecting Partial Payment For That Ticket, System Deducted Full Amount For The Ticket From B2B.
+
+
+Visual Change:
+	1. Employee List.
+	2. Agent List.
+
+
+Improvements:
+	1. Admin Dashboard Now Show Number In Plain Format (Except Graphs).
+	2. In Report > Sales Report B2B, The User Can Now Toggle The Visibility Of Individual Table Columns

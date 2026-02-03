@@ -1,0 +1,37 @@
+<div class="container-fluid">
+    <h4>Agent status change log history</h4>
+    <div class="card">
+        <div class="card-body">
+            <div class="card-title">
+                <ul>
+                    <li><b>Agent :</b> {{'('+historyData.code+')'}} {{historyData.name}}</li>
+                    <li><b>Address :</b> {{historyData.address}}</li>
+                    <!-- <li><b>API user name:</b> {{historyData.apiUserName}}</li> -->
+                </ul>
+                
+            </div>
+            <div style="overflow-y: hidden;">
+                <table class="table cart-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Update By</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of logHistory; let i = index">
+                            <td>{{i+1}}</td>
+                            <td>{{item.statusBy}}</td>
+                            <td>{{item.email}}</td>
+                            <td>{{item.status == 1? 'Active': item.status == 2 ? 'Inactive': item.status == 3 ? 'Approved' : item.status == 4 ?'Rejected':item.status == 5 ?'Update':'Delete'}}</td>
+                            <td>{{item.statusDate | date:clientInfo.dateFormat +' '+ clientInfo.timeFormat}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

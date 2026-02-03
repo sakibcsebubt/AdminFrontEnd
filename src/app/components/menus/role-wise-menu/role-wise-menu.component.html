@@ -1,0 +1,86 @@
+<div class="container-fluid">
+    <div class="card tab2-card">
+        <div class="card-header">
+            <div class="d-flex justify-content-start">
+                <h5>Role wise menu Permission</h5>
+                <h4 class="mx-4">Role Name : {{role.name}}</h4>
+            </div>
+        </div>
+        <li class="list-group-item">
+            <input class="chkSize" type="checkbox" (click)="checkUncheckAll($event)" [checked]="allChecked" />
+            <strong>&nbsp; Select All / Unselect All</strong>
+        </li>
+    </div>
+    <div class="row mx-4">
+        <ul id="myUL" style="height: 60vh; width: 100%; overflow-y: scroll;">
+            <li *ngFor="let menu of menus;let i=index">
+                <span class="caret_"><input class="chkSize" type="checkbox"
+                        (click)="checkedUncheckedActions(i,null, null,null,menu.menuId,menu.parentMenuId, $event)"
+                        [checked]="menu.isSelected">&nbsp; {{menu.menuCaption}} </span>          
+                        
+                        <a type="button" class="btn btn-outline-primary" (click)="collapsetest(menu.menuId)"
+                        [attr.aria-expanded]="!isCollapsed" [attr.aria-controls]="menu.menuId">
+                        <i class="fa fa-angle-double-down"></i>
+                    </a>
+
+
+
+                <ul *ngIf="menu.children.length >0" class="nested_" id="collapse{{menu.menuId}}" [ngbCollapse]="isCollapsed">
+                    <li *ngFor="let ch1 of menu.children; let j=index" style="margin-left: 0.5rem;">
+                        &nbsp; &nbsp; &nbsp; &nbsp; <input class="chkSize" type="checkbox"
+                            (click)="checkedUncheckedActions(i,j,null,null,ch1.menuId,ch1.parentMenuId,$event)"
+                            [checked]="ch1.isSelected">
+                        &nbsp;{{ch1.menuCaption}}
+
+                        <ul *ngIf="ch1.children.length > 0;">
+                            <li *ngFor="let ch2 of ch1.children; let k=index" style="margin-left: 3rem;">
+                                &nbsp; &nbsp; &nbsp; &nbsp;<input class="chkSize" type="checkbox"
+                                    (click)="checkedUncheckedActions(i,j,k,null,ch2.menuId,ch2.parentMenuId,$event)"
+                                    [checked]="ch2.isSelected"> &nbsp;{{ch2.menuCaption}}
+                                <ul *ngFor="let action of ch2.actionList; let a2=index" class="nested_">
+                                    <li class="mx-4">
+                                        &nbsp; &nbsp; &nbsp; &nbsp; <input class="chkSize" type="checkbox"
+                                            (click)="checkedUncheckedActions(i,j, k,a2,ch2.menuId,menu.parentMenuId, $event)"
+                                            (change)="action.isSelected = !action.isSelected"
+                                            [checked]="action.isSelected">&nbsp;
+                                        {{action.actionName}}
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                        <span *ngIf="ch1.children.length == 0;">
+                            <ul *ngFor="let action of ch1.actionList; let a1=index" class="nested_">
+                                <li class="mx-4">
+                                    &nbsp; &nbsp; &nbsp; &nbsp;<input class="chkSize" type="checkbox"
+                                        (click)="checkedUncheckedActions(i,j, null,a1, ch1.menuId,menu.parentMenuId, $event)"
+                                        (change)="action.isSelected = !action.isSelected"
+                                        [checked]="action.isSelected">&nbsp;
+                                    {{action.actionName}}
+                                </li>
+                            </ul>
+                        </span>
+                    </li>
+                </ul>
+                <!-- <ng-template #elseBlock> -->
+                    <span id="collapse{{menu.menuId}}" *ngIf="menu.children.length ==0" [ngbCollapse]="isCollapsed">
+                        <ul *ngFor="let action of menu.actionList; let a0=index" class="nested_">
+                            <li class="mx-4">
+                                <input class="chkSize" type="checkbox"
+                                    (click)="checkedUncheckedActions(i,null,null, a0, menu.menuId,menu.parentMenuId, $event)"
+                                    (change)="action.isSelected = !action.isSelected" [checked]="action.isSelected">&nbsp;
+                                {{action.actionName}}
+                            </li>
+                        </ul>
+                    </span>
+                   
+                <!-- </ng-template> -->
+                <hr>
+            </li>
+        </ul>
+    </div>
+    <div style="margin-left: 15%; margin-top: 20px;">
+        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+        <button type="button" (click)="onSubmit()" class="btn btn-primary">Save</button>
+    </div>
+    <!-- <pre>{{menus | json}}</pre> -->
+</div>

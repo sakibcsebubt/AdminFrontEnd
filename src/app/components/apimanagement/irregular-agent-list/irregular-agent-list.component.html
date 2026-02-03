@@ -1,0 +1,171 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid" id="search">
+  <div class="toggle-search">
+    <h5>Irregular Agent List</h5>
+    <button type="button" class="btn btn-outline-secondary test" style="width: 3rem; padding: 0"
+      (click)="searchCollapse()">
+      <i [class]="
+            isCollapsed
+              ? 'fa fa-angle-double-down fa-2x'
+              : 'fa fa-angle-double-up fa-2x'
+          " [title]="isCollapsed ? 'Show Search Options' : 'Hide Search Options'" style="padding: 0.1rem"></i>
+    </button>
+  </div>
+  <div class="card search" id="collapseExample" [ngbCollapse]="isCollapsed" style="min-height: 80px">
+    <div class="card-body">
+      <form [formGroup]="searchForm" class="needs-validation user-add">
+        <div class="row">
+          <div class="col-md-3">
+            <label>Agent</label>
+            <ng-select class="col-xl-10 col-md-10" formControlName="agentId" placeholder="Select Agent">
+              <ng-option *ngFor="let a of data" [value]="a.id">{{
+                a.name
+                }}</ng-option>
+            </ng-select>
+          </div>
+          <!-- <div class="col-md-3">
+              <label style="padding-top: 5px">{{ status }} Date From</label>
+              <input type="date" class="form-control col-xl-10 col-md-10" formControlName="fromDate" />
+            </div>
+            <div class="col-md-3">
+              <label style="padding-top: 5px">{{ status }} Date To</label>
+              <input type="date" class="form-control col-xl-10 col-md-10" formControlName="toDate" />
+            </div>
+            <div class="col-md-3">
+              <label>Credit Type </label>
+              <ng-select formControlName="creditType" [clearable]="false">
+                <ng-option [value]="0">All</ng-option>
+                <ng-option [value]="1">Credit Full</ng-option>
+                <ng-option [value]="2">Credit Less</ng-option>
+                <ng-option [value]="3">(-) Current Balance</ng-option>
+              </ng-select>
+            </div> -->
+          <div class="col-md-3">
+            <label>Zone</label>
+            <ng-select class="col-xl-10 col-md-10" formControlName="zoneId" placeholder="Select Zone">
+              <ng-option *ngFor="let a of zoneList" [value]="a.id">{{
+                a.name
+                }}</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <label>Item Per page</label>
+            <ng-select formControlName="pageSize" placeholder="Item Per Page" class="col-xl-10 col-md-10"
+              [clearable]="false">
+              <ng-option *ngFor="let a of pageSizeList" [value]="a.id">{{
+                a.name
+                }}</ng-option>
+            </ng-select>
+          </div>
+        </div>
+        <div class="float-left">
+          <div class="col-md-12" style="padding-top: 1.8rem">
+            <button type="button" (click)="clearForm()" class="btn btn-warning">
+              Clear</button>&nbsp;
+            <button type="button" (click)="search()" class="btn btn-primary">
+              Search
+            </button>
+          </div>
+
+        </div>
+        <div class="float-right col-2" style="padding-right: 55px; padding-top: 1.7rem">
+          <ng-select class="btn btn-primary" (change)="fileDownloadExcel($event)" placeholder="Select download Type">
+            <ng-option class="bg-warning" *ngFor="let s of exportTypeList" [value]="s.id">{{s.name}}
+            </ng-option>
+          </ng-select>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <div style="overflow-x: auto; max-height: 60vh;overflow-y: auto;" id="auto-height">
+        <table class="table table-cart table-bordered" style="min-width: 2720px; width: 100%">
+          <thead class="headingFixedTop">
+            <tr>
+              <th style="min-width:50px">SL</th>
+              <th style="min-width:100px">Partner Code</th>
+              <th style="min-width:150px">Partner Name</th>
+              <th style="min-width:150px">Email Address</th>
+              <th style="min-width:150px">User Name</th>
+              <th style="min-width:150px">Contact Number</th>
+              <th style="min-width:150px">Zone</th>
+              <th style="min-width:300px">Address</th>
+              <th style="min-width:100px">Logo</th>
+              <th style="min-width:100px">Status</th>
+              <th style="min-width:100px" class="right">Current Balance</th>
+              <th style="min-width:100px" class="right">Active Credit</th>
+              <th style="min-width:120px">Requested Date</th>
+              <th style="min-width:100px">Halt Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let data of agentinfo_list| paginate: {id:'main', itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+              <td>{{((pageNo - 1) * pageSize) + i + 1}}</td>
+              <td>{{data.code}}</td>
+              <td title="Address: {{data.address}} &#013; Mobile: {{data.mobileNo}}  &#013; Email: {{data.email}}">
+                {{data.name}}</td>
+              <td>{{data.userEmail}}</td>
+              <td>{{data.apiUserName}}</td>
+              <td>{{data.mobileNo}}</td>
+              <td [ngClass]="data.zoneName?'':'red'">
+                {{data.zoneName?? 'No Zone'}}
+              </td>
+
+              <td>{{ data.address }}</td>
+              <td>
+                <ng-container *ngIf="!(data.logoName == null || data.logoName == '')">
+                  <a href="{{
+                        data.isLogoS3 == true ? clientInfo?.s3URL : localURL
+                      }}{{ data.logoName }}" download target="_blank">
+                    <img src="{{
+                          data.isLogoS3 == true ? clientInfo?.s3URL : localURL
+                        }}{{ data.logoName }}" width="50" height="40" alt="{{
+                          data.logoName.length > 20
+                            ? data.logoName.substring(0, 20) + '...'
+                            : data.logoName
+                        }}" style="object-fit: contain" />
+                  </a>
+                </ng-container>
+                <ng-container *ngIf="data.logoName == null || data.logoName == ''">
+                  <span style="color: red">No Logo Uploaded</span>
+                </ng-container>
+              </td>
+              <td *ngIf="data.status == 'Approved'" [ngClass]="data.isActive == true ? 'green' : 'red'">
+                {{ data.isActive == true ? "Active" : "Inactive" }}
+              </td>
+              <td *ngIf="data.status != 'Approved'">{{ data.status }}</td>
+              <td class="right">
+                {{ data.currentBalance | number : "1.2-2" }}
+              </td>
+              <td class="right">{{ data.activeCredit | number : "1.2-2" }}</td>
+              <td>
+                {{
+                data.createdDate
+                | date : clientInfo.dateFormat + " " + clientInfo.timeFormat
+                }}
+              </td>
+
+              <td [ngStyle]="{
+                    color: data.emailVerified === true ? 'green' : 'red'
+                  }">
+                {{ data.emailVerified === true ? "Yes" : "No" }}
+              </td>
+
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center">
+        <pagination-controls id="main" *ngIf="agentinfo_list.length > 0" (pageChange)="pageChangeEvent($event)">
+        </pagination-controls>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Container-fluid Ends-->

@@ -1,0 +1,154 @@
+<!-- Container-fluid starts-->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card tab2-card">
+                <div class="card-header">
+                    <h5> {{isEdit===false?"Add":"Edit"}} Default Markup</h5>
+                    <span *ngIf="agentInfo?.code">({{agentInfo?.code}}) {{agentInfo?.name}}</span>
+                    <span *ngIf="userInfo?.email">({{userInfo?.email}}) {{userInfo?.fullName}}</span>
+                </div>
+                <div class="card-body tab2-card">
+
+
+                    <form [formGroup]="defaultmarkupForm" class="needs-validation user-add">
+                        <div class="row" *ngIf="!(agentInfo?.code || userInfo?.email)">
+                            <div class="col-md-6">
+                                <div class="container">
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3"> Channel <span>*</span></label>
+                                        <ng-select class="col-xl-8 col-md-8" formControlName="roleName"
+                                            placeholder="Channel">
+                                            <ng-option *ngFor="let a of role_List" [value]="a.name">{{a.name}}
+                                            </ng-option>
+                                        </ng-select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="container">
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3"><span>*</span> Supplier Type</label>
+                                        <ng-select class="col-xl-8 col-md-8" (change)="loadApi()"
+                                            formControlName="apiTypeId" placeholder="Supplier Type">
+                                            <ng-option *ngFor="let a of apitypeList" [value]="a.id">{{a.name}}
+                                            </ng-option>
+                                        </ng-select>
+
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Markup Type</label>
+                                        <ng-select class="col-xl-8 col-md-8" formControlName="markupTypeId"
+                                            placeholder="Markup Type">
+                                            <ng-option *ngFor="let a of markuptypeList" [value]="a.id">{{a.name}}
+                                            </ng-option>
+                                        </ng-select>
+
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Commission Type</label>
+                                        <ng-select class="col-xl-8 col-md-8" formControlName="commissionTypeId"
+                                            placeholder="Commission Type">
+                                            <ng-option *ngFor="let a of markuptypeList" [value]="a.id">{{a.name}}
+                                            </ng-option>
+                                        </ng-select>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="container">
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3"><span>*</span> Supplier</label>
+                                        <ng-select class="col-xl-8 col-md-8" formControlName="apiId"
+                                            placeholder="Supplier" (change)="getSeconderyApiList($event, true)">
+                                            <ng-option *ngFor="let a of apiList" [value]="a.id">{{a.name}}</ng-option>
+                                        </ng-select>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Secondary Supplier</label>
+                                        <ng-select class="col-xl-8 col-md-8" formControlName="seconderyApiId"
+                                          placeholder="Select Secondary Supplier" [readonly]="seconderyApiList?.length<=0">
+                                          <ng-option *ngFor="let a of seconderyApiList" [value]="a.id">{{a.name}}</ng-option>
+                                        </ng-select>
+                                      </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Markup Value</label>
+                                        <input type="number" class="form-control col-xl-8 col-md-8"
+                                            formControlName="markupValue" placeholder="Markup Value">
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-xl-3 col-md-3">Commission Value</label>
+                                        <input type="number" class="form-control col-xl-8 col-md-8"
+                                            formControlName="commissionValue" placeholder="Commission Value">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+
+
+
+                    <div class="pull-right">
+                        <button type="button" (click)="backToList()" class="btn btn-warning">Back</button>&nbsp;
+                        <button type="button" (click)="onSubmit()" [disabled]="defaultmarkupForm.invalid"
+                            class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Container-fluid Ends-->
+
+
+<div class="container-fluid" *ngIf="agentMarkupList.length>0">
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Id</th>
+                        <th>Api Type</th>
+                        <th>Api Name</th>
+                        <th>Markup Type</th>
+                        <th>Markup Value</th>
+                        <th>Discount Type</th>
+                        <th>Discount Value</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let data of agentMarkupList| paginate: { itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords };let i=index">
+                        <td>{{((pageNo-1)*pageSize)+i+1}}</td>
+                        <td>{{ data.id }}</td>
+                        <td>{{ data.apiTypeName }}</td>
+                        <td>{{ data.apiName }}</td>
+                        <td>{{ data.markupTypeName }}</td>
+                        <td>{{ data.markupValue }}</td>
+                        <td>{{ data.commissionTypeName }}</td>
+                        <td>{{ data.commissionValue }}</td>
+                        <td>
+                            <a href="javascript:void(0)" (click)="customEvent('editEvent',data)"><i
+                                    class="fa fa-pencil-square-o"></i></a>
+                            <a href="javascript:void(0)" (click)="customEvent('deleteEvent',data)"><i
+                                    class="fa fa-trash-o"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="pull-right">
+                <pagination-controls (pageChange)="pageChangeEvent($event)">
+                </pagination-controls>
+            </div>
+        </div>
+    </div>
+</div>

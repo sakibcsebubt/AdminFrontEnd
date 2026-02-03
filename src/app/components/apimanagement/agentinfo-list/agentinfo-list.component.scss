@@ -1,0 +1,83 @@
+.ng-select {
+    padding-left: 0px;
+    padding-right: 0px;
+}
+
+th,
+td {
+    vertical-align: middle !important;
+    text-align: center;
+}
+
+.red{
+    color: red;
+}
+
+.green{
+    color: green;
+}
+
+.right{
+    text-align: right;
+}
+
+.unit-box {
+    padding: .5rem;
+    box-shadow: 5px 5px 5px lightgray;
+    padding: .5rem;
+    border-radius: 10px;
+    margin-bottom: .5rem;
+    margin-left: .3rem;
+    margin-right: .3rem;
+  
+    td {
+        vertical-align: top;
+    }
+  }
+
+  
+  .box-head-left {
+    text-align: right !important;
+  
+    @media (max-width: 768px) {
+      text-align: left !important;
+      margin-bottom: .3rem;
+      margin-left: .4rem;
+    }
+  }
+  
+ 
+  .box-head-right {
+    text-align: left;
+    border-left: 1px solid gray;
+    padding-top: 0.5rem;
+    @media (max-width: 768px) {
+      border-left: none;
+      margin-left: .4rem;
+    }
+}
+
+.rejected {
+  color: red;
+}
+// .ng-dropdown-panel .scroll-host {
+//   max-height: 200px;
+// }
+a {
+  cursor: pointer;
+  margin: 0px 2px;
+ 
+}
+a.dropdown-item{
+  padding: 1px 0px !important;  
+}
+.dropdown-width {
+ width: 260px !important;
+
+  @media (max-width: 768px) {
+    width: auto !important;
+  }
+}
+// .dropdown-menu.show {
+//   width: 100px !important;
+// }

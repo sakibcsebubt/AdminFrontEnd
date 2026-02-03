@@ -1,0 +1,92 @@
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="toggle-search">
+                <h5>Partial Payment Denial Logs</h5>
+                <button type="button" class="btn btn-outline-secondary" style="width: 3rem; padding: 0"
+                    (click)="searchCollapse()">
+                    <i [class]="isCollapsed? 'fa fa-angle-double-down fa-2x': 'fa fa-angle-double-up fa-2x'"
+                        [title]="isCollapsed?'Show Search Options': 'Hide Search Options'" style="padding: .1rem;"></i>
+                </button>
+            </div>
+            <div class="card tab2-card" id="collapseExample" [ngbCollapse]="isCollapsed">
+                <div class="card-body tab2-card">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>Booking Id</label>
+                            <input type="text" class="form-control" [(ngModel)]="bookingId" (change)="pageNoToSend=1">
+                        </div>
+                        <div class="col-md-3">
+                            <label>PNR</label>
+                            <input type="text" class="form-control" [(ngModel)]="pnr" (change)="pageNoToSend=1">
+                        </div>
+                        <div class="col-md-3">
+                            <label>Booking Date From</label>
+                            <input type="date" class="form-control" [(ngModel)]="fromDate" (change)="pageNoToSend=1">
+                        </div>
+                        <div class="col-md-3">
+                            <label>Booking Date To</label>
+                            <input type="date" class="form-control" [(ngModel)]="toDate" (change)="pageNoToSend=1">
+                        </div>
+                        <div class="col-12" style="padding-top: 1rem">
+                            <div class="pull-left">
+                                <button type="button" (click)="clear()" class="btn btn-warning">Clear</button>&nbsp;
+                                <button type="button" (click)="getDenialLogs()" class="btn btn-primary">Search</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid">
+            <div class="card">
+                <div class="card-body">
+                    <div style="overflow-x: auto; max-height: 44vh;overflow-y: auto; margin-top:1vh;" id="auto-height">
+                        <table class="table table-striped" style="min-width: 1000px; width: 100%">
+                            <thead>
+                                <tr>
+                                    <th style="min-width: 50px">SL</th>
+                                    <th style="min-width: 180px">Booking Id</th>
+                                    <th style="min-width: 80px">PNR</th>
+                                    <th style="min-width: auto">Reason</th>
+                                    <th style="min-width: 150px">Booking Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let item of allowedLogs | paginate: {id: 'for-main',itemsPerPage: pageSize, currentPage: pageNo, totalItems: totalRecords }; let i = index">
+                                    <td> {{ (pageNo - 1) * pageSize + i + 1 }} </td>
+                                    <td>
+                                        <a href="javascript:void(0)" (click)="openTicket(item)">
+                                            {{item.bookingId}}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="javascript:void(0)" (click)="openTicket(item)">
+                                            {{item.pnr}}
+                                        </a>
+                                    </td>
+                                    <td> {{ item.reason }} </td>
+                                    <td> {{item.createdDate | date:'dd-MM-yyyy hh:mm:ss a' }} </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr *ngIf="!allowedLogs || allowedLogs.length === 0">
+                                    <td colspan="14" class="text-danger text-center"
+                                        style="font-size: 1rem; font-style: italic">
+                                        No Content Found!!
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="text-center">
+                        <pagination-controls id="for-main" *ngIf="allowedLogs.length > 0"
+                            (pageChange)="pageChangeEvent($event)">
+                        </pagination-controls>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

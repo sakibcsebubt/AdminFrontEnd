@@ -1,0 +1,20 @@
+TripRelease Date: 24-09-2023
+
+Version: 1.6.0
+
+New Requirement Implementation:
+	1. AuthGuard Activate
+	2. Cashback Auto Mode Can Change By Admin.
+	3. Sales Summary Report
+	4. ApiBalance Show Permission Restricted.
+	5. Agent/Staff Login Validation.
+	6. AirLine PNR Missing Correction
+	7. Sales Report Correction
+	8. TravelChamp Can not Deduct Agentbalance when Balance figure get minus(-)
+	9. Implemented US BANGLA Ticket timeout Adaptation.
+	10. Implemented Traacs For Ticket, Re-issue, Refund, Void.
+	11. Implemented CodeShare Block.
+	12. Failed Booking/Ticket Email sent to Agency.
+
+Bug Fix:
+	Various Bugs.

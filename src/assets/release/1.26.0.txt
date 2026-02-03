@@ -1,0 +1,12 @@
+Release Date 23-01-2025
+Version: 1.26.0
+
+New Requirement Implementation: 
+	1. Introduced a new report to display online deposit top-up transactions (Requested, Failed, Cancelled, Approved, Completed etc.).
+  
+Bug Fix:
+	1. Resolved an issue where the cashback amount was incorrectly displayed in view requests.
+	2. Fixed a bug causing discrepancies in the displayed top-up amount on the dashboard.
+
+Improvement:  
+	1. Added validation checks for manual top-ups via Bkash and Nagad to improve data integrity.

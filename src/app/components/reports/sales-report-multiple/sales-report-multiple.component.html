@@ -1,0 +1,31 @@
+<div class="container-fluid">
+    <div class="row">
+        <div class="col text-center">
+            <div class="btn-group btn-group-toggle btn-lg m-0 p-0" data-toggle="buttons">
+                <label class="btn btn-outline-danger btn-sm" (click)="navigateToSalesReport('B2B')">
+                    <input [(ngModel)]="selectedComponent" value="B2B" type="radio"> B2B
+                </label>
+                <label class="btn btn-outline-danger active" (click)="navigateToSalesReport('BOTH')">
+                    <input [(ngModel)]="selectedComponent" value="BOTH" type="radio" checked> API + B2B
+                </label>
+                <label class="btn btn-outline-danger" (click)="navigateToSalesReport('API')">
+                    <input [(ngModel)]="selectedComponent" value="API" type="radio"> API
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div>
+    <ng-container *ngIf="selectedComponent === 'B2B'">
+        <app-sales-b2b></app-sales-b2b>
+    </ng-container>
+
+    <ng-container *ngIf="selectedComponent === 'API'">
+        <app-sales-b2b></app-sales-b2b>
+    </ng-container>
+
+    <ng-container *ngIf="selectedComponent === 'BOTH'">
+        <app-sales-b2bv2></app-sales-b2bv2>
+    </ng-container>
+</div>

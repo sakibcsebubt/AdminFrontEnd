@@ -1,0 +1,591 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ title }}</h4>
+  <button
+    (click)="activeModal.dismiss('Cross click')"
+    aria-label="Close"
+    class="btn btn-light"
+    type="button"
+  >
+    x
+  </button>
+</div>
+<div class="modal-body">
+  <form (ngSubmit)="onSubmit()" [formGroup]="flightForm">
+    <div formGroupName="groupFareFlight">
+      <div class="row mt-1">
+        <div class="col-3">
+          <label for="input-pnr">PNR</label>
+          <input
+            class="form-control"
+            formControlName="pnr"
+            id="input-pnr"
+            placeholder="PNR"
+            type="text"
+          />
+        </div>
+        <div class="col-2">
+          <label for="input-seats-available">Seats Available <b>(Holds Included)</b></label>
+          <input
+            class="form-control"
+            formControlName="noOfSeatAvailable"
+            id="input-seats-available"
+            min="0"
+            placeholder="Seats Available"
+            type="number"
+          />
+
+          <span
+            *ngIf="
+              (flightForm.get('groupFareFlight.noOfSeatAvailable').touched ||
+                formSubmitted) &&
+              flightForm.get('groupFareFlight.noOfSeatAvailable').errors
+                ?.required
+            "
+            class="text-danger"
+          >
+            No. of Seats is Required
+          </span>
+        </div>
+        <div [ngClass]="{'hidden': this.groupFare}" class="col-1">
+          <label for="input-capacity">Capacity</label>
+          <input
+            class="form-control"
+            formControlName="totalSeats"
+            id="input-capacity"
+            min="0"
+            placeholder="Capacity"
+            type="number"
+          />
+
+          <span
+            *ngIf="
+              (flightForm.get('groupFareFlight.totalSeats').touched ||
+                formSubmitted) &&
+              flightForm.get('groupFareFlight.totalSeats').errors?.required
+            "
+            class="text-danger"
+          >
+            Capacity is Required
+          </span>
+        </div>
+        <div [ngClass]="{'col-1 d-flex align-items-center justify-content-center capacity-text mt-3': true, 'hidden': !(this.groupFare && this.groupFare.groupFareFlight) }">
+          <b>Capacity:&nbsp;&nbsp;</b> {{ this.groupFare?.groupFareFlight?.totalSeats ?? "" }}
+        </div>
+        <div class="col-2">
+          <label for="input-timeout">Timeout In Minutes</label>
+          <input
+            class="form-control"
+            formControlName="timeOutInMinutes"
+            id="input-timeout"
+            min="1"
+            placeholder="Timeout In Minutes"
+            type="number"
+          />
+
+          <span
+            *ngIf="
+              (flightForm.get('groupFareFlight.timeOutInMinutes').touched ||
+                formSubmitted) &&
+              flightForm.get('groupFareFlight.timeOutInMinutes').errors
+                ?.required
+            "
+            class="text-danger"
+          >
+            Timeout is required.
+          </span>
+        </div>
+        <div class="col-2">
+          <label for="input-last-insertion-hours"
+            >Booking Remaining Hours</label
+          >
+          <input
+            class="form-control"
+            formControlName="lastPassengerInsertionTimeHours"
+            id="input-last-insertion-hours"
+            placeholder="Deadline Remaining Hours"
+            type="number"
+            min="0"
+          />
+
+          <span
+            *ngIf="
+              (flightForm.get('groupFareFlight.lastPassengerInsertionTimeHours')
+                .touched ||
+                formSubmitted) &&
+              flightForm.get('groupFareFlight.lastPassengerInsertionTimeHours')
+                .errors?.required
+            "
+            class="text-danger"
+          >
+            Remaining Hours is required.
+          </span>
+        </div>
+        <div class="col-2">
+          <label for="input-last-insertion-minutes"
+            >Booking Remaining Minutes</label
+          >
+          <input
+            class="form-control"
+            formControlName="lastPassengerInsertionTimeMinutes"
+            id="input-last-insertion-minutes"
+            placeholder="Deadline Remaining Minutes"
+            type="number"
+            min="0"
+            max="59"
+          />
+
+          <span
+            *ngIf="
+              (flightForm.get(
+                'groupFareFlight.lastPassengerInsertionTimeMinutes'
+              ).touched ||
+                formSubmitted) &&
+              flightForm.get(
+                'groupFareFlight.lastPassengerInsertionTimeMinutes'
+              ).errors?.required
+            "
+            class="text-danger"
+          >
+            Remaining Minutes is required.
+          </span>
+        </div>
+      </div>
+      <div class="row mt-1">
+        <div class="col-3">
+          <label for="input-price">Price</label>
+          <input
+            class="form-control"
+            formControlName="price"
+            id="input-price"
+            min="0"
+            placeholder="Price"
+            step="any"
+            type="number"
+          />
+
+          <span
+            *ngIf="
+              (flightForm.get('groupFareFlight.price').touched ||
+                formSubmitted) &&
+              flightForm.get('groupFareFlight.price').errors?.required
+            "
+            class="text-danger"
+          >
+            Price time is Required
+          </span>
+        </div>
+        <div class="col-3">
+          <!-- HERE -->
+          <label for="input-plating-carrier">Plating Carrier</label>
+          <ng-select
+            class="form-select"
+            formControlName="platingCarrier"
+            id="input-plating-carrier"
+            placeholder="Plating Carrier"
+          >
+            <ng-option *ngFor="let a of airlineList" [value]="a.code"
+              >{{ a.name }}
+            </ng-option>
+          </ng-select>
+        </div>
+        <div class="col-1 d-flex align-center">
+          <div class="form-group form-check pt-3">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              id="inp-is-active"
+              formControlName="isEnabled"
+            />
+            <label class="form-check-label" for="inp-is-active"
+              >Is Active</label
+            >
+          </div>
+        </div>
+        <div class="col-3 d-flex align-center">
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              formControlName="commonJourneyType"
+              id="type-one-way"
+              type="radio"
+              value="One Way"
+            />
+            <label class="form-check-label" for="type-one-way">One way</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              formControlName="commonJourneyType"
+              id="type-round-trip"
+              type="radio"
+              value="Round Trip"
+              (click)="onClickRoundTrip()"
+            />
+            <label
+              class="form-check-label"
+              for="type-round-trip"
+              (click)="onClickRoundTrip()"
+              >Round Trip</label
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-1 d-flex justify-content-end">
+      <button
+        (click)="addFlightForm()"
+        class="btn btn-sm btn-info mr-3"
+        type="button"
+      >
+        + Add Flight
+      </button>
+    </div>
+
+    <hr />
+
+    <div formArrayName="flightSegments">
+      <div *ngFor="let segmentForm of segments.controls; let i = index">
+        <div class="row">
+          <div class="col-8">
+            <h5>
+              Flight {{ i + 1 }}
+              <button
+                title="Toggle flight form {{ i + 1 }} collapse"
+                type="button"
+                class="btn btn-sm btn-outline-info"
+                (click)="toggleFlightFormCollapse(i)"
+              >
+                <i
+                  [class]="
+                    isFormCollapsed[i]
+                      ? 'fa fa-angle-double-down'
+                      : 'fa fa-angle-double-up'
+                  "
+                  [title]="
+                    isFormCollapsed[i]
+                      ? 'Show Flight {{i + 1}}'
+                      : 'Hide Flight {{i + 1}}'
+                  "
+                  style="padding: 0.1rem"
+                ></i>
+              </button>
+            </h5>
+          </div>
+          <div class="col-4 d-flex justify-content-end align-items-center">
+            <button
+              type="button"
+              class="btn btn-sm btn-primary"
+              (click)="removeFlightForm(i)"
+            >
+              Delete Flight
+            </button>
+          </div>
+        </div>
+
+        <div [formGroup]="segmentForm" [hidden]="isFormCollapsed[i]">
+          <div class="row mt-1">
+            <div class="col-6">
+              <label for="input-form">Origin</label>
+              <ng-select
+                class="form-select"
+                formControlName="origin"
+                id="input-form"
+                placeholder="Origin"
+              >
+                <ng-option *ngFor="let a of airportList" [value]="a.code"
+                  >{{ a.name }}
+                </ng-option>
+              </ng-select>
+
+              <span
+                *ngIf="
+                  (segmentForm.controls.origin.touched || formSubmitted) &&
+                  segmentForm.controls.origin.errors?.required
+                "
+                class="text-danger"
+              >
+                Origin is required
+              </span>
+            </div>
+            <div class="col-6">
+              <label for="input-form">Destination</label>
+              <ng-select
+                class="form-select"
+                formControlName="destination"
+                id="input-to"
+                placeholder="Destination"
+              >
+                <ng-option *ngFor="let a of airportList" [value]="a.code"
+                  >{{ a.name }}
+                </ng-option>
+              </ng-select>
+
+              <span
+                *ngIf="
+                  (segmentForm.controls.destination.touched || formSubmitted) &&
+                  segmentForm.controls.destination.errors?.required
+                "
+                class="text-danger"
+              >
+                Destination is required
+              </span>
+            </div>
+          </div>
+
+          <div class="row mt-1">
+            <div class="col-6">
+              <label for="input-airline">Airline</label>
+              <ng-select
+                class="form-select"
+                formControlName="airLineCode"
+                id="input-airline"
+                placeholder="Airline"
+              >
+                <ng-option *ngFor="let a of airlineList" [value]="a.code"
+                  >{{ a.name }}
+                </ng-option>
+              </ng-select>
+
+              <span
+                class="text-danger"
+                *ngIf="
+                  (segmentForm.controls.airLineCode.touched || formSubmitted) &&
+                  segmentForm.controls.airLineCode.errors?.required
+                "
+              >
+                Airline is Required
+              </span>
+            </div>
+            <div class="col-6">
+              <label for="input-flight-type">Flight Details</label>
+              <input
+                id="input-flight-type"
+                class="form-control"
+                type="text"
+                placeholder="Flight Details"
+                formControlName="flightType"
+                maxlength="50"
+              />
+
+              <span
+                class="text-danger"
+                *ngIf="
+                  (segmentForm.controls.flightType.touched || formSubmitted) &&
+                  segmentForm.controls.flightType.errors?.required
+                "
+              >
+                Flight Details is Required
+              </span>
+            </div>
+          </div>
+
+          <div class="row mt-1">
+            <div class="col-6">
+              <label for="input-departure-time">Departure Time</label>
+              <input
+                type="datetime-local"
+                class="form-control"
+                id="input-departure-time"
+                formControlName="departure"
+              />
+
+              <span
+                class="text-danger"
+                *ngIf="
+                  (segmentForm.controls.departure.touched || formSubmitted) &&
+                  segmentForm.controls.departure.errors?.required
+                "
+              >
+                Departure time is Required
+              </span>
+            </div>
+            <div class="col-6">
+              <label for="input-arrival-time">Arrival Time</label>
+              <input
+                type="datetime-local"
+                class="form-control"
+                id="input-arrival-time"
+                formControlName="arrival"
+              />
+
+              <span
+                class="text-danger"
+                *ngIf="
+                  (segmentForm.controls.arrival.touched || formSubmitted) &&
+                  segmentForm.controls.arrival.errors?.required
+                "
+              >
+                Arrival time is Required
+              </span>
+            </div>
+          </div>
+
+          <div class="row mt-1">
+            <div class="col-6">
+              <label for="input-transit-time">Travel Time</label>
+              <input
+                id="input-travel-time"
+                class="form-control"
+                type="text"
+                placeholder="Travel Time"
+                formControlName="travelTime"
+              />
+
+              <span
+                class="text-danger"
+                *ngIf="
+                  (segmentForm.controls.travelTime.touched || formSubmitted) &&
+                  segmentForm.controls.travelTime.errors?.required
+                "
+              >
+                Travel time is Required
+              </span>
+            </div>
+            <div
+              class="col-6"
+              *ngIf="
+                flightForm.get('groupFareFlight.commonJourneyType').value ==
+                'Round Trip'
+              "
+            >
+              <div class="d-flex align-center mt-4">
+                <div class="form-check form-check-inline">
+                  <input
+                    class="form-check-input"
+                    formControlName="groupName"
+                    id="type-depart"
+                    type="radio"
+                    value="0"
+                  />
+                  <label class="form-check-label" for="type-depart"
+                    >Depart Flight</label
+                  >
+                </div>
+                <div class="form-check form-check-inline">
+                  <input
+                    class="form-check-input"
+                    formControlName="groupName"
+                    id="type-return"
+                    type="radio"
+                    value="1"
+                  />
+                  <label class="form-check-label" for="type-return"
+                    >Return Flight</label
+                  >
+                </div>
+              </div>
+
+              <span
+                class="text-danger"
+                *ngIf="
+                  (segmentForm.controls.groupName.touched || formSubmitted) &&
+                  segmentForm.controls.groupName.errors?.required
+                "
+              >
+                Please specify if the flight is for depart or return.
+              </span>
+            </div>
+          </div>
+
+          <div class="row mt-1">
+            <div class="col-6">
+              <label for="input-transit-time">Transit Time</label>
+              <input
+                id="input-transit-time"
+                class="form-control"
+                type="text"
+                placeholder="Transit Time"
+                formControlName="transitTime"
+              />
+
+              <span
+                class="text-danger"
+                *ngIf="
+                  (segmentForm.controls.transitTime.touched || formSubmitted) &&
+                  segmentForm.controls.transitTime.errors?.required
+                "
+              >
+                Transit time is Required
+              </span>
+            </div>
+            <div class="col-6">
+              <label for="input-baggage">Baggage</label>
+              <input
+                id="input-baggage"
+                class="form-control"
+                type="text"
+                placeholder="Baggage"
+                formControlName="baggage"
+              />
+
+              <span
+                class="text-danger"
+                *ngIf="
+                  (segmentForm.controls.baggage.touched || formSubmitted) &&
+                  segmentForm.controls.baggage.errors?.required
+                "
+              >
+                Baggage is Required
+              </span>
+            </div>
+            <!-- <div class="col-6">
+              <label for="input-baggage">Baggage Info</label>
+              <input
+                id="input-baggage-info"
+                class="form-control"
+                type="text"
+                placeholder="Baggage Info"
+                formControlName="baggageInfo"
+              />
+
+              <span
+                class="text-danger"
+                *ngIf="
+                  (segmentForm.controls.baggageInfo.touched || formSubmitted) &&
+                  segmentForm.controls.baggageInfo.errors?.required
+                "
+              >
+                Baggage Info is Required
+              </span>
+            </div> -->
+          </div>
+          <div class="row mt-1">
+            <div class="col-6">
+              <div class="form-check checkbox-meal">
+                <input
+                  id="input-meal"
+                  class="form-check-input"
+                  type="checkbox"
+                  formControlName="meal"
+                />
+                <label for="input-meal" class="form-check-label"
+                  >Has Meal</label
+                >
+              </div>
+            </div>
+          </div>
+          <hr />
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-4 offset-8 d-flex justify-content-end align-items-center">
+        <button (click)="onClose()" class="btn btn-primary mx-1" type="button">
+          Close
+        </button>
+        <button
+          *ngIf="segments.length > 0"
+          class="btn btn-info mx-1"
+          type="submit"
+        >
+          Save
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- <div class="modal-footer">
+</div> -->

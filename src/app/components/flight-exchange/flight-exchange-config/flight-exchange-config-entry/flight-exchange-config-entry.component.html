@@ -1,0 +1,535 @@
+<div class="modal-header">
+    <h4>Flight Exchange Rule
+        <span class="highlight">{{entryEdit}}</span>
+    </h4>
+</div>
+<div class="modal-body">
+    <form [formGroup]="entryForm">
+        <div class="row">
+            <div class="form-group col-sm-12 col-md-6 col-lg-4">
+                <label class="lebel">Supplier<span class="red">&nbsp;*</span></label>
+                <label class="lebel" style="color: red; padding-left: 5px;"
+                    *ngIf="entryForm.get('supplierId').hasError('required') && (this.entryForm.get('supplierId').touched)">
+                    [Please Select Value]
+                </label>
+                <ng-select formControlName="supplierId" placeholder="Select Supplier" [clearable]="false"
+                    (change)="SupplierChange()">
+                    <ng-option *ngFor="let a of supplierList" [value]="a.id">{{a.name}}
+                    </ng-option>
+                </ng-select>
+            </div>
+            <div class="form-group col-sm-12 col-md-6 col-lg-4">
+                <label class="lebel">Airline<span class="red">&nbsp;*</span></label>
+                <label class="lebel" style="color: red; padding-left: 5px;"
+                    *ngIf="entryForm.get('airlineCode').hasError('required') && (this.entryForm.get('airlineCode').touched)">
+                    [Please Select Value]
+                </label>
+                <ng-select formControlName="airlineCode" placeholder="Select Airline" [clearable]="false"
+                    [readonly]="entryForm.get('supplierId').hasError('required')">
+                    <ng-option *ngFor="let a of airlineList" [value]="a.code">{{a.name}}
+                    </ng-option>
+                </ng-select>
+            </div>
+            <div class="form-group col-sm-12 col-md-6 col-lg-4">
+                <label class="lebel">Trip Type<span class="red">&nbsp;*</span></label>
+                <label class="lebel" style="color: red; padding-left: 5px;"
+                    *ngIf="entryForm.get('journeyTypeId').hasError('required') && (this.entryForm.get('journeyTypeId').touched)">
+                    [Please Select Value]
+                </label>
+                <ng-select formControlName="journeyTypeId" placeholder="Select Trip Type" [clearable]="false">
+                    <ng-option *ngFor="let a of journeyTypeList" [value]="a.id">{{a.name}}
+                    </ng-option>
+                </ng-select>
+            </div>
+            <div class="form-group col-sm-12 col-md-6 col-lg-4">
+                <label class="lebel">Agent</label>
+                <ng-select formControlName="agentId" placeholder="Select Agent">
+                    <ng-option *ngFor="let a of agentList" [value]="a.id">{{a.name}}
+                    </ng-option>
+                </ng-select>
+            </div>
+        </div>
+
+        <div class="custom-box1">
+            <div class="header-text"> Origin </div>
+            <div class="form-group">
+                <label class="lebel">Origin Country</label>
+                <ng-select formControlName="originCountryCode" placeholder="Select Origin Country" [multiple]="true"
+                    (change)="getOriginAirportListByCountry()">
+                    <ng-option *ngFor="let a of countryList" [value]="a.code">{{a.name}}
+                    </ng-option>
+                </ng-select>
+            </div>
+
+            <div class="form-group">
+                <div class="pull-right">
+                    <input type="radio" formControlName="isExcludeOrigin" [value]="false">
+                    <label class="lebel">Include</label>&nbsp;
+                    <input type="radio" formControlName="isExcludeOrigin" [value]="true">
+                    <label class="lebel">Exclude</label>&nbsp;
+                </div>
+                <div class="pull-right">
+                    <label class="lebel">All Origin Airports</label>
+                    <input type="checkbox" formControlName="allOriginAirport">
+                    &nbsp;&nbsp;&nbsp;
+                </div>
+                <label class="lebel">Origin Airport<span class="yellow">&nbsp;**</span></label>
+                <label class="lebel" style="color: red; padding-left: 5px;"
+                    *ngIf="entryForm.get('allOriginAirport').value === false && entryForm.get('origin').value?.length<1 && (this.entryForm.get('origin').touched)">
+                    [Please Select Value Or Check All Origin Airport]
+                </label>
+                <ng-select *ngIf="entryForm.get('allOriginAirport').value === false" formControlName="origin"
+                    placeholder="Select Origin Airport" [multiple]="true"
+                    [readonly]="entryForm.get('allOriginAirport').value === true">
+                    <ng-option *ngFor="let a of originAirportList" [value]="a.code">{{a.name}}
+                    </ng-option>
+                </ng-select>
+                <ng-select *ngIf="entryForm.get('allOriginAirport').value === true" placeholder="Select Origin Airport"
+                    [readonly]="true"></ng-select>
+            </div>
+        </div>
+
+        <div class="custom-box1">
+            <div class="header-text"> Destination </div>
+
+            <div class="form-group">
+                <label class="lebel">Destination Country</label>
+                <ng-select formControlName="destinationCountryCode" placeholder="Select Origin Country"
+                    [multiple]="true" (change)="getDestinationAirportListByCountry()">
+                    <ng-option *ngFor="let a of countryList" [value]="a.code">{{a.name}}
+                    </ng-option>
+                </ng-select>
+            </div>
+
+            <div class="form-group">
+                <div class="pull-right">
+                    <input type="radio" formControlName="isExcludeDestination" [value]="false">
+                    <label class="lebel">Include</label>&nbsp;&nbsp;
+                    <input type="radio" formControlName="isExcludeDestination" [value]="true">
+                    <label class="lebel">Exclude</label>&nbsp;
+                </div>
+                <div class="pull-right">
+                    <label class="lebel">All Destination Airports</label>
+                    <input type="checkbox" formControlName="allDestinationAirport">
+                    &nbsp;&nbsp;&nbsp;
+                </div>
+                <label class="lebel">Destination Airport<span class="yellow">&nbsp;**</span></label>
+                <label class="lebel" style="color: red; padding-left: 5px;"
+                    *ngIf="entryForm.get('allDestinationAirport').value === false && entryForm.get('destination').value?.length<1 && (this.entryForm.get('destination').touched)">
+                    [Please Select Value Or Check All Destination Airport]
+                </label>
+                <ng-select *ngIf="entryForm.get('allDestinationAirport').value === false" formControlName="destination"
+                    placeholder="Select Destination Airport" [multiple]="true"
+                    [readonly]="entryForm.get('allDestinationAirport').value === true">
+                    <ng-option *ngFor="let a of destinationAirportList" [value]="a.code">{{a.name}}
+                    </ng-option>
+                </ng-select>
+                <ng-select *ngIf="entryForm.get('allDestinationAirport').value === true"
+                    placeholder="Select Origin Airport" [readonly]="true"></ng-select>
+            </div>
+        </div>
+
+        <div class="custom-box1">
+            <div class="header-text"> Void Config </div>
+
+            <div class="row">
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-3">
+                    <br>
+                    <label class="lebel">Allowed For Void</label> &nbsp;
+                    <input type="checkbox" formControlName="void">
+                    <br>
+                    <input type="radio" formControlName="voidFlat" [value]="false">&nbsp;
+                    <label class="lebel">Percentage</label>&nbsp;&nbsp;
+                    <input type="radio" formControlName="voidFlat" [value]="true">&nbsp;
+                    <label class="lebel">Flat</label>&nbsp;
+                </div>
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-9" style="margin-top: -12px;">
+                    <div class="custom-box1">
+                        <div class="header-text"> Domestic </div>
+                        <div class="row">
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-3">
+                                <label class="lebel">Adult Void Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtVoidFee').hasError('required') && (this.entryForm.get('adtVoidFee').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtVoidFee').hasError('min') && (this.entryForm.get('adtVoidFee').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="adtVoidFee"
+                                    placeholder="Enter Void Fee For Adult" (input)="onDomesticFieldChangeForVoid('adtVoidFee')" (change)="processNumberField('adtVoidFee')">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-3">
+                                <label class="lebel">Child Void Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childVoidFee').hasError('required') && (this.entryForm.get('childVoidFee').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childVoidFee').hasError('min') && (this.entryForm.get('childVoidFee').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="childVoidFee"
+                                    placeholder="Enter Void Fee For Child" (input)="onDomesticFieldChangeForVoid('childVoidFee')" (change)="processNumberField('childVoidFee')">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-3">
+                                <label class="lebel">Infant Void Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infVoidFee').hasError('required') && (this.entryForm.get('infVoidFee').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infVoidFee').hasError('min') && (this.entryForm.get('infVoidFee').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="infVoidFee"
+                                    placeholder="Enter Void Fee For Infant" (input)="onDomesticFieldChangeForVoid('infVoidFee')" (change)="processNumberField('infVoidFee')">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-12">
+                    <div class="custom-box1">
+                        <div class="header-text"> International </div>
+                        <div class="row">
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-2" style="display: flex;">
+                                <label class="lebel" style="display: flex;align-items: center;gap: 5px;">
+                                    <input formControlName="" type="checkbox" (change)="toggleSameAsDomesticForVoid($event)" />
+                                    Same as Domestic
+                                </label>
+                            </div>
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-3 col-xl-3">
+                                <label class="lebel">Adult Void Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtVoidFeeInternational').hasError('required') && (this.entryForm.get('adtVoidFeeInternational').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtVoidFeeInternational').hasError('min') && (this.entryForm.get('adtVoidFeeInternational').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="adtVoidFeeInternational"
+                                    placeholder="Enter Void Fee For Adult"
+                                    (change)="processNumberField('adtVoidFeeInternational')"
+                                    [readonly]="sameAsDomesticChecked">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-3 col-xl-3">
+                                <label class="lebel">Child Void Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childVoidFeeInternational').hasError('required') && (this.entryForm.get('childVoidFeeInternational').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childVoidFeeInternational').hasError('min') && (this.entryForm.get('childVoidFeeInternational').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="childVoidFeeInternational"
+                                    placeholder="Enter Void Fee For Child"
+                                    (change)="processNumberField('childVoidFeeInternational')"
+                                    [readonly]="sameAsDomesticChecked">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-3 col-xl-3">
+                                <label class="lebel">Infant Void Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infVoidFeeInternational').hasError('required') && (this.entryForm.get('infVoidFeeInternational').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infVoidFeeInternational').hasError('min') && (this.entryForm.get('infVoidFeeInternational').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="infVoidFeeInternational"
+                                    placeholder="Enter Void Fee For Infant"
+                                    (change)="processNumberField('infVoidFeeInternational')"
+                                    [readonly]="sameAsDomesticChecked">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="custom-box1">
+            <div class="header-text"> Refund Config </div>
+
+            <div class="row">
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-3">
+                    <br>
+                    <label class="lebel">Allowed For Refund</label> &nbsp;
+                    <input type="checkbox" formControlName="refund">
+                    <br>
+                    <input type="radio" formControlName="refundFlat" [value]="false">&nbsp;
+                    <label class="lebel">Percentage</label>&nbsp;&nbsp;
+                    <input type="radio" formControlName="refundFlat" [value]="true">&nbsp;
+                    <label class="lebel">Flat</label>&nbsp;
+                </div>
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-9" style="margin-top: -12px;">
+                    <div class="custom-box1">
+                        <div class="header-text"> Domestic </div>
+                        <div class="row">
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-4">
+                                <label class="lebel">Adult Refund Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtRefundFee').hasError('required') && (this.entryForm.get('adtRefundFee').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtRefundFee').hasError('min') && (this.entryForm.get('adtRefundFee').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="adtRefundFee"
+                                    placeholder="Enter Refund Fee For Adult"
+                                    (input)="onDomesticFieldChange('adtRefundFee')">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-4">
+                                <label class="lebel">Child Refund Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childRefundFee').hasError('required') && (this.entryForm.get('childRefundFee').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childRefundFee').hasError('min') && (this.entryForm.get('childRefundFee').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="childRefundFee"
+                                    placeholder="Enter Refund Fee For Child"
+                                    (input)="onDomesticFieldChange('childRefundFee')">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-4">
+                                <label class="lebel">Infant Refund Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infRefundFee').hasError('required') && (this.entryForm.get('infRefundFee').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infRefundFee').hasError('min') && (this.entryForm.get('infRefundFee').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="infRefundFee"
+                                    placeholder="Enter Void Fee For Infant"
+                                    (input)="onDomesticFieldChange('infRefundFee')">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-12">
+                    <div class="custom-box1">
+                        <div class="header-text"> International </div>
+                        <div class="row">
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-2" style="display: flex;">
+                                <label class="lebel" style="display: flex;align-items: center;gap: 5px;">
+                                    <input formControlName="" type="checkbox" (change)="toggleSameAsDomestic($event)" />
+                                    Same as Domestic
+                                </label>
+                            </div>
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-3 col-xl-3">
+                                <label class="lebel">Adult Refund Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtRefundFeeInternational').hasError('required') && (this.entryForm.get('adtRefundFeeInternational').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtRefundFeeInternational').hasError('min') && (this.entryForm.get('adtRefundFeeInternational').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="adtRefundFeeInternational"
+                                    placeholder="Enter Refund Fee For Adult"
+                                    (change)="processNumberField('adtRefundFeeInternational')"
+                                    [readonly]="sameAsDomesticChecked">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-3 col-xl-3">
+                                <label class="lebel">Child Refund Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childRefundFeeInternational').hasError('required') && (this.entryForm.get('childRefundFeeInternational').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childRefundFeeInternational').hasError('min') && (this.entryForm.get('childRefundFeeInternational').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="childRefundFeeInternational"
+                                    placeholder="Enter Refund Fee For Child"
+                                    (change)="processNumberField('childRefundFeeInternational')"
+                                    [readonly]="sameAsDomesticChecked">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-3 col-xl-3">
+                                <label class="lebel">Infant Refund Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infRefundFeeInternational').hasError('required') && (this.entryForm.get('infRefundFeeInternational').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infRefundFeeInternational').hasError('min') && (this.entryForm.get('infRefundFeeInternational').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="infRefundFeeInternational"
+                                    placeholder="Enter Refund Fee For Infant"
+                                    (change)="processNumberField('infRefundFeeInternational')"
+                                    [readonly]="sameAsDomesticChecked">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="custom-box1">
+            <div class="header-text"> Reissue Config </div>
+
+            <div class="row">
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-3">
+                    <br>
+                    <label class="lebel">Allowed For Reissue</label> &nbsp;
+                    <input type="checkbox" formControlName="reissue">
+                    <br>
+                    <input type="radio" formControlName="reissueFlat" [value]="false">&nbsp;
+                    <label class="lebel">Percentage</label>&nbsp;&nbsp;
+                    <input type="radio" formControlName="reissueFlat" [value]="true">&nbsp;
+                    <label class="lebel">Flat</label>&nbsp;
+                </div>
+
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-9" style="margin-top: -12px;">
+                    <div class="custom-box1">
+                        <div class="header-text"> Domestic </div>
+                        <div class="row">
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-4">
+                                <label class="lebel">Adult Reissue Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtReissueFee').hasError('required') && (this.entryForm.get('adtReissueFee').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtReissueFee').hasError('min') && (this.entryForm.get('adtReissueFee').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="adtReissueFee"
+                                    placeholder="Enter Reissue Fee For Adult"
+                                    (input)="onReissueDomesticFieldChange('adtReissueFee')">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-4">
+                                <label class="lebel">Child Reissue Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childReissueFee').hasError('required') && (this.entryForm.get('childReissueFee').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childReissueFee').hasError('min') && (this.entryForm.get('childReissueFee').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="childReissueFee"
+                                    placeholder="Enter Reissue Fee For Child"
+                                    (input)="onReissueDomesticFieldChange('childReissueFee')">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-4">
+                                <label class="lebel">Infant Reissue Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infReissueFee').hasError('required') && (this.entryForm.get('infReissueFee').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infReissueFee').hasError('min') && (this.entryForm.get('infReissueFee').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="infReissueFee"
+                                    placeholder="Enter Void Fee For Infant"
+                                    (input)="onReissueDomesticFieldChange('infReissueFee')">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-12">
+                    <div class="custom-box1">
+                        <div class="header-text"> International </div>
+                        <div class="row">
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-4 col-xl-2" style="display: flex;">
+                                <label class="lebel" style="display: flex;align-items: center;gap: 5px;">
+                                    <input formControlName="" type="checkbox"
+                                        (change)="toggleReissueSameAsDomestic($event)" />
+                                    Same as Domestic
+                                </label>
+                            </div>
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-3 col-xl-3">
+                                <label class="lebel">Adult Reissue Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtReissueFeeInternational').hasError('required') && (this.entryForm.get('adtReissueFeeInternational').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('adtReissueFeeInternational').hasError('min') && (this.entryForm.get('adtReissueFeeInternational').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="adtReissueFeeInternational"
+                                    placeholder="Enter Reissue Fee For Adult"
+                                    (change)="processNumberField('adtReissueFeeInternational')"
+                                    [readonly]="reissueSameAsDomesticChecked">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-3 col-xl-3">
+                                <label class="lebel">Child Reissue Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childReissueFeeInternational').hasError('required') && (this.entryForm.get('childReissueFeeInternational').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('childReissueFeeInternational').hasError('min') && (this.entryForm.get('childReissueFeeInternational').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="childReissueFeeInternational"
+                                    placeholder="Enter Reissue Fee For Child"
+                                    (change)="processNumberField('childReissueFeeInternational')"
+                                    [readonly]="reissueSameAsDomesticChecked">
+                            </div>
+
+                            <div class="form-group col-xm-12 col-sm-6 col-lg-3 col-xl-3">
+                                <label class="lebel">Infant Reissue Fee<span class="red">&nbsp;*</span></label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infReissueFeeInternational').hasError('required') && (this.entryForm.get('infReissueFeeInternational').touched)">
+                                    [Please Enter Value]
+                                </label>
+                                <label class="lebel" style="color: red; padding-left: 5px;"
+                                    *ngIf="entryForm.get('infReissueFeeInternational').hasError('min') && (this.entryForm.get('infReissueFeeInternational').touched)">
+                                    [Min Value is 0]
+                                </label>
+                                <input class="form-control" type="number" formControlName="infReissueFeeInternational"
+                                    placeholder="Enter Reissue Fee For Infant"
+                                    (change)="processNumberField('infReissueFeeInternational')"
+                                    [readonly]="reissueSameAsDomesticChecked">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- <pre>
+            {{entryForm.value | json}}
+        </pre> -->
+</div>
+<div class="modal-footer">
+    <div class="pull-right">
+        <button class="btn btn-success" (click)="submit()">
+            Save
+        </button>&nbsp;
+        <button class="btn btn-primary" (click)="decline()">
+            Cancel
+        </button>
+    </div>
+</div>
